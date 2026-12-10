@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OW2.PS · 고정팟 통계</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #121826;
+    --surface-2: #182032;
+    --surface-hover: #1e283e;
+    --border: rgba(148,163,184,0.14);
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --ps-blue: #3b82f6;
+    --ps-cyan: #38bdf8;
+    --ps-teal: #10b981;
+    --op: #ef4444;
+    --t1: #3b82f6;
+    --t2: #10b981;
+    --t3: #f59e0b;
+    --t4: #64748b;
+    --t5: #475569;
+    --bad: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    background: #0f1523; border-bottom: 1px solid var(--border);
+    padding: 12px 14px; position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-inner {
+    max-width: 980px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+  }
+  .logo-badge {
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    color: #fff; font-family: "Barlow Condensed", sans-serif; font-weight: 800;
+    font-size: 16px; letter-spacing: 0.6px; padding: 4px 8px; border-radius: 7px;
+  }
+  .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 12px 12px 0; }
+
+  .filter-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .chip.active { background: rgba(59,130,246,0.18); color: var(--ps-cyan); border-color: var(--ps-blue); }
+  select, input {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; font-family: inherit;
+  }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+  }
+  .panel-head {
+    padding: 11px 13px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .panel-head h2 { font-size: 14px; font-weight: 800; }
+
+  .ps-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ps-table th {
+    text-align: left; padding: 9px 8px; font-size: 11px; font-weight: 700; color: var(--muted);
+    background: #101624; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+    white-space: nowrap;
+  }
+  .ps-table th.r, .ps-table td.r { text-align: right; }
+  .ps-table th.c, .ps-table td.c { text-align: center; }
+  .ps-table tbody tr {
+    border-bottom: 1px solid rgba(148,163,184,0.08); cursor: pointer; transition: background 0.12s;
+  }
+  .ps-table tbody tr:hover { background: var(--surface-hover); }
+  .ps-table td { padding: 9px 8px; vertical-align: middle; }
+  .num { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; }
+
+  .tier-pill {
+    display: inline-block; min-width: 34px; text-align: center;
+    padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 800; color: #fff;
+  }
+  .t-OP { background: linear-gradient(135deg, #ef4444, #f97316); }
+  .t-1 { background: #2563eb; }
+  .t-2 { background: #059669; }
+  .t-3 { background: #d97706; }
+  .t-4 { background: #475569; }
+  .t-5 { background: #334155; color: #94a3b8; }
+
+  .role-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex-shrink: 0;
+  }
+  .r-탱커 { background: #38bdf8; }
+  .r-딜러 { background: #f87171; }
+  .r-힐러 { background: #34d399; }
+
+  .wr-hi { color: #38bdf8; font-weight: 800; }
+  .wr-mid { color: #e2e8f0; }
+  .wr-lo { color: #f87171; }
+
+  .hero-header {
+    background: linear-gradient(135deg, #131c31, #0f1626);
+    border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+  }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: rgba(11,15,25,0.65); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 10px;
+  }
+  .kpi .k { font-size: 11px; color: var(--muted); }
+  .kpi .v { font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 800; margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .mini-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 12px; border-bottom: 1px solid rgba(148,163,184,0.08); font-size: 12.5px;
+  }
+  .mini-row:last-child { border-bottom: none; }
+  .bar-bg { width: 72px; height: 6px; border-radius: 99px; background: #0b0f19; overflow: hidden; }
+  .bar-fg { height: 100%; border-radius: 99px; }
+  .back-btn {
+    padding: 5px 10px; border-radius: 7px; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mode-tab {
+    flex: 1; padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 800;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    text-align: center;
+  }
+  .mode-tab.active { background: rgba(59,130,246,0.18); color: var(--ps-cyan); border-color: var(--ps-blue); }
+  .parody-ad {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(90deg, #161f33, #1d1832);
+    border: 1px dashed rgba(56,189,248,0.35); border-radius: 10px;
+    padding: 9px 12px; margin-bottom: 12px; cursor: pointer;
+  }
+  .ad-tag {
+    font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+    background: rgba(148,163,184,0.2); color: #cbd5e1; flex-shrink: 0;
+  }
+  .ad-cta {
+    font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px;
+    background: var(--ps-blue); color: #fff; flex-shrink: 0; white-space: nowrap;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); background: var(--ps-cyan); color: #0b0f19;
+    padding: 10px 16px; border-radius: 14px; font-weight: 800; font-size: 13px;
+    max-width: calc(100vw - 32px); text-align: center; line-height: 1.4;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: 0.2s; z-index: 140;
+  }
+  .toast.show { opacity: 1; }
+  .ad-modal-bg {
+    position: fixed; inset: 0; background: rgba(4,7,15,0.78); backdrop-filter: blur(3px);
+    display: none; place-items: center; padding: 16px; z-index: 120;
+  }
+  .ad-modal-bg.open { display: grid; }
+  .ad-modal {
+    width: 100%; max-width: 400px; background: linear-gradient(160deg, #151d30, #111624);
+    border: 1px solid rgba(56,189,248,0.4); border-radius: 16px; padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .ad-review {
+    margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+    background: rgba(11,15,25,0.7); border: 1px solid var(--border);
+    font-size: 12px; color: #cbd5e1; line-height: 1.5;
+  }
+  .mg-box {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: #0b0f19; border: 1px solid var(--border); text-align: center;
+  }
+  .mg-track {
+    position: relative; height: 28px; border-radius: 99px;
+    background: #182032; border: 1px solid var(--border); overflow: hidden; margin: 12px 0;
+  }
+  .mg-zone {
+    position: absolute; top: 0; bottom: 0; background: rgba(16,185,129,0.35);
+    border-left: 2px solid #10b981; border-right: 2px solid #10b981;
+  }
+  .mg-pin {
+    position: absolute; top: 2px; bottom: 2px; width: 8px; border-radius: 4px;
+    background: #38bdf8; box-shadow: 0 0 10px #38bdf8;
+  }
+  .mg-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;
+  }
+  .mg-cell {
+    height: 54px; border-radius: 10px; background: #182032; border: 1px solid var(--border);
+    font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    user-select: none;
+  }
+  .mg-cell.enemy { background: rgba(239,68,68,0.18); border-color: #ef4444; }
+  .mg-cell.ally { background: rgba(56,189,248,0.18); border-color: #38bdf8; }
+  .mg-slots {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+  }
+  .mg-slot {
+    padding: 14px 6px; border-radius: 10px; background: #182032; border: 1.5px solid var(--border);
+    font-size: 13.5px; font-weight: 800; color: var(--ps-cyan);
+    transition: transform 0.18s ease, border-color 0.2s, box-shadow 0.2s;
+  }
+  .mg-slot.spinning {
+    color: #94a3b8; border-color: rgba(56,189,248,0.35);
+    animation: reelBlur 0.12s infinite alternate;
+  }
+  .mg-slot.locked {
+    transform: scale(1.06); border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(56,189,248,0.35);
+  }
+  .mg-slot.jackpot {
+    border-color: #10b981; color: #34d399;
+    box-shadow: 0 0 18px rgba(16,185,129,0.5);
+  }
+  @keyframes reelBlur {
+    from { transform: translateY(-2px); opacity: 0.75; }
+    to { transform: translateY(2px); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="selectedHero=null;render()">
+      <span class="logo-badge">OW2.PS</span>
+      <div>
+        <div class="brand-title">고정팟 티어 · 매치업 분석</div>
+        <div class="brand-sub" id="topSub">838판 실전 데이터 기반</div>
+      </div>
+    </div>
+    <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()" style="width:130px">
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="parody-ad" id="parodyAd" onclick="nextParodyAd()"></div>
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
+    <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
+  </div>
+  <div class="filter-bar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div class="chips" id="roleChips"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="seasonSel" onchange="fSeason=this.value;render()"></select>
+        <select id="memberSel" onchange="fMember=this.value;render()"></select>
+      </div>
+    </div>
+  </div>
+  <div id="mainView"></div>
+</div>
+<div class="ad-modal-bg" id="adModal" onclick="if(event.target===this)closeAdModal()">
+  <div class="ad-modal">
+    <div id="adModalBody"></div>
+    <div id="adStaticBar0" style="display:none;gap:8px;margin-top:14px">
+      <button class="back-btn" style="flex:1;padding:9px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+      <a class="ad-cta" href="https://youtube.com/@jjubem" style="flex:1.4;padding:9px;font-size:13px;text-align:center;text-decoration:none;display:inline-block">채널 놀러가기 📺</a>
+    </div>
+    <div id="adStaticBar1" style="display:none;gap:8px;margin-top:14px">
+      <button class="back-btn" style="flex:1;padding:9px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+      <a class="ad-cta" href="https://youtube.com/shorts/gC_jIrkSnTQ" style="flex:1.4;padding:9px;font-size:13px;text-align:center;text-decoration:none;display:inline-block">특강 보러가기 🤠</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const SEED = window.OW2_SEED;
+const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function(){ try { var a = JSON.parse(localStorage.getItem("ow2_added_matches")||"[]"); return Array.isArray(a) ? SEED.matches.concat(a) : SEED.matches; } catch(e){ return SEED.matches; } })()));
+const HERO_ROLE = SEED.heroes;
+const MEMBER_LABEL = Object.fromEntries(SEED.members.map(m => [m.id, m.label]));
+
+let viewTab = "hero";
+let fRole = "전체";
+let fSeason = "all";
+let fMember = "all";
+let searchQ = "";
+let sortKey = "ps";
+let sortDir = -1;
+let selectedHero = null;
+let selectedMemberHero = null;
+let adIdx = Math.random() < 0.5 ? 0 : 1;
+let adStep = 0;
+
+const PARODY_ADS = [
+  { tag: "AD", linkBar: "adStaticBar0", text: "📺 [공식] 주정뱅이 유튜브 채널 — 고정팟 하이라이트 & 게임 영상 보러가기!", cta: "채널 놀러가기", title: "🎬 주정뱅이 유튜브 공식 홍보관", body: "고정팟 레전드 한타부터 각종 게임 플레이까지! 지금 바로 구독 & 좋아요 누르고 다음 영상 알림 받아가세요.", review: "★★★★★ '이거 보고 구독 눌렀더니 에임이 좋아졌습니다' — 고정팟 일동", toast: "youtube.com/@jjubem 으로 이동합니다!" },
+  { tag: "AD", linkBar: "adStaticBar1", text: "🤠 [특강] 주정뱅이의 캐서디 특강 — 오직 난사만 쏴재끼는 주크리 쇼츠 공개!", cta: "특강 보러가기", title: "🤠 주정뱅이의 캐서디(주크리) 특강", body: "섬광 던지고 난사→구르기→난사 12발을 쉴 새 없이 쏴재끼는 기적의 주크리 플레이를 쇼츠로 확인하세요.", review: "★★★★★ '이 특강 보고 나서 난사만 쏘는 재미에 빠졌습니다' — 수강생 일동", toast: "유튜브 쇼츠로 이동합니다!" },
+  { tag: "AD", text: "🎰 [추천] 오늘 밤 빠대 1승 기도 룰렛! 멤버·영웅·맵 잭팟 뽑기", cta: "룰렛 돌리기", title: "🎰 오늘 밤 빠대 1승 기도 룰렛", body: "오늘 첫 판 누구로 무슨 맵이 걸릴까? 3칸 슬롯머신으로 오늘 밤 고정팟 운세를 바로 점쳐보세요!", review: "★★★★★ '잭팟 뜨고 바로 지브롤터 3연승 했습니다' — 주정뱅이", toast: "잭팟을 노려보세요!" },
+  { tag: "AD", text: "🔥 11연패 탈출 보장! 지브롤터 85% 승률의 비밀 — 남극메이 빙벽 과외", cta: "무료 수강", title: "🧊 남극메이 빙벽 마스터 클래스", body: "시즌 0 11연패의 밤을 끝내고 시즌 3 메이 승률 88.9%를 달성한 전설의 빙벽 각도! 적 탱커만 쏙 잘라 가두는 1:1 실전 코칭을 지금 만나보세요.", review: "★☆☆☆☆ '코치님이 빙벽으로 저까지 가두고 궁 찼다고 좋아하셨어요' — 익명의 아군", toast: "수강 실패: 어차피 빠대 5인팟이라 본인이 직접 하셔야 합니다 ㅋ" },
+  { tag: "AD", text: "💊 시즌4 키리코 0승 5패? 다음 시즌 4전 전승 부활! — 거북 정화방울 클리닉", cta: "상담하기", title: "🌸 거북 정화방울 리부트 클리닉", body: "시즌 4에서 0승 5패(-50%p)로 무너졌던 키리코가 단 한 시즌 만에 4전 전승 100%(+50%p)로 부활한 기적의 멘탈 케어 프로그램!", review: "★★★★★ '방울 던질 때마다 0.1초 전에 아군이 먼저 죽던 병이 나았어요!' — 수료생 A", toast: "예약 마감: 거북님이 방울 다 쓰셔서 쿨타임 중입니다" },
+  { tag: "AD", text: "⚡ 시즌3 16연승 신화! 여니 오리사 6전 전승 세팅 그대로 복붙하기", cta: "세팅 보기", title: "🛡️ 여니 오리사 100% 무패 마우스 감도", body: "시즌 3 고정팟 역대 최장 기록인 16연승을 견인한 여니 오리사(6전 6승) & 시그마(4전 4승)의 비밀 감도·크로스헤어 패키지!", review: "★★☆☆☆ '세팅 그대로 따라 했는데 시즌 4에서 1승 4패 됐습니다' — 시즌4 여니", toast: "열람 불가: 오리사 100%는 손가락이 포함되지 않은 스펙입니다 ㅋ" },
+  { tag: "AD", text: "🐷 로드호그 0승 4패의 아픔, 주정뱅이 레킹볼(76.9%)로 치유하세요", cta: "환승하기", title: "🐹 주정뱅이 레킹볼 굴리기 환승 센터", body: "시즌 0 로드호그 0승 4패의 눈물을 닦고 통산 76.9% 승률의 햄스터로 환승한 실제 성공 사례! 갈고리 대신 밧줄을 잡으세요.", review: "★★★★☆ '적진 한가운데 들어가서 안 죽고 나오니까 힐러들이 울어요' — 뒷라인 일동", toast: "알림: 갈고리 대신 밧줄 타고 날아가시는 걸 추천합니다" },
+  { tag: "AD", text: "🎯 젠야타 부조화 한 방이면 탱커가 녹아요 — 여니·거북 공동 저서 『82.4%의 기적』", cta: "구독하기", title: "🔮 베스트셀러 『부조화 구슬 82.4%의 기적』", body: "시즌 1 팀 젠야타 승률 82.4%, 여니·거북 나란히 7승 1패(87.5%)를 기록한 전설의 딜포터 이론서! 힐은 초월로만 채웁니다.", review: "★☆☆☆☆ '시즌 5에 솜브라 나오고 나서 책 찢어버렸습니다 (1승 7패)' — 저자 여니", toast: "품절 안내: 솜브라 패치 이후 재고가 소진되었습니다 ㅠ" },
+  { tag: "AD", text: "💀 죽음의 꽃 피는 곳에 승리가 있다 — 거북 리퍼(90.0%) 원데이 클래스", cta: "신청하기", title: "👻 거북 리퍼 90.0% 암살 아카데미", body: "10판 중 9판을 쓸어버린 거북님의 그림자 밟기 동선 공개! 샷건 두 방이면 상대 탱커가 로비로 돌아갑니다.", review: "★☆☆☆☆ '강의 듣고 따라 했는데 1승 5패(16.7%) 찍었습니다' — 시즌5 남극", toast: "주의: 남극님이 잡으면 16.7%로 변질될 수 있습니다" },
+  { tag: "AD", text: "🚨 [긴급] 거북 주노 + 여니 캐서디 조합(25.0%) 보험 상품 출시!", cta: "가입하기", title: "📉 금지 조합 손실 보전 실손보험", body: "16판 동안 4승 12패(25.0%)라는 경이로운 기록을 남긴 전설의 듀오! 두 영웅이 동시에 픽창에 뜨는 순간 자동으로 위로금을 지급합니다.", review: "★★★★★ '이 보험 덕분에 멘탈은 지켰습니다. 승률은 못 지켰지만요.' — 고정팟 전원", toast: "가입 거절: 손해율이 너무 높아 보험사가 파산했습니다 ㅋ" },
+  { tag: "AD", text: "🌸 남극 키리코 + 정성 벤쳐(83.3%) '승리 보증 수표' 무료 발급 중", cta: "발급받기", title: "💎 83.3% 황금 듀오 승리 보증서", body: "12판 10승 2패! 땅 파고 들어간 정성 벤쳐가 죽기 직전 남극 키리코가 순간이동 방울로 살려내는 예술 같은 호흡을 보증합니다.", review: "★★★★★ '땅속에서도 방울이 날아오네요' — 정성(벤쳐 장인)", toast: "발급 조건: 두 분이 같은 날 접속하셔야 효력이 발생합니다" },
+  { tag: "AD", text: "🏖️ 부산·남극반도 걸리면 닷지하고 싶나요? 지브롤터(77.8%) 기우제 대행", cta: "기우제", title: "🗺️ 지브롤터 77.8% 맵 로테이션 기도단", body: "36판 28승 8패의 절대 꿀맵 지브롤터만 걸리게 해 드립니다! 부산(34.5%)·남극반도(33.3%) 저주 해지 부적 증정.", review: "★★★☆☆ '부적 샀더니 뉴퀸즈스트리트(25%)가 걸렸습니다. 환불 되나요?' — 주정뱅이", toast: "접수 완료: 다음 큐는 높은 확률로 뉴퀸즈스트리트입니다 ㅠ" },
+  { tag: "AD", text: "🛡️ 정성 겐지 시즌0 80%의 추억을 팝니다 (현재 올타임 43.8%)", cta: "추억 구매", title: "🐉 시즌 0 정성 겐지 리즈 시절 복원 패키지", body: "초창기 4승 1패(80.0%)로 전장을 휩쓸던 그 시절 그 손맛! 수면총과 방해 스킬이 없던 아름다운 기억을 고화질로 소장하세요.", review: "★★☆☆☆ '용검 뽑자마자 적 아나 수면총 맞고 눈물 흘렸어요' — 정성", toast: "배송 지연: 용검이 적 아나 수면총에 맞고 잠들었습니다" },
+  { tag: "AD", text: "👑 바움 시에라 시즌4 전승(100%) 기념! '소방수 출동' 정기 구독", cta: "호출하기", title: "🚒 고정팟 1등 소방수 바움 긴급 호출권", body: "팀이 삐걱거리던 시즌 4에서 홀로 57.1% 승률 & 시에라 4전 전승을 찍은 구원투수 바움님을 언제든 호출하세요!", review: "★★★★★ '바움님 오시면 이상하게 그날 막판 승률이 올라가요' — 팟 일동", toast: "대기 중: 바움님 퇴근 후 접속 시 자동 연결됩니다" },
+  { tag: "AD", text: "📈 한 달 만에 디바 28%→87% 떡상! 주정뱅이 매트릭스 각도 연구소", cta: "논문 보기", title: "🤖 디바 승률 +58.9%p 수직 상승 논문집", body: "시즌 1 2승 5패(28.6%)에서 시즌 2 7승 1패(87.5%)로 환골탈태한 비결! 궁극기 먹방 타이밍과 부스터 박치기 정밀 분석.", review: "★★★★★ '이제 상대 자리야가 궁을 못 씁니다' — 주정뱅이", toast: "열람 권한 없음: 1급 기밀이라 디코에서만 구두 전수합니다" },
+  { tag: "AD", text: "✈️ 주정뱅이 라위(75.0%) '죽어가는 팀원 당겨오기' 긴급 구조 서비스", cta: "구조 요청", title: "🌺 생명의 손아귀 24시간 긴급 견인", body: "28판 21승 7패(75.0%)! 무리해서 들어간 딜러와 탱커를 0.3초 만에 안전한 연꽃 위까지 견인해 드립니다.", review: "★★★★☆ '살려주신 건 감사한데 왜 절벽 옆으로 당기셨어요?' — 익명의 탱커", toast: "출동 실패: 당겨왔는데 본인이 먼저 물리셨습니다 ㅋ" },
+  { tag: "AD", text: "🎮 '경쟁전 안 가는 빠대 고정팟' 전용 멘탈 케어 영양제 특가", cta: "장바구니", title: "🌙 '막판만 이기고 자자' 방지 수면 유도제", body: "연패 끊고 자려다가 새벽 2시까지 달리는 4~5인 빠대 고정팟을 위한 필수 영양제! 복용 시 패배 후에도 쿨하게 끄고 잡니다.", review: "★☆☆☆☆ '약 먹고도 3연승 하니까 잠이 다 깼어요' — 주정뱅이", toast: "결제 오류: 어차피 '막판만 이기고 자자' 하다가 3시간 더 하실 거잖아요" },
+  { tag: "AD", text: "🔍 내 최애픽이 5티어로 떨어졌나요? PS 점수 이의신청 센터", cta: "항소하기", title: "⚖️ OW2.PS 티어 강등 재심 청구소", body: "분명 내 손엔 OP인데 표본이 적다고 5티어에 박혔나요? 지금 바로 이의신청을 접수하고 공정한 재평가를 받아보세요!", review: "★☆☆☆☆ '재심 결과: 판수 부족으로 기각되었습니다' — 시스템 관리자", toast: "기각: 판수를 더 채워 오시면 다시 계산해 드립니다!" },
+  { tag: "AD", text: "🔧 주정뱅이 토르비욘(85.7%) '포탑이 본체' 자동 사냥 시스템", cta: "설치하기", title: "🔨 포탑 1인분 자동화 솔루션 v2.0", body: "14판 12승 2패! 나는 뒤에서 망치질만 하고 포탑이 겐지·트레이서를 다 잡아주는 꿈의 워라밸 영웅 토르비욘을 만나보세요.", review: "★★★★★ '포탑이 저보다 킬을 더 많이 먹습니다' — 주정뱅이", toast: "설치 불가: 상대 파라가 하늘에서 포탑을 부수고 있습니다" },
+  { tag: "AD", text: "🐺 여니 안란(89판 64.0%) & 남극 키리코(76.9%) 최강 듀오 굿즈 예약", cta: "예약하기", title: "🔥 안란-키리코 황금 밸런스 피규어 세트", body: "13판 10승 3패(76.9%)! 고정팟 최다 89판 장인 여니 안란과 남극 키리코가 함께할 때만 발동하는 승리 버프를 책상 위에 두세요.", review: "★★★★★ '안란이 돌진하면 키리코가 날아오는 게 예술입니다' — 관전자", toast: "배송 안내: 빠른 대전 5인팟 대기열과 함께 발송됩니다" },
+  { tag: "AD", text: "💜 적 팀에 라마트라(40.8%)가 보이면? 맞춤 대처법 PDF 무료 배포", cta: "다운로드", title: "👊 적 라마트라 네메시스 폼 회피 매뉴얼", body: "상대 승률 40.8%로 우리 팟의 최대 천적 1위에 등극한 라마트라! 방패 뚫는 주먹 앞에서 살아남는 101가지 방법을 공개합니다.", review: "★☆☆☆☆ '매뉴얼 읽는 사이에 주먹 4대 맞고 리스폰했습니다' — 뒷라인", toast: "파일 손상: 적 라마트라가 문서를 펀치로 부쉈습니다" },
+  { tag: "AD", text: "🌞 적 팀에 프레야(65.5%)·자리야(65.2%) 뜨면 축배를 드세요", cta: "파티 열기", title: "🥂 고정팟 공식 맛집 '프레야 & 자리야' 뷔페", body: "40판 이상 만난 상대 중 승률 65%를 넘기는 꿀맛 매치업! 상대 픽창에 프레야가 보이면 오늘 저녁은 승리입니다.", review: "★★★★★ '자리야 방벽? 다 녹이고 들어갑니다' — 딜러진 일동", toast: "알림: 다음 판 상대가 라마트라로 스왑했습니다 ㅠ" },
+  { tag: "AD", text: "⚔️ 3초 컷! 오늘 밤 첫 판 픽창 긴급 시뮬레이터 오픈", cta: "돌려보기", title: "⚡ 빠른 대전 픽창 3초 결단 테스트", body: "시간 없다! 픽창 3초 남기고 아무거나 눌러야 할 때 내 손이 향하는 영웅은? 지금 1클릭으로 확인해 보세요.", review: "★★★★★ '이거 보고 고른 영웅으로 바로 3연승 했습니다' — 익명의 딜러", toast: "선택 완료: 고민할 시간에 1인분 하시면 됩니다!" },
+  { tag: "AD", text: "🎭 적 팀에 모이라·자리야 보이면? 1초 만에 파훼법 확인하기", cta: "확인하기", title: "🧪 상대 조합 카운터 1초 진단기", body: "우리 팟 기준 상대 자리야 승률 65.2%, 시그마/디바 63.0%! 반대로 라마트라(40.8%) 뜨면 경계 경보 발령!", review: "★★★★★ '이거 보고 스왑했더니 바로 역전했습니다!' — 고정팟 전원", toast: "진단 완료: 지금 당장 카운터 탭을 확인해 보세요!" },
+  { tag: "AD", text: "💤 '딱 막판만 하고 자자' — 오늘의 막판 승률은 몇 %?", cta: "점쳐보기", title: "🎱 오늘 밤 막판 승리 기원 룰렛", body: "막판이라고 외친 뒤 5연패까지 이어지는 마법! 오늘은 과연 1판 만에 깔끔하게 이기고 잘 수 있을까요?", review: "★★★★★ '이거 돌리고 바로 1승 챙겨서 12시에 잤습니다' — 팟 일동", toast: "결과: 오늘 막판은 무조건 이깁니다 (아마도요 ㅋ)" },
+  { tag: "AD", text: "👼 [속보] 거북이 메르시 vs 바움 메르시, 둘 다 3승 0패(100%) 동률!", cta: "비교하기", title: "👼 천상의 빨대 대결: 거북 vs 바움", body: "누가 더 달달하게 공버프를 꽂아주는가! 똑같이 3전 전승 100%를 기록한 두 메르시 장인의 숨 막히는 공중전!", review: "★★★★☆ '둘 다 수호천사 탈 때마다 제가 더 신나요' — 딜러 A", toast: "판정 보류: 표본이 3판씩이라 둘 다 5T에 수감 중입니다 ㅋ" },
+  { tag: "AD", text: "🏜️ 할리우드(66.7%)·도라도(65.4%) 호위맵 전문 가이드 투어 모집", cta: "예약하기", title: "🎬 수비 승률 57.6%의 비밀, 화물 주차장", body: "공격(55.0%)보다 수비(57.6%)가 더 강한 우리 팟! 2층 고지대 점거하고 화물 1미터도 안 내주는 철벽 수비 투어에 참여하세요.", review: "★★★★★ '도라도 1거점 다리 밑에서 4분 버틸 때가 제일 짜릿해요' — 탱커", toast: "모집 마감: 오늘도 쟁탈전 부산만 3연속 걸렸습니다" },
+  { tag: "AD", text: "❄️ 시즌 3 남극 주노(20.0%) 암흑기를 딛고 일어선 감동 실화", cta: "열람하기", title: "🚀 궤도 광선 재활 프로젝트", body: "1승 4패의 시련을 견디고 결국 팀의 핵심 힐러로 자리 잡은 남극님의 눈물겨운 성장기! 포기하지 않으면 티어는 오릅니다.", review: "★★★★☆ '하이퍼 링만 잘 깔아줘도 팀원들이 좋아합니다' — 남극", toast: "응원 완료: 다음 판 남극님의 궁극기가 제때 들어갑니다!" },
+  { tag: "AD", text: "🎲 4인팟(54.7%) vs 5인팟(55.1%) — 한 명 더 모으면 0.4%p 강해집니다", cta: "초대하기", title: "👥 풀파티 소집 자동 매크로(가짜)", body: "4명이서 돌릴 때보다 5명이 모였을 때 승률이 0.4%p 상승! 지금 당장 디코에 남아 있는 1명을 끌고 오세요.", review: "★★★★★ '5인팟 모이니까 상대가 더 빡센 5인팟이 나왔어요' — 팟 일동", toast: "소집 실패: 마지막 1명이 GTA 6 하러 갔습니다 ㅋ" },
+  { tag: "AD", text: "🔫 여니 시그마(75.0%) '방벽은 거들 뿐' 중력 붕괴 스페셜", cta: "시청하기", title: "🪨 중력이 부른다! 여니 시그마 하이라이트", body: "20판 15승 5패! 바위 던져서 파라 떨어뜨리고 구체 튕겨서 뒷라인 터뜨리는 정통 탱커의 품격을 감상하세요.", review: "★★★★★ '방벽 회수 타이밍이 기가 막힙니다' — 아군 힐러", toast: "재생 실패: 너무 오래된 하이라이트라 838판 아카이브에 묻혔습니다" },
+  { tag: "AD", text: "🦊 정성 벤쳐(48판 70.8%) '땅굴 파기' 부동산 급매물 안내", cta: "매물 보기", title: "⛏️ 전장 지하 1층 급매 — 드릴 돌진 역세권", body: "고정팟 최상위권 48판 70.8%! 웬만한 딜러들이 부러워하는 지표면 아래 1인용 벙커를 지금 바로 분양받으세요.", review: "★★★★★ '땅속에 있으면 적 궁극기가 안 맞아서 좋아요' — 정성", toast: "분양 완료: 땅 위로 나오자마자 캐서디 섬광 맞으셨습니다" },
+  { tag: "AD", text: "🏹 남극 한조·위도우보다 무서운 건? 남극 메이(71.4%) 우클릭", cta: "체험하기", title: "❄️ 고드름 저격수 양성 과정", body: "스나이퍼가 아니어도 저격은 가능하다! 35판 25승 10패, 멀리서 날아오는 고드름 한 발에 적 딜러가 삭제됩니다.", review: "★☆☆☆☆ '저 멀리서 고드름 맞고 죽었는데 킬캠 보니 그냥 쏘신 거였어요' — 적 위도우", toast: "수강 거절: 운도 실력입니다 (남극님피셜)" },
+  { tag: "AD", text: "🌿 바움 루시우·아나보다 빛나는 건? 시즌 5 캣(신캐) 적응기!", cta: "구경하기", title: "🐱 신캐 메타 선점! 시즌 5 캣 집중 해부", body: "미즈키·안란·엠레·도미나에 이은 5번째 신캐 캣! 6판 미만 저표본이지만 벌써부터 심상치 않은 손맛을 보여줍니다.", review: "★★★★☆ '신캐 나올 때마다 일단 픽부터 박고 보는 게 국룰이죠' — 팟 일동", toast: "업데이트 예정: 판수가 쌓이면 OW2.PS 티어가 자동으로 올라갑니다!" },
+  { tag: "AD", text: "🔥 오늘 디코 대기열 100% 채우기 — '한 판만 더' 5인팟 소집령", cta: "소집하기", title: "📣 긴급 5인 풀파티 소환 주문", body: "4명이서 돌리다가 1명 더 들어오면 승률이 55.1%로 상승합니다! 지금 안 들어온 마지막 멤버를 태그해 보세요.", review: "★☆☆☆☆ '소환했는데 마이크 끄고 잠수 타셨습니다' — 팟 일동", toast: "소환 실패: 지금 디코 음소거 상태입니다 ㅋ" },
+  { tag: "AD", text: "💣 라인·호그·볼 돌진파 vs 포킹파 — 오늘 우리 팟 스타일은?", cta: "측정하기", title: "🧭 고정팟 팀 컬러 긴급 진단", body: "무지성 돌진으로 적 뒷라인을 부술 것인가, 고지대에서 침착하게 녹일 것인가! 1초 만에 오늘의 컨셉을 정해 드립니다.", review: "★★★★★ '돌진 조합 골랐다가 30초 만에 거점 먹었습니다' — 주정뱅이", toast: "진단 완료: 오늘 컨셉은 '일단 박고 보기'입니다!" },
+  { tag: "AD", text: "🔥 주정뱅이 시에라(72.4%) 29판 21승! '내가 바로 OP' 선언", cta: "인정하기", title: "⚔️ 29판 72.4% — 반박 불가 OP 티어 인증서", body: "표본도 충분하고 승률도 72% 돌파! 멤버×영웅 티어표 상단에 당당히 빛나는 주정뱅이 시에라의 위엄을 확인하세요.", review: "★★★★★ '이건 진짜 판수 조작이 아니라 실력입니다' — OW2.PS 알고리즘", toast: "인증 완료: 오늘도 시에라 픽하시면 팀원들이 안심합니다!" },
+  { tag: "AD", text: "💣 거북 정크랫(60%+) '아무튼 맞으면 킬' 탄도학 연구소", cta: "강의 듣기", title: "🧨 벽 튕기기 3쿠션 수류탄 각도기", body: "적이 보지 않는 골목에서 날아오는 의문의 유탄 두 발! 에임이 필요 없는 과학적 폭격 솔루션을 경험해 보세요.", review: "★☆☆☆☆ '죽고 나서 리플레이 보니 천장 맞고 내 머리 위로 떨어졌어요' — 적 아나", toast: "강의 취소: 각도 계산 없이 감으로 쏘시는 거라고 합니다 ㅋ" },
+  { tag: "AD", text: "🩺 남극 아나(60%+) '힐밴 한 방이면 게임 끝' 수류탄 특강", cta: "수강하기", title: "🧪 생체 수류탄 100% 명중(아군 등 제외)", body: "적 탱커에게 보라색 힐밴이 꽂히는 순간 우리 팟의 돌진이 시작됩니다! 단, 아군 로드호그가 앞에서 막지 않을 때만 유효합니다.", review: "★★★☆☆ '수류탄 던질 때마다 탱커 뒷통수에 깨져요' — 아군 아나 일동", toast: "주의: 아군 등짝은 방탄입니다" },
+  { tag: "AD", text: "⚡ 정성 트레이서 & 솜브라 '적 뒷라인 혈압 상승기' 임대", cta: "대여하기", title: "😈 적 힐러 멘탈 분쇄기 24시간 렌탈", body: "힐러가 앞을 보지 못하게 만드는 뒷라인 교란 전문가! 킬을 못 내도 적 힐러 두 명이 나만 쫓아다니면 1인분 완료입니다.", review: "★☆☆☆☆ '제발 우리 아나 좀 그만 괴롭히세요' — 적 팀 일동", toast: "대여 완료: 지금 적 메르시가 채팅으로 하소연 중입니다" },
+  { tag: "AD", text: "🏰 왕의 길(King's Row) 걸리면 자동 웃음꽃 피는 고정팟 모임", cta: "입장하기", title: "👑 오버워치 역사상 최고의 맵 왕의 길 팬클럽", body: "라인하르트·자리야·아나·루시우가 좁은 골목에서 부딪히는 그 낭만! 왕의 길만 하루 종일 돌리고 싶은 분들을 모십니다.", review: "★★★★★ '다른 맵 다 빼고 왕의 길만 10판 하고 싶어요' — 전원 일치", toast: "입장 실패: 실제 매칭은 뉴퀸즈스트리트·수라바사 연속 당첨입니다" },
+  { tag: "AD", text: "📊 838판 엑셀 기록자 주정뱅이님께 바치는 '노가다 훈장'", cta: "수여하기", title: "🏅 838경기 전적 수기 입력 명예의 전당", body: "시즌 0부터 시즌 5까지 838판의 맵·승패·멤버·적 영웅까지 전부 엑셀에 기록한 집념! 이제 OW2.PS가 평생 보관해 드립니다.", review: "★★★★★ '이 데이터 없으면 우리 팟 기억 다 날아갔을 거예요' — 멤버 전원", toast: "훈장 수여 완료: 앞으로도 1,000판까지 가봅시다!" },
+  { tag: "AD", text: "🛡️ 바움 라인하르트 '방패 들지 마, 망치 휘둘러' 협회", cta: "가입하기", title: "🔨 낭만 100% 돌진 라인하르트 팬클럽", body: "방패 내구도 1600? 폼으로 들고 있는 겁니다! 대지분쇄 차는 순간 5명 다 눕혀버리는 상남자 탱킹을 응원합니다.", review: "★★★★☆ '돌진 쓰실 때마다 심장이 쫄깃합니다' — 키리코(방울 대기중)", toast: "가입 완료: 지금 바움님이 적진 깊숙이 돌진 중입니다!" },
+  { tag: "AD", text: "🌧️ '연패 중인데 한 판만 더?' — 위험 경보 알람 서비스", cta: "설정하기", title: "🚨 3연패 이상 시 강제 컴퓨터 종료(희망사항)", body: "시즌 0의 11연패 악몽을 두 번 다시 겪지 않기 위한 긴급 브레이크! 3연패 순간 '오늘은 여기까지' 팝업을 띄워 드립니다.", review: "★☆☆☆☆ '알람 끄고 4연패 박았습니다' — 테스트 유저", toast: "경고: 연패 끊을 때까지 못 자는 병에는 약이 없습니다" },
+  { tag: "AD", text: "🎯 여니 캐서디 vs 여니 안란 — 당신의 선택은?", cta: "투표하기", title: "🤠 극과 극 성적표 비교 체험관", body: "89판 64.0%의 부동의 에이스 안란과, 특정 조합에서 25.0%를 찍는 미스터리 캐서디! 같은 사람 손에서 나오는 두 세계를 비교하세요.", review: "★★★★★ '캐서디 석양 켤 때마다 팀원들이 먼저 숨어요' — 고정팟", toast: "투표 완료: 압도적으로 안란이 1위를 차지했습니다!" },
+  { tag: "AD", text: "🐢 거북님 '오늘 무슨 영웅 할까?' 룰렛 — 리퍼 나오면 당첨!", cta: "돌리기", title: "🎰 거북 전용 OP 픽 추천 룰렛", body: "90% 리퍼를 뽑을 것인가, 87.5% 젠야타를 뽑을 것인가! 룰렛을 돌리는 순간 오늘 밤 고정팟 승률이 +15%p 수직 상승합니다.", review: "★★★★★ '룰렛이 리퍼를 가리키자 적 탱커가 나갔습니다' — 관전자", toast: "당첨! 오늘 밤 거북님 추천 픽: 💀 리퍼 (90.0%)" },
+  { tag: "AD", text: "🥤 '빠대인데 뭐 어때' vs '이건 진짜 이겼어야 했는데' 토론장", cta: "참여하기", title: "🗣️ 디코 통화방 새벽 1시 명장면 다시듣기", body: "'즐겜하자'고 해놓고 한타 지면 제일 진지해지는 6인 고정팟의 이중성! 오늘 밤도 마이크 볼륨을 높여 보세요.", review: "★★★★★ '이게 빠대 고정팟의 참맛이죠 ㅋㅋ' — 6인 전원", toast: "입장 완료: 이미 '다음 판 빡겜 가자' 선언이 나왔습니다" },
+  { tag: "AD", text: "💎 OW2.PS 프리미엄(무료) — 광고 제거 기능은 절대 없습니다", cta: "결제하기", title: "💳 OW2.PS 광고 제거권 (₩999,900)", body: "이 쓸데없이 고퀄리티인 패러디 광고를 영구히 지우고 싶으신가요? 아쉽게도 제작자가 재밌어서 삭제 버튼을 안 만들었습니다.", review: "★★★★★ '광고 보려고 티어표 들어오는 사람 여기 있습니다' — 주정뱅이", toast: "결제 실패: 어차피 공짜 앱이고 광고도 10초마다 계속 바뀝니다 ㅋ" },
+  { tag: "AD", text: "🏆 다음 1,000판 돌파 기념 이벤트! 1,000번째 판 주인공은 누구?", cta: "예약하기", title: "🎉 838판 → 1,000판 카운트다운", body: "앞으로 단 162판! 대망의 1,000번째 판에서는 과연 어떤 영웅 조합과 맵이 나올지 지금부터 예언해 보세요.", review: "★★★★★ '1,000판째도 분명 지브롤터에 안란+키리코일 듯' — AI 분석가", toast: "예약 완료: 엑셀 파일만 주시면 1,000판 데이터도 바로 반영해 드릴게요!" }
+];
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4800);
+}
+
+let mgTimer = null;
+let mgRaf = null;
+
+function pickRandomAd() {
+  adStep += 1;
+  if (adStep === 1) return 2;
+  if (PARODY_ADS.length <= 1) return 0;
+  let next = adIdx;
+  while (next === adIdx) next = Math.floor(Math.random() * PARODY_ADS.length);
+  return next;
+}
+
+function stopMiniGame() {
+  if (mgTimer) { clearInterval(mgTimer); mgTimer = null; }
+  if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
+}
+
+window.closeAdModal = function() {
+  stopMiniGame();
+  document.getElementById("adModal").classList.remove("open");
+};
+
+const TIMING_RE = /빙벽|매트릭스|생명의 손아귀|방울|부조화|수류탄|방벽|수비|포탑|돌진|궤도/;
+const REAPER_RE = /리퍼|사격|트레이서|뒷라인|폭격|저격수|겐지|라마트라|프레야|카운터|시에라/;
+const SLOT_RE = /룰렛|막판|운세|결단|소집|컨셉|기우제|듀오|투표|1,000판|왕의 길|오리사|레킹볼/;
+
+function hideStaticBars() {
+  document.getElementById("adStaticBar0").style.display = "none";
+  document.getElementById("adStaticBar1").style.display = "none";
+}
+
+window.launchAdGame = function(idx) {
+  stopMiniGame();
+  hideStaticBars();
+  const ad = PARODY_ADS[idx];
+  const txt = ad.text + " " + ad.title;
+  if (TIMING_RE.test(txt)) startTimingGame(idx);
+  else if (REAPER_RE.test(txt)) startReaperGame(idx);
+  else if (SLOT_RE.test(txt)) startSlotGame(idx);
+  else {
+    closeAdModal();
+    showToast(ad.toast);
+  }
+};
+
+function startTimingGame(idx) {
+  hideStaticBars();
+  const ad = PARODY_ADS[idx];
+  let round = 1, hits = 0, running = true;
+  let zoneLeft = 36 + Math.random() * 24;
+  const zoneW = 20;
+  let pos = 0, dir = 1;
+
+  document.getElementById("adModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="ad-tag" style="background:rgba(16,185,129,0.2);color:#34d399">MINI GAME · 3연속 빙벽</span>
+      <button class="back-btn" onclick="closeAdModal()">✕</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:15px;font-weight:800">🧊 적 탱커만 쏙 가두기!</div>
+      <div class="num" id="mgRound" style="color:var(--ps-cyan)">1 / 3 · 0성공</div>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted)">초록 구간에 파란 바가 들어올 때 3번 연속 누르세요</div>
+    <div class="mg-box">
+      <div class="mg-track">
+        <div class="mg-zone" id="mgZone" style="left:${zoneLeft}%;width:${zoneW}%"></div>
+        <div class="mg-pin" id="mgPin" style="left:0%"></div>
+      </div>
+      <div id="mgRes" style="font-size:13px;font-weight:700;min-height:22px;color:var(--ps-cyan)">1번째 빙벽 준비!</div>
+      <button class="ad-cta" id="mgActBtn" style="width:100%;padding:10px;font-size:13px;border:none;cursor:pointer;margin-top:8px">❄️ 빙벽 치기!</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="back-btn" style="flex:1;padding:8px" onclick="startTimingGame(${idx})">다시 하기 ↻</button>
+      <button class="back-btn" style="flex:1;padding:8px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+    </div>
+  `;
+  const step = () => {
+    if (!running) return;
+    pos += dir * (1.7 + round * 0.35);
+    if (pos >= 96) { pos = 96; dir = -1; }
+    if (pos <= 0) { pos = 0; dir = 1; }
+    const pin = document.getElementById("mgPin");
+    if (pin) pin.style.left = pos + "%";
+    mgRaf = requestAnimationFrame(step);
+  };
+  mgRaf = requestAnimationFrame(step);
+  document.getElementById("mgActBtn").onclick = () => {
+    if (!running) return;
+    const ok = pos >= zoneLeft - 2 && pos <= zoneLeft + zoneW + 2;
+    if (ok) hits += 1;
+    if (round < 3) {
+      round += 1;
+      zoneLeft = 18 + Math.random() * 58;
+      const z = document.getElementById("mgZone");
+      if (z) z.style.left = zoneLeft + "%";
+      document.getElementById("mgRound").textContent = `${round} / 3 · ${hits}성공`;
+      document.getElementById("mgRes").innerHTML = ok
+        ? `<span style="color:#34d399">🎯 성공! 바로 ${round}번째 빙벽!</span>`
+        : `<span style="color:#f87171">💦 아군 갇힘! 계속 ${round}번째 빙벽!</span>`;
+      return;
+    }
+    running = false;
+    stopMiniGame();
+    document.getElementById("mgRound").textContent = `완료 · ${hits}/3 성공`;
+    document.getElementById("mgRes").innerHTML = hits === 3
+      ? `<span style="color:#34d399">🏆 3/3 올퍼펙트! 남극메이 빙벽 마스터 인증!</span>`
+      : hits >= 2
+      ? `<span style="color:#38bdf8">👍 ${hits}/3 성공! 지브롤터 수비 1인분 완료!</span>`
+      : `<span style="color:#f87171">💀 ${hits}/3... ${ad.toast}</span>`;
+  };
+}
+
+function startReaperGame(idx) {
+  hideStaticBars();
+  let score = 0, timeLeft = 4, activeIdx = -1, activeKind = "enemy";
+  document.getElementById("adModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="ad-tag" style="background:rgba(239,68,68,0.2);color:#f87171">MINI GAME · 4초 순발력</span>
+      <button class="back-btn" onclick="closeAdModal()">✕</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:15px;font-weight:800">👻 4초 컷! 적만 빠르게 터치</div>
+      <div class="num" id="mgStat" style="color:var(--ps-cyan)">4초 · 0킬</div>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:2px">적(😈/🐷)만 터치! 아군(👼) 누르면 감점!</div>
+    <div class="mg-box">
+      <div class="mg-grid" id="mgGrid">
+        ${Array.from({length:9}, (_,i) => `<div class="mg-cell" data-i="${i}"></div>`).join("")}
+      </div>
+      <div id="mgRes" style="font-size:12.5px;font-weight:700;min-height:20px;color:var(--ps-cyan)">4초 안에 최대한 많이 잡으세요!</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="back-btn" style="flex:1;padding:8px" onclick="startReaperGame(${idx})">다시 하기 ↻</button>
+      <button class="back-btn" style="flex:1;padding:8px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+    </div>
+  `;
+  const cells = [...document.querySelectorAll("#mgGrid .mg-cell")];
+  const spawn = () => {
+    cells.forEach(c => { c.className = "mg-cell"; c.textContent = ""; });
+    activeIdx = Math.floor(Math.random() * 9);
+    activeKind = Math.random() < 0.22 ? "ally" : "enemy";
+    cells[activeIdx].className = "mg-cell " + activeKind;
+    cells[activeIdx].textContent = activeKind === "ally" ? "👼" : (Math.random() < 0.5 ? "😈" : "🐷");
+  };
+  cells.forEach((c, i) => {
+    c.onclick = () => {
+      if (timeLeft <= 0 || i !== activeIdx) return;
+      if (activeKind === "enemy") score += 1;
+      else score = Math.max(0, score - 1);
+      document.getElementById("mgStat").textContent = `${timeLeft}초 · ${score}킬`;
+      spawn();
+    };
+  });
+  spawn();
+  mgTimer = setInterval(() => {
+    timeLeft -= 1;
+    const st = document.getElementById("mgStat");
+    if (st) st.textContent = `${timeLeft}초 · ${score}킬`;
+    if (timeLeft <= 0) {
+      stopMiniGame();
+      cells.forEach(c => { c.className = "mg-cell"; c.textContent = ""; });
+      const rank = score >= 5 ? "OP 티어 (거북 리퍼 90.0%급!)" : score >= 3 ? "2티어 (준수한 빠대 딜러)" : "5티어 (남극 리퍼 16.7% 당첨 ㅋ)";
+      document.getElementById("mgRes").innerHTML = `🏁 종료! <b>${score}킬</b> → <span style="color:#38bdf8">${rank}</span>`;
+    }
+  }, 1000);
+}
+
+function startSlotGame(idx) {
+  stopMiniGame();
+  hideStaticBars();
+  const mems = ["주정뱅이", "남극", "여니", "거북", "정성", "바움"];
+  const heroes = ["안란", "시에라", "라이프위버", "벤쳐", "메이", "리퍼", "캐서디", "주노", "키리코", "시그마", "토르비욘"];
+  const maps = ["지브롤터", "할리우드", "왕의 길", "부산", "남극반도", "도라도"];
+  const m = mems[Math.floor(Math.random() * mems.length)];
+  const h = heroes[Math.floor(Math.random() * heroes.length)];
+  const mp = maps[Math.floor(Math.random() * maps.length)];
+  const good = (mp === "지브롤터" || mp === "할리우드" || mp === "왕의 길" || h === "안란" || h === "시에라" || h === "라이프위버");
+
+  document.getElementById("adModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="ad-tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">MINI GAME · 잭팟 슬롯</span>
+      <button class="back-btn" onclick="closeAdModal()">✕</button>
+    </div>
+    <div style="font-size:15px;font-weight:800;margin-bottom:4px">🎰 오늘 밤 빠대 1승 기도 룰렛</div>
+    <div class="mg-box" id="slotBox">
+      <div class="mg-slots">
+        <div class="mg-slot spinning" id="sl0">${mems[0]}</div>
+        <div class="mg-slot spinning" id="sl1">${heroes[0]}</div>
+        <div class="mg-slot spinning" id="sl2">${maps[0]}</div>
+      </div>
+      <div id="slotRes" style="font-size:13px;font-weight:700;color:var(--muted);min-height:36px">릴이 돌아가는 중... 두근두근!</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="ad-cta" style="flex:1;padding:9px;border:none;cursor:pointer" onclick="startSlotGame(${idx})">한 번 더 돌리기 🎰</button>
+      <button class="back-btn" style="flex:1;padding:9px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+    </div>
+  `;
+
+  let tick = 0;
+  const lock = [false, false, false];
+  mgTimer = setInterval(() => {
+    tick += 1;
+    const s0 = document.getElementById("sl0");
+    const s1 = document.getElementById("sl1");
+    const s2 = document.getElementById("sl2");
+    if (!s0) { stopMiniGame(); return; }
+    if (!lock[0]) s0.textContent = mems[tick % mems.length];
+    if (!lock[1]) s1.textContent = heroes[(tick * 2) % heroes.length];
+    if (!lock[2]) s2.textContent = maps[(tick * 3) % maps.length];
+
+    if (tick === 6) { lock[0] = true; s0.textContent = m; s0.className = "mg-slot locked"; }
+    if (tick === 11) { lock[1] = true; s1.textContent = h; s1.className = "mg-slot locked"; }
+    if (tick === 16) {
+      lock[2] = true; s2.textContent = mp; s2.className = good ? "mg-slot jackpot" : "mg-slot locked";
+      if (good) { s0.className = "mg-slot jackpot"; s1.className = "mg-slot jackpot"; }
+      stopMiniGame();
+      document.getElementById("slotRes").innerHTML = good
+        ? `<span style="color:#34d399">✨ 잭팟! <b>${m} ${h} @ ${mp}</b> — 오늘 밤 바로 1승하고 꿀잠 가능!</span>`
+        : `<span style="color:#f87171">🚨 연패 경보! <b>${m} ${h} @ ${mp}</b> — '한 판만 더' 하다가 새벽 2시각 ㅋ</span>`;
+    }
+  }, 75);
+}
+
+window.nextParodyAd = function() {
+  stopMiniGame();
+  const cur = adIdx;
+  const ad = PARODY_ADS[cur];
+  hideStaticBars();
+  if (ad.linkBar) document.getElementById(ad.linkBar).style.display = "flex";
+  document.getElementById("adModalBody").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="ad-tag" style="background:rgba(56,189,248,0.2);color:#38bdf8">SPONSORED · 패러디 광고</span>
+      <button class="back-btn" onclick="closeAdModal()">✕</button>
+    </div>
+    <div style="font-size:17px;font-weight:800;line-height:1.35;margin-bottom:8px">${ad.title}</div>
+    <div style="font-size:13px;line-height:1.55;color:#cbd5e1">${ad.body}</div>
+    <div class="ad-review">
+      <div style="font-size:10px;font-weight:800;color:var(--muted);margin-bottom:3px">실제(?) 이용 후기</div>
+      ${ad.review}
+    </div>
+    ${ad.linkBar ? "" : `
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="back-btn" style="flex:1;padding:9px" onclick="adIdx=pickRandomAd();renderAd();nextParodyAd()">다른 광고 🎲</button>
+      <button class="ad-cta" style="flex:1.4;padding:9px;font-size:13px;border:none;cursor:pointer" onclick="launchAdGame(${cur})">${ad.cta} ${(TIMING_RE.test(ad.text+" "+ad.title)||REAPER_RE.test(ad.text+" "+ad.title)||SLOT_RE.test(ad.text+" "+ad.title)) ? "🎮" : "🚀"}</button>
+    </div>`}
+  `;
+  document.getElementById("adModal").classList.add("open");
+};
+
+function renderAd() {
+  const ad = PARODY_ADS[adIdx];
+  document.getElementById("parodyAd").innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <span class="ad-tag">${ad.tag}</span>
+      <div style="font-size:12px;font-weight:700;line-height:1.35">${ad.text}</div>
+    </div>
+    <span class="ad-cta">${ad.cta}</span>
+  `;
+}
+
+window.setViewTab = function(t) {
+  viewTab = t;
+  selectedHero = null;
+  selectedMemberHero = null;
+  render();
+};
+
+function getFilteredMatches() {
+  return MATCHES.filter(m => {
+    if (fSeason !== "all" && String(m.s) !== fSeason) return false;
+    if (fMember !== "all" && (!m.p || !m.p[fMember])) return false;
+    return true;
+  });
+}
+
+function buildHeroTable(ms) {
+  const map = {};
+  const totalGames = ms.length || 1;
+  for (const m of ms) {
+    if (!m.p) continue;
+    for (const [mem, hero] of Object.entries(m.p)) {
+      if (fMember !== "all" && mem !== fMember) continue;
+      if (!map[hero]) map[hero] = { hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
+      map[hero].g += 1;
+      map[hero].w += m.w;
+    }
+  }
+  let rows = Object.values(map).map(x => {
+    const wr = x.w / x.g * 100;
+    const pr = x.g / totalGames * 100;
+    // PS Score: Bayesian winrate + pick volume weight
+    const bayesWr = (x.w + 4 * 0.549) / (x.g + 4) * 100;
+    const ps = bayesWr + Math.log10(x.g + 1) * 6.5;
+    return { ...x, wr, pr, ps };
+  });
+
+  // Assign OP / 1 / 2 / 3 / 4 / 5 tiers by PS score percentile
+  const byPs = [...rows].sort((a, b) => b.ps - a.ps);
+  byPs.forEach((r, i) => {
+    const pct = (i + 1) / (byPs.length || 1);
+    r.tier = r.g < 3 ? "5" : pct <= 0.08 ? "OP" : pct <= 0.25 ? "1" : pct <= 0.50 ? "2" : pct <= 0.75 ? "3" : pct <= 0.90 ? "4" : "5";
+  });
+
+  if (fRole !== "전체") rows = rows.filter(r => r.role === fRole);
+  if (searchQ) rows = rows.filter(r => r.hero.includes(searchQ));
+
+  const tierVal = { "OP": 6, "1": 5, "2": 4, "3": 3, "4": 2, "5": 1 };
+  rows.sort((a, b) => {
+    if (sortKey === "ps") {
+      const td = (tierVal[a.tier] - tierVal[b.tier]) * sortDir;
+      if (td !== 0) return td;
+    }
+    return (a[sortKey] - b[sortKey]) * sortDir || (b.g - a.g);
+  });
+  return rows;
+}
+
+function renderHeroDetail(heroName, ms, tableRows) {
+  const row = tableRows.find(r => r.hero === heroName) || { hero: heroName, role: HERO_ROLE[heroName] || "기타", g: 0, w: 0, wr: 0, pr: 0, ps: 0, tier: "5" };
+  const heroMatches = ms.filter(m => {
+    if (!m.p) return false;
+    if (fMember !== "all") return m.p[fMember] === heroName;
+    return Object.values(m.p).includes(heroName);
+  });
+
+  // Member breakdown
+  const memMap = {};
+  const allyMap = {};
+  const enemyMap = {};
+  const mapMap = {};
+
+  for (const m of heroMatches) {
+    if (!mapMap[m.m]) mapMap[m.m] = { name: m.m, g: 0, w: 0 };
+    mapMap[m.m].g += 1; mapMap[m.m].w += m.w;
+
+    for (const [mem, h] of Object.entries(m.p || {})) {
+      if (h === heroName && (fMember === "all" || mem === fMember)) {
+        if (!memMap[mem]) memMap[mem] = { name: MEMBER_LABEL[mem] || mem, g: 0, w: 0 };
+        memMap[mem].g += 1; memMap[mem].w += m.w;
+      } else if (h !== heroName) {
+        if (!allyMap[h]) allyMap[h] = { name: h, g: 0, w: 0 };
+        allyMap[h].g += 1; allyMap[h].w += m.w;
+      }
+    }
+    for (const eh of (m.e || [])) {
+      if (!enemyMap[eh]) enemyMap[eh] = { name: eh, g: 0, w: 0 };
+      enemyMap[eh].g += 1; enemyMap[eh].w += m.w;
+    }
+  }
+
+  const memList = Object.values(memMap).sort((a, b) => b.g - a.g);
+  const allyGood = Object.values(allyMap).filter(x => x.g >= 3).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 6);
+  const enemyGood = Object.values(enemyMap).filter(x => x.g >= 3).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 5);
+  const enemyHard = Object.values(enemyMap).filter(x => x.g >= 3).sort((a, b) => (a.w/a.g) - (b.w/b.g) || b.g - a.g).slice(0, 5);
+  const mapBest = Object.values(mapMap).filter(x => x.g >= 2).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 5);
+
+  const wrCls = v => v >= 58 ? "wr-hi" : v < 48 ? "wr-lo" : "wr-mid";
+  const rowHtml = (x, color) => {
+    const wr = x.w / x.g * 100;
+    return `
+      <div class="mini-row">
+        <div><b>${x.name}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="bar-bg"><div class="bar-fg" style="width:${wr.toFixed(0)}%;background:${color || (wr>=55?'#38bdf8':wr<48?'#f43f5e':'#94a3b8')}"></div></div>
+          <span class="num ${wrCls(wr)}" style="min-width:44px;text-align:right">${wr.toFixed(1)}%</span>
+        </div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="hero-header">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
+          <div>
+            <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${row.hero}</div>
+            <div style="font-size:12px;color:var(--muted)">${row.role} · ${fSeason === "all" ? "전체 시즌" : "시즌 " + fSeason}</div>
+          </div>
+        </div>
+        <button class="back-btn" onclick="selectedHero=null;render()">← 티어표로</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="k">픽률</div><div class="v">${row.pr.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="k">PS 점수</div><div class="v" style="color:var(--ps-cyan)">${row.ps.toFixed(1)}</div></div>
+        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}판 <span style="font-size:12px;color:var(--muted)">(${row.w}승)</span></div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>👤 멤버별 숙련도 · 성적</h2></div>
+        ${memList.map(x => rowHtml(x)).join("") || `<div class="mini-row" style="color:var(--muted)">기록 없음</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>🤝 아군 시너지 TOP 6 <span style="font-size:11px;color:var(--muted)">(3판 이상)</span></h2></div>
+        ${allyGood.map(x => rowHtml(x, "#10b981")).join("") || `<div class="mini-row" style="color:var(--muted)">3판 이상 표본 부족</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>😈 상대 카운터 · 어려운 적 <span style="font-size:11px;color:var(--muted)">(3판 이상)</span></h2></div>
+        ${enemyHard.map(x => rowHtml(x, "#f43f5e")).join("") || `<div class="mini-row" style="color:var(--muted)">3판 이상 표본 부족</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>🎯 상대하기 쉬운 적 &amp; 꿀맵</h2></div>
+        ${enemyGood.map(x => rowHtml(x, "#38bdf8")).join("") || `<div class="mini-row" style="color:var(--muted)">적 표본 부족</div>`}
+        ${mapBest.length ? `<div style="padding:7px 12px;background:#101624;font-size:11px;font-weight:700;color:var(--muted);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">🗺️ 강세 맵 TOP 5</div>` + mapBest.map(x => rowHtml(x, "#3b82f6")).join("") : ""}
+      </div>
+    </div>
+  `;
+}
+
+function buildMemberHeroTable(ms) {
+  const map = {};
+  const totalGames = ms.length || 1;
+  for (const m of ms) {
+    if (!m.p) continue;
+    for (const [mem, hero] of Object.entries(m.p)) {
+      if (fMember !== "all" && mem !== fMember) continue;
+      const key = mem + "::" + hero;
+      if (!map[key]) map[key] = { key, mem, memLabel: MEMBER_LABEL[mem] || mem, hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
+      map[key].g += 1;
+      map[key].w += m.w;
+    }
+  }
+  let rows = Object.values(map).map(x => {
+    const wr = x.w / x.g * 100;
+    const pr = x.g / totalGames * 100;
+    const bayesWr = (x.w + 10 * 0.549) / (x.g + 10) * 100;
+    const ps = bayesWr + Math.log10(x.g + 1) * 7.5;
+    return { ...x, wr, pr, ps };
+  });
+
+  const min5 = Math.max(3, Math.round(totalGames * 0.008));
+  const minMid = Math.max(5, Math.round(totalGames * 0.015));
+  const minTop = Math.max(8, Math.round(totalGames * 0.024));
+
+  const byPs = [...rows].sort((a, b) => b.ps - a.ps);
+  byPs.forEach((r, i) => {
+    const pct = (i + 1) / (byPs.length || 1);
+    let t = pct <= 0.06 ? "OP" : pct <= 0.20 ? "1" : pct <= 0.45 ? "2" : pct <= 0.72 ? "3" : pct <= 0.88 ? "4" : "5";
+    if (r.g < min5) t = "5";
+    else if (r.g < minMid && ["OP", "1", "2"].includes(t)) t = "3";
+    else if (r.g < minTop && ["OP", "1"].includes(t)) t = "2";
+    r.tier = t;
+  });
+
+  if (fRole !== "전체") rows = rows.filter(r => r.role === fRole);
+  if (searchQ) rows = rows.filter(r => r.hero.includes(searchQ) || r.memLabel.includes(searchQ));
+
+  const tierVal = { "OP": 6, "1": 5, "2": 4, "3": 3, "4": 2, "5": 1 };
+  rows.sort((a, b) => {
+    if (sortKey === "ps") {
+      const td = (tierVal[a.tier] - tierVal[b.tier]) * sortDir;
+      if (td !== 0) return td;
+    }
+    return (a[sortKey] - b[sortKey]) * sortDir || (b.g - a.g);
+  });
+  return rows;
+}
+
+function renderMemberHeroDetail(key, ms, mhRows) {
+  const row = mhRows.find(r => r.key === key);
+  if (!row) return "";
+  const heroMatches = ms.filter(m => m.p && m.p[row.mem] === row.hero);
+
+  const allyMap = {};
+  const enemyMap = {};
+  const mapMap = {};
+  for (const m of heroMatches) {
+    if (!mapMap[m.m]) mapMap[m.m] = { name: m.m, g: 0, w: 0 };
+    mapMap[m.m].g += 1; mapMap[m.m].w += m.w;
+    for (const [mem, h] of Object.entries(m.p || {})) {
+      if (mem === row.mem) continue;
+      const lbl = `${MEMBER_LABEL[mem] || mem} ${h}`;
+      if (!allyMap[lbl]) allyMap[lbl] = { name: lbl, g: 0, w: 0 };
+      allyMap[lbl].g += 1; allyMap[lbl].w += m.w;
+    }
+    for (const eh of (m.e || [])) {
+      if (!enemyMap[eh]) enemyMap[eh] = { name: eh, g: 0, w: 0 };
+      enemyMap[eh].g += 1; enemyMap[eh].w += m.w;
+    }
+  }
+
+  const allyGood = Object.values(allyMap).filter(x => x.g >= 2).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 6);
+  const enemyGood = Object.values(enemyMap).filter(x => x.g >= 3).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 5);
+  const enemyHard = Object.values(enemyMap).filter(x => x.g >= 3).sort((a, b) => (a.w/a.g) - (b.w/b.g) || b.g - a.g).slice(0, 5);
+  const mapBest = Object.values(mapMap).filter(x => x.g >= 2).sort((a, b) => (b.w/b.g) - (a.w/a.g) || b.g - a.g).slice(0, 5);
+
+  const wrCls = v => v >= 58 ? "wr-hi" : v < 48 ? "wr-lo" : "wr-mid";
+  const rowHtml = (x, color) => {
+    const wr = x.w / x.g * 100;
+    return `
+      <div class="mini-row">
+        <div><b>${x.name}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="bar-bg"><div class="bar-fg" style="width:${wr.toFixed(0)}%;background:${color || (wr>=55?'#38bdf8':wr<48?'#f43f5e':'#94a8b8')}"></div></div>
+          <span class="num ${wrCls(wr)}" style="min-width:44px;text-align:right">${wr.toFixed(1)}%</span>
+        </div>
+      </div>
+    `;
+  };
+
+  return `
+    <div class="hero-header">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
+          <div>
+            <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${row.memLabel} · ${row.hero}</div>
+            <div style="font-size:12px;color:var(--muted)">${row.role} · ${fSeason === "all" ? "전체 시즌" : "시즌 " + fSeason}</div>
+          </div>
+        </div>
+        <button class="back-btn" onclick="selectedMemberHero=null;render()">← 멤버×영웅 티어표로</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="k">픽률</div><div class="v">${row.pr.toFixed(1)}%</div></div>
+        <div class="kpi"><div class="k">PS 점수</div><div class="v" style="color:var(--ps-cyan)">${row.ps.toFixed(1)}</div></div>
+        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}판 <span style="font-size:12px;color:var(--muted)">(${row.w}승)</span></div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>🤝 찰떡 아군 조합 TOP 6 <span style="font-size:11px;color:var(--muted)">(2판 이상)</span></h2></div>
+        ${allyGood.map(x => rowHtml(x, "#10b981")).join("") || `<div class="mini-row" style="color:var(--muted)">표본 부족</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>🗺️ 강세 맵 TOP 5</h2></div>
+        ${mapBest.map(x => rowHtml(x, "#3b82f6")).join("") || `<div class="mini-row" style="color:var(--muted)">2판 이상 맵 부족</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>😈 껄끄러운 상대 TOP 5 <span style="font-size:11px;color:var(--muted)">(3판 이상)</span></h2></div>
+        ${enemyHard.map(x => rowHtml(x, "#f43f5e")).join("") || `<div class="mini-row" style="color:var(--muted)">3판 이상 표본 부족</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>🎯 먹잇감 상대 TOP 5 <span style="font-size:11px;color:var(--muted)">(3판 이상)</span></h2></div>
+        ${enemyGood.map(x => rowHtml(x, "#38bdf8")).join("") || `<div class="mini-row" style="color:var(--muted)">3판 이상 표본 부족</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function setSort(k) {
+  if (sortKey === k) sortDir *= -1;
+  else { sortKey = k; sortDir = -1; }
+  render();
+}
+
+function render() {
+  renderAd();
+  document.querySelectorAll("#modeTabs .mode-tab").forEach(b => b.classList.toggle("active", b.dataset.m === viewTab));
+  const ms = getFilteredMatches();
+  const wins = ms.filter(m => m.w).length;
+  document.getElementById("topSub").textContent = `${ms.length}판 (${wins}승 ${ms.length - wins}패 · ${ms.length ? (wins/ms.length*100).toFixed(1) : 0}%)`;
+
+  document.getElementById("roleChips").innerHTML = ["전체", "탱커", "딜러", "힐러"].map(r =>
+    `<button class="chip ${fRole===r?'active':''}" onclick="fRole='${r}';render()">${r}</button>`
+  ).join("");
+
+  const seasons = [...new Set(MATCHES.map(m => String(m.s)))].sort((a, b) => Number(a) - Number(b));
+  const sSel = document.getElementById("seasonSel");
+  if (!sSel.options.length) {
+    sSel.innerHTML = `<option value="all">전체 시즌</option>` + seasons.map(s => `<option value="${s}">시즌 ${s}</option>`).join("");
+  }
+  sSel.value = fSeason;
+
+  const mSel = document.getElementById("memberSel");
+  if (!mSel.options.length) {
+    mSel.innerHTML = `<option value="all">전체 멤버</option>` + SEED.members.map(m => `<option value="${m.id}">${m.label}</option>`).join("");
+  }
+  mSel.value = fMember;
+
+  const view = document.getElementById("mainView");
+  const arrow = k => sortKey === k ? (sortDir < 0 ? " ▼" : " ▲") : "";
+  const wrCls = v => v >= 58 ? "wr-hi" : v < 48 ? "wr-lo" : "wr-mid";
+
+  if (viewTab === "memberHero") {
+    const mhRows = buildMemberHeroTable(ms);
+    if (selectedMemberHero) {
+      view.innerHTML = renderMemberHeroDetail(selectedMemberHero, ms, mhRows);
+      return;
+    }
+    view.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <h2>👤 멤버 × 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(누구 + 무슨 영웅 · 행 누르면 상세)</span></h2>
+          <span style="font-size:11px;color:var(--muted)">${mhRows.length}개 조합</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="ps-table">
+            <thead>
+              <tr>
+                <th class="c" style="width:40px">#</th>
+                <th class="c" style="width:52px">티어</th>
+                <th>멤버 · 영웅</th>
+                <th class="r" onclick="setSort('ps')">PS점수${arrow('ps')}</th>
+                <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
+                <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+                <th class="r" onclick="setSort('g')">표본${arrow('g')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mhRows.map((r, i) => `
+                <tr onclick="selectedMemberHero='${r.key.replace(/'/g,"\\'")}';render()">
+                  <td class="c num" style="color:var(--muted)">${i + 1}</td>
+                  <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
+                  <td><span class="role-dot r-${r.role}"></span><span style="color:var(--muted);font-size:11.5px;margin-right:4px">${r.memLabel}</span><b>${r.hero}</b></td>
+                  <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
+                  <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
+                  <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
+                  <td class="r num">${r.g}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const rows = buildHeroTable(ms);
+
+  if (selectedHero) {
+    view.innerHTML = renderHeroDetail(selectedHero, ms, rows);
+    return;
+  }
+
+  view.innerHTML = `
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📊 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(행 누르면 상세 매치업)</span></h2>
+        <span style="font-size:11px;color:var(--muted)">${rows.length}개 영웅</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ps-table">
+          <thead>
+            <tr>
+              <th class="c" style="width:40px">#</th>
+              <th class="c" style="width:52px">티어</th>
+              <th>영웅</th>
+              <th class="r" onclick="setSort('ps')">PS점수${arrow('ps')}</th>
+              <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
+              <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+              <th class="r" onclick="setSort('g')">표본${arrow('g')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr onclick="selectedHero='${r.hero.replace(/'/g,"\\'")}';render()">
+                <td class="c num" style="color:var(--muted)">${i + 1}</td>
+                <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
+                <td><span class="role-dot r-${r.role}"></span><b>${r.hero}</b></td>
+                <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
+                <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
+                <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
+                <td class="r num">${r.g}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+setInterval(() => {
+  adIdx = pickRandomAd();
+  renderAd();
+}, 10000);
+
+render();
+</script>
+</body>
+</html>

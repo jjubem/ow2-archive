@@ -1,0 +1,8 @@
+{
+  "name": "OW2.PS · 고정팟 기록보관소",
+  "short_name": "OW2.PS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19"
+}

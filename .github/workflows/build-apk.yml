@@ -11,15 +11,43 @@ jobs:
         with: {node-version: '20'}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
-      - run: |
+      - name: Bundle web app with Capacitor
+        run: |
           mkdir -p www
           cp index.html archive.html data.js manifest.webmanifest www/
           npm init -y
           npm i @capacitor/core@7 @capacitor/android@7
           npm i -D @capacitor/cli@7
-          printf '{"appId":"com.jjubem.ow2archive","appName":"OW2 Archive","webDir":"www"}\n' > capacitor.config.json
+          printf '{"appId":"com.jjubem.ow2archive","appName":"OW2 Archive","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"force"}}\n' > capacitor.config.json
           npx cap add android
           npx cap sync android
+      - name: Apply app icon
+        run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          src = Image.open('icon.png').convert('RGB')
+          base = 'android/app/src/main/res'
+          bg = src.getpixel((2, 2))
+          hexbg = '#%02x%02x%02x' % bg
+          for d, f in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.items():
+              p = base + '/mipmap-' + d
+              os.makedirs(p, exist_ok=True)
+              n = int(48 * f)
+              src.resize((n, n), Image.LANCZOS).save(p + '/ic_launcher.png')
+              src.resize((n, n), Image.LANCZOS).save(p + '/ic_launcher_round.png')
+              c = int(108 * f)
+              fg = Image.new('RGB', (c, c), bg)
+              e = int(c * 0.70)
+              fg.paste(src.resize((e, e), Image.LANCZOS), ((c - e) // 2, (c - e) // 2))
+              fg.save(p + '/ic_launcher_foreground.png')
+          with open(base + '/values/ic_launcher_background.xml', 'w') as fh:
+              fh.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">' + hexbg + '</color>\n</resources>\n')
+          print('icons applied with background ' + hexbg)
+          PY
+      - name: Build debug APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon

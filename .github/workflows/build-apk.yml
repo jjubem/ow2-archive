@@ -29,8 +29,9 @@ jobs:
           import os
           src = Image.open('icon.png').convert('RGB')
           base = 'android/app/src/main/res'
-          bg = src.getpixel((2, 2))
-          hexbg = '#%02x%02x%02x' % bg
+          # approved icon (icon-ow2-v2.png) has a white #ffffff background
+          bg = (255, 255, 255)
+          hexbg = '#ffffff'
           for d, f in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.items():
               p = base + '/mipmap-' + d
               os.makedirs(p, exist_ok=True)

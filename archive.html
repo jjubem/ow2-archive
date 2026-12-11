@@ -252,6 +252,56 @@
     border-radius: 50%; width: 20px; height: 20px; font-weight: 800; cursor: pointer;
     line-height: 1; padding: 0;
   }
+
+  /* 🎯 영웅 역할 변경 */
+  .role-grid {
+    display: grid; grid-template-columns: 1fr; gap: 6px;
+    max-height: 430px; overflow-y: auto; padding-right: 4px;
+  }
+  @media (min-width: 760px) { .role-grid { grid-template-columns: 1fr 1fr; } }
+  .role-row {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--surface-2); border-radius: 9px; padding: 6px 8px; min-width: 0;
+  }
+  .role-row .role-name {
+    flex: 1; min-width: 0; font-size: 13px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .role-row select { width: auto; flex: 0 0 auto; padding: 5px 7px; font-size: 12px; font-weight: 700; border-radius: 8px; }
+  .role-row .btn-sec { padding: 4px 8px; font-size: 11px; flex: 0 0 auto; }
+  .chg-badge {
+    font-size: 10px; font-weight: 800; color: var(--accent); background: var(--accent-dim);
+    border-radius: 5px; padding: 1px 5px; margin-left: 4px;
+  }
+  .new-badge {
+    font-size: 10px; font-weight: 800; color: var(--win); background: var(--win-dim);
+    border-radius: 5px; padding: 1px 5px; margin-left: 4px;
+  }
+
+  /* 📦 JSON 백업·복원 모달 */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 120;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal-box textarea {
+    width: 100%; min-height: 140px; background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-top: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.4;
+    resize: vertical;
+  }
+  .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+  .modal-actions .btn, .modal-actions .btn-sec { width: auto; flex: 1 1 130px; padding: 10px; font-size: 13px; }
+  .imp-summary {
+    font-size: 12px; color: var(--muted); background: var(--surface-2);
+    border-radius: 9px; padding: 8px 10px; margin-top: 8px; min-height: 17px; line-height: 1.5;
+  }
+  .imp-summary b { color: var(--text); }
+  .imp-summary .err { color: var(--loss); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -295,12 +345,56 @@
 </div>
 <div class="toast" id="toast">저장됐어요!</div>
 
+<div class="modal-backdrop" id="expModal" onclick="if(event.target===this)closeExportModal()">
+  <div class="modal-box">
+    <strong style="font-size:16px;display:block;margin-bottom:4px">📦 JSON 백업 준비 완료</strong>
+    <div class="sub" style="margin-bottom:6px">
+      <span id="expFileName" style="color:var(--accent);font-weight:700"></span> · <span id="expFileMeta"></span><br>
+      안드로이드 앱에서는 파일 저장이 조용히 막힐 때가 있어. 아래 JSON을 복사하거나 텍스트로 공유해서 보관해 줘.
+    </div>
+    <textarea id="expText" readonly spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="copyExportText()">📋 JSON 전체 복사</button>
+      <button class="btn-sec" id="btnShareExpText" onclick="shareExportText()">📤 텍스트 공유</button>
+      <button class="btn-sec" id="btnShareExpFile" onclick="shareExportFile()">💾 파일로 저장</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn-sec" onclick="closeExportModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="impModal" onclick="if(event.target===this)closeImportModal()">
+  <div class="modal-box">
+    <strong style="font-size:16px;display:block;margin-bottom:4px">📥 JSON 불러오기 · 복원</strong>
+    <div class="sub">백업 JSON 파일을 고르거나, JSON 전체를 아래에 붙여넣어 줘.</div>
+    <input type="file" id="impFile" accept=".json,application/json" onchange="onImportFile(this)" style="padding:7px">
+    <textarea id="impText" placeholder='{\n  "app": "ow2-archive",\n  "addedMatches": [ ... ]\n}' spellcheck="false" oninput="onImportText()"></textarea>
+    <div class="imp-summary" id="impSummary">아직 읽은 내용이 없어.</div>
+    <div class="modal-actions" id="impActions">
+      <button class="btn" onclick="runImport('merge')">➕ 병합해서 복원</button>
+      <button class="btn-sec" style="color:var(--loss)" onclick="askReplaceImport()">🧹 덮어쓰기</button>
+    </div>
+    <div id="impConfirmBar" style="display:none;margin-top:9px;padding:9px;border:1px solid var(--loss);border-radius:9px">
+      <div class="sub" id="impConfirmText" style="color:var(--text);margin-bottom:7px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-sec" style="color:var(--loss);flex:1" onclick="runImport('replace')">전부 지우고 덮어쓰기</button>
+        <button class="btn-sec" style="flex:1" onclick="cancelReplaceImport()">취소</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button class="btn-sec" onclick="closeImportModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
 const PREFIX = "ow2_add_";
 const CUSTOM_HEROES_KEY = "ow2_custom_heroes";
 const CUSTOM_MAPS_KEY = "ow2_custom_maps";
+const ROLE_OVERRIDES_KEY = "ow2_hero_role_overrides";
 const BASE_HERO_COUNT = Object.keys(SEED.heroes).length;
 const BASE_MAP_COUNT = Object.keys(SEED.maps).length;
 const ROLES = ["탱커", "딜러", "힐러"];
@@ -353,12 +447,53 @@ function writeCustomMaps(obj) {
   try { localStorage.setItem(CUSTOM_MAPS_KEY, JSON.stringify(obj)); } catch {}
 }
 
+// ow2_hero_role_overrides : {"영웅이름": "탱커"|"딜러"|"힐러"}
+// 기본 영웅도 포함해 아무 영웅이나 역할(포지션)을 바꿀 수 있다. 없으면 기본 역할.
+function readRoleOverrides() {
+  const out = {};
+  try {
+    const raw = localStorage.getItem(ROLE_OVERRIDES_KEY);
+    if (!raw) return out;
+    const v = JSON.parse(raw);
+    if (Array.isArray(v)) {
+      for (const x of v) {
+        if (x && typeof x === "object" && x.name && ROLES.includes(x.role)) out[String(x.name).trim()] = x.role;
+      }
+    } else if (v && typeof v === "object") {
+      for (const [k, r] of Object.entries(v)) if (k && ROLES.includes(r)) out[String(k).trim()] = r;
+    }
+  } catch {}
+  return out;
+}
+
+function writeRoleOverrides(obj) {
+  try {
+    if (!obj || Object.keys(obj).length === 0) localStorage.removeItem(ROLE_OVERRIDES_KEY);
+    else localStorage.setItem(ROLE_OVERRIDES_KEY, JSON.stringify(obj));
+  } catch {}
+}
+
+// 존재하는 영웅에만 역할 변경을 적용한다.
+function applyRoleOverrides(base, ov) {
+  const out = { ...base };
+  for (const [name, role] of Object.entries(ov || {})) {
+    if (out[name] !== undefined && ROLES.includes(role)) out[name] = role;
+  }
+  return out;
+}
+
+// 기본 역할(변경 전) 계산용
+function baseHeroRoles() {
+  return { ...readCustomHeroes(), ...SEED.heroes };
+}
+
 // 기본 데이터가 항상 우선 (직접 등록분이 기본 영웅·맵을 덮어쓰지 않음)
-let HEROES = { ...readCustomHeroes(), ...SEED.heroes };
+// 역할 변경(ow2_hero_role_overrides)은 그 위에 한 번 더 덮어쓴다.
+let HEROES = applyRoleOverrides({ ...readCustomHeroes(), ...SEED.heroes }, readRoleOverrides());
 let MAPS = { ...readCustomMaps(), ...SEED.maps };
 
 function refreshCustomData() {
-  HEROES = { ...readCustomHeroes(), ...SEED.heroes };
+  HEROES = applyRoleOverrides({ ...readCustomHeroes(), ...SEED.heroes }, readRoleOverrides());
   MAPS = { ...readCustomMaps(), ...SEED.maps };
 }
 
@@ -457,7 +592,10 @@ let state = {
   allLogPage: 1,
   pendingDelete: "",
   confirmHero: "",
-  confirmMap: ""
+  confirmMap: "",
+  roleQ: "",
+  roleListRole: "ALL",
+  confirmResetRoles: false
 };
 
 window.toggleBuilderMember = function(mid) {
@@ -1668,6 +1806,8 @@ function renderAdd(matches) {
       <div class="card-title"><span>내보내기 · 백업</span><span>추가 기록 ${added.length}건</span></div>
       <p class="sub" style="margin-top:0">새로 입력한 판은 브라우저에 저장되며, 기존 838판과 합쳐져 티어·시너지가 바로 계산됩니다.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-sec" onclick="exportJSON()">📤 JSON 백업 (추가 기록·설정)</button>
+        <button class="btn-sec" onclick="openImportModal()">📥 JSON 복원</button>
         <button class="btn-sec" onclick="exportCSV()">📥 전체 기록 CSV 다운로드</button>
         <a class="btn-sec" style="text-decoration:none" href="prompt:오버워치2 기록보관소 미니앱에서 새로 추가한 기록 반영해 줘.">💬 피클에게 새 기록 정리 요청</a>
       </div>
@@ -1693,16 +1833,25 @@ window.saveNewMatch = function() {
     return;
   }
   const id = "u" + Date.now();
+  const dateStr = document.getElementById("fDate").value.trim() ||
+    `${String(new Date().getMonth() + 1).padStart(2, "0")}월 ${String(new Date().getDate()).padStart(2, "0")}일`;
+  const seasonNum = Number(document.getElementById("fSeason").value);
   const rec = {
     id, ts: Date.now(), added: true,
-    d: document.getElementById("fDate").value.trim(),
+    d: dateStr,
     w: newMatchWin,
-    s: Number(document.getElementById("fSeason").value) || 0, n: Object.keys(picks).length,
+    s: isFinite(seasonNum) ? Math.max(0, Math.min(99, Math.trunc(seasonNum))) : 0,
+    n: Object.keys(picks).length,
     m: document.getElementById("fMap").value,
     sd: document.getElementById("fSide").value,
     p: picks, e: []
   };
-  localStorage.setItem(PREFIX + id, JSON.stringify(rec));
+  try {
+    localStorage.setItem(PREFIX + id, JSON.stringify(rec));
+  } catch {
+    showToast("저장 공간이 부족해서 저장하지 못했어");
+    return;
+  }
   showToast("새 경기 저장 완료!");
   state.tab = "members";
   sessionStorage.setItem("ow2_tab", "members");
@@ -2072,11 +2221,25 @@ function renderAllLog(matches) {
 function renderManage() {
   const customHeroes = readCustomHeroes();
   const customMaps = readCustomMaps();
+  const overrides = readRoleOverrides();
+  const baseRoles = baseHeroRoles();
   const heroEntries = Object.entries(customHeroes).sort((a, b) => a[0].localeCompare(b[0], "ko"));
   const mapEntries = Object.entries(customMaps).sort((a, b) => a[0].localeCompare(b[0], "ko"));
   const modes = [...new Set(Object.values(MAPS))];
   const roleBase = { 탱커: 0, 딜러: 0, 힐러: 0 };
   for (const r of Object.values(SEED.heroes)) if (roleBase[r] !== undefined) roleBase[r]++;
+  const roleNow = { 탱커: 0, 딜러: 0, 힐러: 0 };
+  for (const r of Object.values(HEROES)) if (roleNow[r] !== undefined) roleNow[r]++;
+  const overrideCount = Object.keys(overrides).length;
+
+  const allHeroes = Object.keys(HEROES).sort((a, b) => a.localeCompare(b, "ko"));
+  const roleQ = state.roleQ.trim().toLowerCase();
+  const roleList = allHeroes.filter(name => {
+    const role = HEROES[name];
+    if (state.roleListRole !== "ALL" && role !== state.roleListRole) return false;
+    if (!roleQ) return true;
+    return name.toLowerCase().includes(roleQ) || String(role).includes(roleQ);
+  });
 
   return `
   <div class="grid">
@@ -2126,6 +2289,38 @@ function renderManage() {
       <div class="sub" style="margin-top:8px">기본 영웅 역할 분포 · ${ROLES.map(r => `${r} ${roleBase[r]}`).join(" · ")}</div>
     </div>
 
+    <div class="card" style="grid-column:1 / -1">
+      <div class="card-title"><span>🎯 영웅 역할 변경</span><span>변경 ${overrideCount}개 · 전체 영웅 ${allHeroes.length}개</span></div>
+      <p class="sub" style="margin-top:0">기본 영웅도 포지션을 바꿀 수 있어 (예: 둠피스트 탱커→딜러, 리워크된 영웅). 바꾸면 티어표·역할 필터·새 판 기록 드롭다운에 바로 적용돼. <b>기본값</b>을 누르면 원래 역할로 돌아가.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <input id="roleQ" value="${esc(state.roleQ)}" placeholder="🔍 영웅 이름 검색" oninput="onRoleSearch(this.value)" style="flex:1 1 150px;padding:8px 10px;font-size:13px">
+        ${["ALL", ...ROLES].map(r => `<button class="chip ${state.roleListRole===r?'active':''}" onclick="setRoleListRole('${r}')">${r==="ALL"?"전체":r}</button>`).join("")}
+      </div>
+      ${overrideCount ? (state.confirmResetRoles ? `
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <span class="sub">변경한 역할 ${overrideCount}개를 전부 기본값으로 돌릴까?</span>
+          <button class="btn-sec" style="color:var(--loss)" onclick="resetAllRoles()">전부 기본값으로</button>
+          <button class="btn-sec" onclick="cancelResetAllRoles()">취소</button>
+        </div>` : `
+        <button class="btn-sec" style="margin-bottom:8px" onclick="askResetAllRoles()">↺ 변경한 역할 ${overrideCount}개 전부 기본값으로</button>`)
+        : ""}
+      <div class="role-grid">
+        ${roleList.map(name => {
+          const role = HEROES[name];
+          const isChg = overrides[name] !== undefined;
+          const isCustom = name in customHeroes;
+          return `<div class="role-row">
+            <span class="role-name" title="${esc(name)}">${esc(name)}${isCustom ? `<span class="new-badge">직접</span>` : ""}${isChg ? `<span class="chg-badge">변경</span>` : ""}</span>
+            <select onchange="setHeroRole('${jsq(name)}', this.value)" title="${esc(name)} 역할">
+              ${ROLES.map(r => `<option value="${r}" ${role === r ? "selected" : ""}>${r}</option>`).join("")}
+            </select>
+            ${isChg ? `<button class="btn-sec" onclick="resetHeroRole('${jsq(name)}')" title="기본 역할(${esc(baseRoles[name] || role)})로">기본값</button>` : ""}
+          </div>`;
+        }).join("") || `<div class="sub" style="padding:14px 0;text-align:center">조건에 맞는 영웅이 없어.</div>`}
+      </div>
+      <div class="sub" style="margin-top:8px">현재 역할 분포 · ${ROLES.map(r => `${r} ${roleNow[r]}`).join(" · ")}${overrideCount ? ` · 변경된 영웅 ${Object.keys(overrides).map(n => esc(n)).join(", ")}` : ""}</div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span>🗺️ 직접 등록한 맵</span><span>${mapEntries.length}개</span></div>
       ${mapEntries.length ? `<div class="chips">${mapEntries.map(([name, md]) => state.confirmMap === name ? `
@@ -2137,6 +2332,16 @@ function renderManage() {
           <button class="x" onclick="askRemoveMap('${jsq(name)}')" title="삭제">×</button>
         </span>`).join("")}</div>` : `<div class="sub">아직 직접 등록한 맵이 없어.</div>`}
       <div class="sub" style="margin-top:8px">맵 도감 분류 · ${modes.map(md => `${esc(md)} ${Object.values(MAPS).filter(x => x === md).length}`).join(" · ")}</div>
+    </div>
+
+    <div class="card" style="grid-column:1 / -1">
+      <div class="card-title"><span>💾 JSON 백업 · 복원</span><span>추가 기록 ${loadAddedMatches().length}건 · 직접 등록 영웅 ${heroEntries.length}개</span></div>
+      <p class="sub" style="margin-top:0">새 판 기록·직접 등록 영웅/맵·역할 변경을 JSON 한 파일로 백업하고, 다른 기기(또는 APK·웹)에서 그대로 되살릴 수 있어. 기본 838판은 앱에 들어 있어서 백업에는 추가한 기록과 설정만 들어가.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-sec" onclick="exportJSON()">📤 JSON 내보내기</button>
+        <button class="btn-sec" onclick="openImportModal()">📥 JSON 불러오기</button>
+      </div>
+      <p class="sub" style="margin:10px 0 0">내보낸 파일을 불러오면 <b>병합</b>(같은 판은 최신 값으로 갱신) 또는 <b>덮어쓰기</b>(지금 저장된 추가 항목을 전부 지우고 백업으로 교체) 중에 고를 수 있어.</p>
     </div>
 
     <div class="card" style="grid-column:1 / -1">
@@ -2190,6 +2395,8 @@ window.addCustomHero = function() {
   const cur = readCustomHeroes();
   cur[name] = role;
   writeCustomHeroes(cur);
+  const ov = readRoleOverrides();
+  if (name in ov) { delete ov[name]; writeRoleOverrides(ov); }  // 예전 역할 변경이 남아 있으면 정리
   refreshCustomData();
   showToast(`${name} (${role}) 등록 완료!`);
   render();
@@ -2210,6 +2417,8 @@ window.removeCustomHero = function(name) {
   if (!(name in cur)) { state.confirmHero = ""; render(); return; }
   delete cur[name];
   writeCustomHeroes(cur);
+  const ov = readRoleOverrides();
+  if (name in ov) { delete ov[name]; writeRoleOverrides(ov); }
   state.confirmHero = "";
   refreshCustomData();
   showToast(`${name} 삭제됨`);
@@ -2250,6 +2459,526 @@ window.removeCustomMap = function(name) {
   refreshCustomData();
   showToast(`${name} 삭제됨`);
   render();
+};
+
+// ── 🎯 영웅 역할 변경 (ow2_hero_role_overrides)
+window.onRoleSearch = function(v) {
+  state.roleQ = v;
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  const el = document.getElementById("roleQ");
+  if (el) {
+    el.focus();
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch {}
+  }
+};
+
+window.setRoleListRole = function(r) {
+  state.roleListRole = r;
+  render();
+};
+
+window.setHeroRole = function(name, role) {
+  const baseRole = baseHeroRoles()[name];
+  if (baseRole === undefined) { showToast("등록되지 않은 영웅이야"); return; }
+  if (!ROLES.includes(role)) { showToast("역할이 올바르지 않아"); return; }
+  const ov = readRoleOverrides();
+  if (role === baseRole) delete ov[name];
+  else ov[name] = role;
+  writeRoleOverrides(ov);
+  refreshCustomData();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  showToast(role === baseRole ? `${name} 역할을 기본값(${baseRole})으로 되돌렸어` : `${name} 역할 변경 → ${role}`);
+};
+
+window.resetHeroRole = function(name) {
+  const ov = readRoleOverrides();
+  if (!(name in ov)) { render(); return; }
+  delete ov[name];
+  writeRoleOverrides(ov);
+  refreshCustomData();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  showToast(`${name} 역할을 기본값으로 되돌렸어`);
+};
+
+window.askResetAllRoles = function() {
+  state.confirmResetRoles = true;
+  render();
+};
+
+window.cancelResetAllRoles = function() {
+  state.confirmResetRoles = false;
+  render();
+};
+
+window.resetAllRoles = function() {
+  const n = Object.keys(readRoleOverrides()).length;
+  writeRoleOverrides({});
+  state.confirmResetRoles = false;
+  refreshCustomData();
+  render();
+  showToast(n ? `역할 변경 ${n}개를 기본값으로 되돌렸어` : "변경된 역할이 없어");
+};
+
+// ── 📦 JSON 백업(내보내기) · 복원(불러오기)
+function backupDateStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function buildBackupPayload() {
+  return {
+    app: "ow2-archive",
+    version: 2,
+    exported_at: new Date().toISOString(),
+    addedMatches: loadAddedMatches(),
+    customHeroes: readCustomHeroes(),
+    customMaps: readCustomMaps(),
+    heroRoleOverrides: readRoleOverrides()
+  };
+}
+
+function backupFileName() {
+  return "ow2-archive-backup-" + backupDateStr() + ".json";
+}
+
+function backupCount(payload) {
+  const m = Array.isArray(payload.addedMatches) ? payload.addedMatches.length : 0;
+  const h = Object.keys(payload.customHeroes || {}).length;
+  const mp = Object.keys(payload.customMaps || {}).length;
+  const o = Object.keys(payload.heroRoleOverrides || {}).length;
+  return `추가 기록 ${m}건 · 직접 영웅 ${h}개 · 직접 맵 ${mp}개 · 역할 변경 ${o}개`;
+}
+
+window.openExportModal = function(fileName, text, meta) {
+  const modal = document.getElementById("expModal");
+  if (!modal) { showToast("백업 창을 못 열었어. 다시 눌러 줘!"); return; }
+  document.getElementById("expFileName").textContent = fileName;
+  let sizeLabel = "";
+  try { sizeLabel = (new Blob([text]).size / 1024).toFixed(1) + "KB"; } catch { sizeLabel = ""; }
+  document.getElementById("expFileMeta").textContent = (meta ? meta + " · " : "") + (sizeLabel || "");
+  document.getElementById("expText").value = text;
+  const shareBtn = document.getElementById("btnShareExpFile");
+  if (shareBtn) shareBtn.style.display = (typeof navigator.share === "function") ? "inline-block" : "none";
+  modal.classList.add("open");
+};
+
+window.closeExportModal = function() {
+  const modal = document.getElementById("expModal");
+  if (modal) modal.classList.remove("open");
+};
+
+window.copyExportText = async function() {
+  const ta = document.getElementById("expText");
+  if (!ta) return;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(ta.value);
+      ok = true;
+    }
+  } catch { ok = false; }
+  if (!ok) {
+    try {
+      ta.removeAttribute("readonly");
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand("copy");
+    } catch { ok = false; }
+    ta.setAttribute("readonly", "readonly");
+    if (ok) ta.blur();   // 실패하면 선택을 남겨서 길게 눌러 복사할 수 있게 둔다
+  }
+  showToast(ok ? "📋 클립보드에 복사했어!" : "클립보드가 막혔어 — 선택된 텍스트를 길게 눌러 복사해 줘");
+};
+
+window.shareExportText = async function() {
+  const ta = document.getElementById("expText");
+  const nameEl = document.getElementById("expFileName");
+  if (!ta) return;
+  const fileName = (nameEl && nameEl.textContent) || backupFileName();
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: fileName, text: ta.value });
+      showToast("📤 백업 텍스트를 공유했어!");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // 공유 취소
+    }
+  }
+  await window.copyExportText();
+};
+
+window.shareExportFile = async function() {
+  const ta = document.getElementById("expText");
+  const nameEl = document.getElementById("expFileName");
+  if (!ta) return;
+  const fileName = (nameEl && nameEl.textContent) || backupFileName();
+  const text = ta.value;
+  if (typeof navigator.canShare === "function" && typeof File !== "undefined") {
+    try {
+      const file = new File([new Blob([text], { type: "application/json" })], fileName, { type: "application/json" });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "오버워치2 기록보관소 백업" });
+        showToast("📦 백업 파일 공유·저장 완료!");
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") { showToast("공유를 취소했어 — 여기서 복사해도 돼"); return; }
+    }
+  }
+  // 파일 공유가 안 되면 일반 다운로드 → 그것도 막혔으면 복사
+  let downloaded = false;
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    downloaded = true;
+  } catch { downloaded = false; }
+  if (downloaded) showToast("📦 " + fileName + " 저장을 시도했어!");
+  else await window.copyExportText();
+};
+
+// 안드로이드 WebView은 a.download가 조용히 무시되므로 가짜 저장 토스트를 보여 주지 않는다.
+window.exportJSON = function() {
+  let payload;
+  try { payload = buildBackupPayload(); } catch { showToast("백업 만들기에 실패했어 — 다시 시도해 줘"); return; }
+  const text = JSON.stringify(payload, null, 2);
+  const fileName = backupFileName();
+  const meta = backupCount(payload);
+  const ua = navigator.userAgent || "";
+  const isAndroid = /Android/i.test(ua);
+  const isCapacitor = !!(window.Capacitor);
+
+  if (isAndroid || isCapacitor) {
+    // 1) 공유시트로 파일을 바로 보내 본다 (실제로 공유가 시작됐을 때만 성공 토스트)
+    if (typeof navigator.canShare === "function" && typeof File !== "undefined") {
+      try {
+        const file = new File([new Blob([text], { type: "application/json" })], fileName, { type: "application/json" });
+        if (navigator.canShare({ files: [file] })) {
+          window.openExportModal(fileName, text, meta);
+          navigator.share({ files: [file], title: "오버워치2 기록보관소 백업" })
+            .then(() => { window.closeExportModal(); showToast("📦 백업 파일 공유·저장 완료!"); })
+            .catch(err => {
+              if (err && err.name === "AbortError") showToast("공유를 취소했어 — 여기서 복사해도 돼");
+            });
+          return;
+        }
+      } catch {}
+    }
+    // 2) 공유가 막혔으면 복사·텍스트 공유 모달로
+    window.openExportModal(fileName, text, meta);
+    return;
+  }
+
+  // 3) 데스크톱: 파일 다운로드
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast("📦 " + fileName + " 저장했어! (" + meta + ")");
+  } catch {
+    window.openExportModal(fileName, text, meta);
+  }
+};
+
+// ── JSON 검증·정리
+function normImportedMatch(x, idx) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const p = {};
+  if (x.p && typeof x.p === "object" && !Array.isArray(x.p)) {
+    for (const [mid, hero] of Object.entries(x.p)) {
+      if (typeof mid === "string" && mid.trim() && typeof hero === "string" && hero.trim()) p[mid.trim()] = hero.trim();
+    }
+  }
+  if (!Object.keys(p).length) return null;
+  const m = typeof x.m === "string" ? x.m.trim() : "";
+  if (!m) return null;
+  let ts = Number(x.ts);
+  if (!isFinite(ts) || ts <= 0) ts = Date.now() + idx;
+  let id = typeof x.id === "string" && x.id.trim() ? x.id.trim().slice(0, 80) : "imp" + ts + "_" + idx;
+  const w = (Number(x.w) === 1) ? 1 : 0;
+  const sNum = Number(x.s);
+  const s = isFinite(sNum) ? Math.max(0, Math.min(99, Math.trunc(sNum))) : 0;
+  const d = typeof x.d === "string" ? x.d.trim().slice(0, 40) : "";
+  const sd = (x.sd === "공격" || x.sd === "수비") ? x.sd : "";
+  const e = Array.isArray(x.e) ? x.e.filter(v => typeof v === "string" && v.trim()).map(v => v.trim()).slice(0, 12) : [];
+  return { id, ts, added: true, d, w, s, n: Object.keys(p).length, m, sd, p, e };
+}
+
+function normImportedHeroes(v, warnings) {
+  const out = {};
+  if (!v) return out;
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      if (typeof x === "string" && x.trim()) out[x.trim().slice(0, 20)] = "딜러";
+      else if (x && typeof x === "object" && x.name) {
+        const n = String(x.name).trim().slice(0, 20);
+        if (n) out[n] = ROLES.includes(x.role) ? x.role : "딜러";
+      }
+    }
+  } else if (typeof v === "object") {
+    for (const [k, r] of Object.entries(v)) {
+      const n = String(k).trim().slice(0, 20);
+      if (!n) continue;
+      if (ROLES.includes(r)) out[n] = r;
+      else { out[n] = "딜러"; warnings.push(`영웅 '${n}' 역할 '${String(r).slice(0, 12)}' → 딜러로 저장`); }
+    }
+  }
+  return out;
+}
+
+function normImportedMaps(v) {
+  const out = {};
+  if (!v) return out;
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      if (typeof x === "string" && x.trim()) out[x.trim().slice(0, 20)] = "기타";
+      else if (x && typeof x === "object" && x.name) {
+        const n = String(x.name).trim().slice(0, 20);
+        if (n) out[n] = String(x.mode || "기타").trim().slice(0, 12) || "기타";
+      }
+    }
+  } else if (typeof v === "object") {
+    for (const [k, md] of Object.entries(v)) {
+      const n = String(k).trim().slice(0, 20);
+      if (!n) continue;
+      out[n] = String(md == null ? "기타" : md).trim().slice(0, 12) || "기타";
+    }
+  }
+  return out;
+}
+
+function normImportedOverrides(v, warnings) {
+  const out = {};
+  const eat = (name, role) => {
+    const n = String(name == null ? "" : name).trim().slice(0, 20);
+    if (!n) return;
+    if (ROLES.includes(role)) out[n] = role;
+    else warnings.push(`'${n}' 역할 '${String(role).slice(0, 12)}' 무시`);
+  };
+  if (!v) return out;
+  if (Array.isArray(v)) {
+    for (const x of v) if (x && typeof x === "object" && x.name) eat(x.name, x.role);
+  } else if (typeof v === "object") {
+    for (const [k, r] of Object.entries(v)) eat(k, r);
+  }
+  return out;
+}
+
+function parseBackupText(text) {
+  const src = String(text || "").trim();
+  if (!src) return { ok: false, error: "불러올 JSON이 비어 있어" };
+  let raw;
+  try { raw = JSON.parse(src); }
+  catch (e) { return { ok: false, error: "JSON 형식이 아니야 — 파일을 다시 고르거나 전체를 붙여넣어 줘" }; }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, error: "백업 형식이 아니야 (맨 위가 객체여야 해)" };
+  if (raw.app && String(raw.app) !== "ow2-archive") {
+    return { ok: false, error: `다른 앱 백업이야 (app: ${String(raw.app).slice(0, 24)})` };
+  }
+  if (raw.items && !("addedMatches" in raw)) return { ok: false, error: "내 리뷰 보관소 백업 같아 — 오버워치 기록보관소 백업이 아니야" };
+  const known = ["addedMatches", "customHeroes", "customMaps", "heroRoleOverrides"];
+  if (!known.some(k => k in raw)) return { ok: false, error: "백업 항목(addedMatches·customHeroes·customMaps·heroRoleOverrides)이 없어" };
+
+  const warnings = [];
+  const rawMatches = Array.isArray(raw.addedMatches) ? raw.addedMatches : [];
+  if (raw.addedMatches && !Array.isArray(raw.addedMatches)) warnings.push("addedMatches가 배열이 아니어서 무시했어");
+  const addedMatches = [];
+  let skipped = 0;
+  rawMatches.forEach((x, i) => {
+    const nm = normImportedMatch(x, i);
+    if (nm) addedMatches.push(nm);
+    else skipped++;
+  });
+  if (rawMatches.length > 3000) addedMatches.length = 3000;
+  const customHeroes = normImportedHeroes(raw.customHeroes, warnings);
+  const customMaps = normImportedMaps(raw.customMaps);
+  const customKeys = new Set([...Object.keys(customHeroes), ...Object.keys(SEED.heroes)]);
+  const rawOverrides = normImportedOverrides(raw.heroRoleOverrides, warnings);
+  const heroRoleOverrides = {};
+  let orphanOverrides = 0;
+  for (const [name, role] of Object.entries(rawOverrides)) {
+    if (customKeys.has(name)) heroRoleOverrides[name] = role;
+    else orphanOverrides++;
+  }
+  if (orphanOverrides) warnings.push(`없는 영웅의 역할 변경 ${orphanOverrides}개는 건너뛰었어`);
+  return {
+    ok: true, addedMatches, customHeroes, customMaps, heroRoleOverrides,
+    skipped, warnings, exportedAt: raw.exported_at || "", sourceCount: rawMatches.length
+  };
+}
+
+function setImpSummary(html) {
+  const el = document.getElementById("impSummary");
+  if (el) el.innerHTML = html;
+}
+
+function describeParsed(res) {
+  if (!res.ok) return `<span class="err">⚠️ ${esc(res.error)}</span>`;
+  const parts = [`<b>경기 ${res.addedMatches.length}건</b>`, `직접 영웅 ${Object.keys(res.customHeroes).length}개`, `직접 맵 ${Object.keys(res.customMaps).length}개`, `역할 변경 ${Object.keys(res.heroRoleOverrides).length}개`];
+  let html = "읽음 OK · " + parts.join(" · ");
+  if (res.exportedAt) html += `<br>백업 시각: ${esc(String(res.exportedAt).replace("T", " ").slice(0, 19))}`;
+  if (res.skipped) html += `<br><span class="err">형식이 맞지 않은 경기 ${res.skipped}건은 건너뛸 거야</span>`;
+  if (res.warnings && res.warnings.length) html += `<br><span class="err">${res.warnings.map(w => esc(w)).join("<br>")}</span>`;
+  return html;
+}
+
+window.openImportModal = function() {
+  const modal = document.getElementById("impModal");
+  if (!modal) return;
+  const fileEl = document.getElementById("impFile");
+  if (fileEl) { try { fileEl.value = ""; } catch {} }
+  const ta = document.getElementById("impText");
+  if (ta) ta.value = "";
+  setImpSummary("아직 읽은 내용이 없어.");
+  window.hideImportConfirm();
+  const acts = document.getElementById("impActions");
+  if (acts) acts.style.display = "flex";
+  modal.classList.add("open");
+};
+
+window.closeImportModal = function() {
+  const modal = document.getElementById("impModal");
+  if (modal) modal.classList.remove("open");
+  window.hideImportConfirm();
+};
+
+window.onImportText = function() {
+  const ta = document.getElementById("impText");
+  if (!ta) return;
+  if (!ta.value.trim()) { setImpSummary("아직 읽은 내용이 없어."); return; }
+  setImpSummary(describeParsed(parseBackupText(ta.value)));
+};
+
+window.onImportFile = function(input) {
+  const f = input && input.files && input.files[0];
+  if (!f) return;
+  if (f.size > 8 * 1024 * 1024) { setImpSummary(`<span class="err">⚠️ 파일이 너무 커 (${(f.size / 1024 / 1024).toFixed(1)}MB)</span>`); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ta = document.getElementById("impText");
+    if (ta) ta.value = String(reader.result || "");
+    setImpSummary(describeParsed(parseBackupText(String(reader.result || ""))));
+  };
+  reader.onerror = () => setImpSummary(`<span class="err">⚠️ 파일을 읽지 못했어 — 아래 칸에 JSON을 붙여넣어 줘</span>`);
+  try { reader.readAsText(f, "utf-8"); }
+  catch { setImpSummary(`<span class="err">⚠️ 파일을 읽지 못했어 — 아래 칸에 JSON을 붙여넣어 줘</span>`); }
+};
+
+window.hideImportConfirm = function() {
+  const bar = document.getElementById("impConfirmBar");
+  if (bar) bar.style.display = "none";
+};
+
+window.askReplaceImport = function() {
+  const ta = document.getElementById("impText");
+  const res = parseBackupText(ta ? ta.value : "");
+  if (!res.ok) { setImpSummary(`<span class="err">⚠️ ${esc(res.error)}</span>`); return; }
+  const cur = loadAddedMatches().length;
+  const bar = document.getElementById("impConfirmBar");
+  const txt = document.getElementById("impConfirmText");
+  if (txt) txt.innerHTML = `지금 저장된 추가 기록 <b>${cur}건</b>·직접 등록 영웅/맵·역할 변경을 전부 지우고, 백업 내용(경기 ${res.addedMatches.length}건)으로 바꿀 거야. 되돌릴 수 없어!`;
+  if (bar) bar.style.display = "block";
+};
+
+window.cancelReplaceImport = function() { window.hideImportConfirm(); };
+
+window.runImport = function(mode) {
+  const ta = document.getElementById("impText");
+  const res = parseBackupText(ta ? ta.value : "");
+  if (!res.ok) { setImpSummary(`<span class="err">⚠️ ${esc(res.error)}</span>`); window.hideImportConfirm(); return; }
+  const replace = mode === "replace";
+  const before = loadAddedMatches().length;
+  let written = 0;
+  let skippedDup = 0;
+  try {
+    if (replace) {
+      const drop = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(PREFIX)) drop.push(k);
+      }
+      for (const k of drop) localStorage.removeItem(k);
+      localStorage.removeItem("ow2_added_matches"); // 예전 형식도 같이 정리
+    }
+    const existingIds = new Set();
+    const existingSigs = new Set();
+    if (!replace) {
+      for (const m of loadAddedMatches()) {
+        existingIds.add(String(m.id));
+        existingSigs.add(String(m.ts || "") + "|" + String(m.m || "") + "|" + String(m.w == null ? "" : m.w) + "|" + String(m.d || ""));
+      }
+    }
+    for (const m of res.addedMatches) {
+      const key = PREFIX + m.id;
+      const sig = String(m.ts || "") + "|" + String(m.m || "") + "|" + String(m.w == null ? "" : m.w) + "|" + String(m.d || "");
+      if (!replace && (existingIds.has(String(m.id)) || existingSigs.has(sig))) { skippedDup++; continue; }
+      localStorage.setItem(key, JSON.stringify(m));
+      existingIds.add(String(m.id));
+      existingSigs.add(sig);
+      written++;
+    }
+  } catch (e) {
+    setImpSummary(`<span class="err">⚠️ 저장 공간이 부족해서 복원을 마치지 못했어 (${esc(String(e && e.message || e).slice(0, 60))})</span>`);
+    refreshCustomData();
+    render();
+    return;
+  }
+
+  try {
+    const heroes = replace ? {} : readCustomHeroes();
+    Object.assign(heroes, res.customHeroes);
+    writeCustomHeroes(heroes);
+
+    const maps = replace ? {} : readCustomMaps();
+    Object.assign(maps, res.customMaps);
+    writeCustomMaps(maps);
+
+    const ov = replace ? {} : readRoleOverrides();
+    Object.assign(ov, res.heroRoleOverrides);
+    const valid = { ...heroes, ...SEED.heroes };
+    for (const k of Object.keys(ov)) if (!(k in valid)) delete ov[k];
+    writeRoleOverrides(ov);
+  } catch {}
+
+  refreshCustomData();
+  state.tab = "allLog";
+  state.allLogSeason = "all";
+  state.allLogResult = "all";
+  state.allLogMap = "all";
+  state.allLogQ = "";
+  state.allLogPage = 1;
+  sessionStorage.setItem("ow2_tab", state.tab);
+  render();
+
+  const after = loadAddedMatches().length;
+  const acts = document.getElementById("impActions");
+  if (acts) acts.style.display = "none";
+  window.hideImportConfirm();
+  setImpSummary(
+    `<b>복원 완료!</b> ${replace ? "덮어쓰기" : "병합"} · 추가 기록 ${after}건(이번에 새로 쓴 경기 ${written}건` +
+    `${skippedDup ? `, 이미 있던 경기 ${skippedDup}건은 건너뜀` : ""})` +
+    `<br>직접 영웅 ${Object.keys(readCustomHeroes()).length}개 · 직접 맵 ${Object.keys(readCustomMaps()).length}개 · 역할 변경 ${Object.keys(readRoleOverrides()).length}개` +
+    (replace ? `<br><span class="sub">이전 추가 기록 ${before}건은 지워졌어.</span>` : "") +
+    `<br><span class="sub">닫으면 📋 전체 기록에서 확인할 수 있어. OW2.PS(index.html)도 새로 열면 바로 반영돼.</span>`
+  );
+  showToast(`📥 복원 완료 — 경기 ${written}건 반영`);
 };
 
 document.getElementById("navTabs").addEventListener("click", (e) => {

@@ -305,19 +305,29 @@ const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function()
     return SEED.matches.concat(list);
   } catch(e){ return SEED.matches; }
 })()));
-// 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽는다.
+// 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽고,
+// archive.html의 역할 변경(ow2_hero_role_overrides)도 그대로 덮어쓴다. 키는 두 페이지 공용.
 const HERO_ROLE = (function(){
   const out = Object.assign({}, SEED.heroes);
+  const ROLES = ["탱커", "딜러", "힐러"];
   try {
     const v = JSON.parse(localStorage.getItem("ow2_custom_heroes") || "null");
     if (Array.isArray(v)) {
       for (const x of v) {
         if (typeof x === "string" && x.trim() && !out[x.trim()]) out[x.trim()] = "딜러";
-        else if (x && x.name && !out[x.name]) out[x.name] = x.role || "딜러";
+        else if (x && x.name && !out[x.name]) out[x.name] = ROLES.includes(x.role) ? x.role : "딜러";
       }
     } else if (v && typeof v === "object") {
-      for (const [k, r] of Object.entries(v)) if (k && !out[k]) out[k] = r;
+      for (const [k, r] of Object.entries(v)) if (k && !out[k]) out[k] = ROLES.includes(r) ? r : "딜러";
     }
+  } catch(e) {}
+  // 역할 변경은 있는 영웅에만 적용 (기본·직접 등록 둘 다)
+  try {
+    const ov = JSON.parse(localStorage.getItem("ow2_hero_role_overrides") || "null");
+    const pairs = Array.isArray(ov)
+      ? ov.filter(x => x && typeof x === "object" && x.name).map(x => [String(x.name).trim(), x.role])
+      : (ov && typeof ov === "object" ? Object.entries(ov).map(([k, r]) => [String(k).trim(), r]) : []);
+    for (const [k, r] of pairs) if (k && out[k] !== undefined && ROLES.includes(r)) out[k] = r;
   } catch(e) {}
   return out;
 })();

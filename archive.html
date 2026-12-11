@@ -230,6 +230,28 @@
     opacity: 0; pointer-events: none; transition: 0.2s; z-index: 99;
   }
   .toast.show { opacity: 1; }
+
+  .idx-badge {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 12px;
+    color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 1px 6px;
+  }
+  .season-badge {
+    font-size: 11px; font-weight: 800; color: var(--accent);
+    background: var(--accent-dim); border-radius: 6px; padding: 1px 6px;
+  }
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; }
+  .pager .btn-sec { padding: 8px 14px; }
+  .pager .btn-sec:disabled { opacity: 0.35; }
+  .manage-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 5px 6px 5px 11px; font-size: 12px; font-weight: 600;
+  }
+  .manage-chip .x {
+    border: none; background: var(--loss-dim); color: var(--loss);
+    border-radius: 50%; width: 20px; height: 20px; font-weight: 800; cursor: pointer;
+    line-height: 1; padding: 0;
+  }
 </style>
 </head>
 <body>
@@ -257,7 +279,9 @@
     <button class="tab" data-tab="counter">😈 카운터</button>
     <button class="tab" data-tab="funHub">🎲 재미로 보는 페이지</button>
     <button class="tab" data-tab="seasons">📅 시즌 정리</button>
+    <button class="tab" data-tab="allLog">📋 전체 기록</button>
     <button class="tab" data-tab="add">➕ 새 판 기록</button>
+    <button class="tab" data-tab="manage">⚙️ 맵·영웅 등록</button>
   </nav>
   <div id="funSubNav" class="chips" style="display:none;margin-top:-6px;margin-bottom:12px">
     <button class="chip" data-funtab="column">📰 전력 칼럼</button>
@@ -275,6 +299,80 @@
 <script>
 const SEED = window.OW2_SEED;
 const PREFIX = "ow2_add_";
+const CUSTOM_HEROES_KEY = "ow2_custom_heroes";
+const CUSTOM_MAPS_KEY = "ow2_custom_maps";
+const BASE_HERO_COUNT = Object.keys(SEED.heroes).length;
+const BASE_MAP_COUNT = Object.keys(SEED.maps).length;
+const ROLES = ["탱커", "딜러", "힐러"];
+
+// ── 직접 등록한 맵·영웅 (archive.html · index.html 공용 localStorage)
+// ow2_custom_heroes : {"영웅이름": "탱커"|"딜러"|"힐러"}
+// ow2_custom_maps   : {"맵이름": "호위"|"혼합"|"쟁탈"|...}
+// 예전 형태([{name,role}] / [{name,mode}] / ["맵이름"])도 그대로 읽어 준다.
+function readCustomHeroes() {
+  const out = {};
+  try {
+    const raw = localStorage.getItem(CUSTOM_HEROES_KEY);
+    if (!raw) return out;
+    const v = JSON.parse(raw);
+    if (Array.isArray(v)) {
+      for (const x of v) {
+        if (typeof x === "string" && x.trim()) out[x.trim()] = "딜러";
+        else if (x && x.name) out[String(x.name).trim()] = ROLES.includes(x.role) ? x.role : "딜러";
+      }
+    } else if (v && typeof v === "object") {
+      for (const [k, r] of Object.entries(v)) if (k) out[String(k).trim()] = ROLES.includes(r) ? r : "딜러";
+    }
+  } catch {}
+  return out;
+}
+
+function readCustomMaps() {
+  const out = {};
+  try {
+    const raw = localStorage.getItem(CUSTOM_MAPS_KEY);
+    if (!raw) return out;
+    const v = JSON.parse(raw);
+    if (Array.isArray(v)) {
+      for (const x of v) {
+        if (typeof x === "string" && x.trim()) out[x.trim()] = "기타";
+        else if (x && x.name) out[String(x.name).trim()] = x.mode || "기타";
+      }
+    } else if (v && typeof v === "object") {
+      for (const [k, md] of Object.entries(v)) if (k) out[String(k).trim()] = md || "기타";
+    }
+  } catch {}
+  return out;
+}
+
+function writeCustomHeroes(obj) {
+  try { localStorage.setItem(CUSTOM_HEROES_KEY, JSON.stringify(obj)); } catch {}
+}
+
+function writeCustomMaps(obj) {
+  try { localStorage.setItem(CUSTOM_MAPS_KEY, JSON.stringify(obj)); } catch {}
+}
+
+// 기본 데이터가 항상 우선 (직접 등록분이 기본 영웅·맵을 덮어쓰지 않음)
+let HEROES = { ...readCustomHeroes(), ...SEED.heroes };
+let MAPS = { ...readCustomMaps(), ...SEED.maps };
+
+function refreshCustomData() {
+  HEROES = { ...readCustomHeroes(), ...SEED.heroes };
+  MAPS = { ...readCustomMaps(), ...SEED.maps };
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function jsq(s) {
+  return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+function memberLabel(mid) {
+  return (SEED.members.find(x => x.id === mid) || {}).label || mid;
+}
 
 function loadAddedMatches() {
   const list = [];
@@ -334,14 +432,23 @@ let state = {
   synC: "남극",
   synD: "",
   rankStreakBonus: false,
-  builderMembers: ["주정", "남극", "여니", "거북", "정성"],
+  builderMembers: ["주정", "남극", "명상", "거북", "정성"],
   builderMap: "",
   counterHero: "안란",
   mapSort: "wr",
   mapMode: "ALL",
   selectedMap: "지브롤터",
   duoMin: 5,
-  funTab: sessionStorage.getItem("ow2_funtab") || "column"
+  funTab: sessionStorage.getItem("ow2_funtab") || "column",
+  allLogSeason: "all",
+  allLogResult: "all",
+  allLogMap: "all",
+  allLogQ: "",
+  allLogSort: "new",
+  allLogPage: 1,
+  pendingDelete: "",
+  confirmHero: "",
+  confirmMap: ""
 };
 
 window.toggleBuilderMember = function(mid) {
@@ -367,7 +474,7 @@ function computeStats(matches) {
   // Modes & Maps
   const modes = {}, mapStats = {}, sideStats = { 공격: {w:0,t:0}, 수비: {w:0,t:0} };
   for (const m of matches) {
-    const mode = SEED.maps[m.m] || "기타";
+    const mode = MAPS[m.m] || "기타";
     if (!modes[mode]) modes[mode] = { w: 0, t: 0 };
     modes[mode].t++; modes[mode].w += m.w;
     if (m.m) {
@@ -389,7 +496,7 @@ function computeStats(matches) {
       const ms = memberStats[mid];
       if (!ms || !hero) continue;
       ms.t++; ms.w += m.w;
-      const role = SEED.heroes[hero] || "기타";
+      const role = HEROES[hero] || "기타";
       if (ms.roles[role]) { ms.roles[role].t++; ms.roles[role].w += m.w; }
       if (!ms.heroes[hero]) ms.heroes[hero] = { hero, role, w: 0, t: 0 };
       ms.heroes[hero].t++; ms.heroes[hero].w += m.w;
@@ -429,7 +536,7 @@ function computeStats(matches) {
       if (!funMap[k]) {
         funMap[k] = {
           memberId: mid, memberLabel: memberStats[mid].label,
-          hero, role: SEED.heroes[hero] || "기타",
+          hero, role: HEROES[hero] || "기타",
           t: 0, w: 0, wt: 0, ww: 0, r100t: 0, r100w: 0
         };
       }
@@ -506,6 +613,7 @@ function computeStats(matches) {
 }
 
 function render() {
+  refreshCustomData();
   const matches = getAllMatches();
   const st = computeStats(matches);
   const addedCount = loadAddedMatches().length;
@@ -547,6 +655,8 @@ function render() {
   else if (state.tab === "funTier") view.innerHTML = renderFunTier(st);
   else if (state.tab === "members") view.innerHTML = renderMembers(matches, st);
   else if (state.tab === "seasons") view.innerHTML = renderSeasons(matches, st);
+  else if (state.tab === "allLog") view.innerHTML = renderAllLog(matches);
+  else if (state.tab === "manage") view.innerHTML = renderManage();
   else if (state.tab === "add") view.innerHTML = renderAdd(matches);
 }
 
@@ -796,7 +906,7 @@ function renderBuilder(matches, st) {
         <label>전장 선택 (선택사항 · 맵 특화 보정 반영)</label>
         <select onchange="setFilter('builderMap', this.value)">
           <option value="">전체 전장 평균 기준</option>
-          ${Object.keys(SEED.maps).sort().map(mp => `<option value="${mp}" ${mapOpt===mp?'selected':''}>${mp} (${SEED.maps[mp]})</option>`).join("")}
+          ${Object.keys(MAPS).sort().map(mp => `<option value="${esc(mp)}" ${mapOpt===mp?'selected':''}>${esc(mp)} (${esc(MAPS[mp])})</option>`).join("")}
         </select>
       </div>
     </div>
@@ -884,7 +994,7 @@ function renderCounter(matches, st) {
 
 function renderMaps(matches, st) {
   const allMaps = Object.entries(st.mapStats)
-    .map(([name, v]) => ({ name, mode: SEED.maps[name] || "", w: v.w, t: v.t, wr: v.w / v.t }))
+    .map(([name, v]) => ({ name, mode: MAPS[name] || "", w: v.w, t: v.t, wr: v.w / v.t }))
     .filter(x => state.mapMode === "ALL" || x.mode === state.mapMode);
 
   if (state.mapSort === "wr") allMaps.sort((a,b) => b.wr - a.wr || b.t - a.t);
@@ -920,7 +1030,7 @@ function renderMaps(matches, st) {
       <div class="chips">
         <button class="chip ${state.mapSort==='wr'?'active':''}" onclick="setFilter('mapSort','wr')">승률순</button>
         <button class="chip ${state.mapSort==='t'?'active':''}" onclick="setFilter('mapSort','t')">판수순</button>
-        ${["ALL","호위","혼합","쟁탈","밀기","플래시포인트"].map(md =>
+        ${["ALL", ...new Set(Object.values(MAPS))].map(md =>
           `<button class="chip ${state.mapMode===md?'active':''}" onclick="setFilter('mapMode','${md}')">${md==="ALL"?"전체모드":md}</button>`
         ).join("")}
       </div>
@@ -1003,7 +1113,7 @@ function matchHeroFilter(hero, filterVal) {
   if (!filterVal) return true;
   if (filterVal.startsWith("ROLE:")) {
     const r = filterVal.slice(5);
-    return SEED.heroes[hero] === r;
+    return HEROES[hero] === r;
   }
   return hero === filterVal;
 }
@@ -1015,14 +1125,14 @@ function formatFilterLabel(filterVal) {
 }
 
 function renderSynergy(matches, st) {
-  const heroNames = Object.keys(SEED.heroes).sort();
+  const heroNames = Object.keys(HEROES).sort();
   const optList = (selected) => `
     <option value="" ${selected===""?"selected":""}>전체 영웅 (공백)</option>
     <optgroup label="역할군 전체">
       ${["탱커","딜러","힐러"].map(r => `<option value="ROLE:${r}" ${selected===("ROLE:"+r)?"selected":""}>${r} 전체</option>`).join("")}
     </optgroup>
     <optgroup label="개별 영웅">
-      ${heroNames.map(h => `<option value="${h}" ${selected===h?"selected":""}>${h} (${SEED.heroes[h]})</option>`).join("")}
+      ${heroNames.map(h => `<option value="${esc(h)}" ${selected===h?"selected":""}>${esc(h)} (${esc(HEROES[h])})</option>`).join("")}
     </optgroup>
   `;
 
@@ -1485,8 +1595,8 @@ function renderMembers(matches, st) {
 function renderAdd(matches) {
   const today = new Date();
   const dStr = `${String(today.getMonth()+1).padStart(2,'0')}월 ${String(today.getDate()).padStart(2,'0')}일`;
-  const mapNames = Object.keys(SEED.maps).sort();
-  const heroNames = Object.keys(SEED.heroes).sort();
+  const mapNames = Object.keys(MAPS).sort();
+  const heroNames = Object.keys(HEROES).sort();
   const added = loadAddedMatches();
 
   return `
@@ -1508,7 +1618,7 @@ function renderAdd(matches) {
         <div class="form-group">
           <label>맵</label>
           <select id="fMap">
-            ${mapNames.map(m => `<option value="${m}">${m} (${SEED.maps[m]})</option>`).join("")}
+            ${mapNames.map(m => `<option value="${esc(m)}">${esc(m)} (${esc(MAPS[m])})</option>`).join("")}
           </select>
         </div>
       </div>
@@ -1528,7 +1638,7 @@ function renderAdd(matches) {
               <div class="sub" style="margin-bottom:3px">${m.label}</div>
               <select id="pick_${m.id}">
                 <option value="">- 불참 -</option>
-                ${heroNames.map(h => `<option value="${h}">${h} (${SEED.heroes[h]})</option>`).join("")}
+                ${heroNames.map(h => `<option value="${esc(h)}">${esc(h)} (${esc(HEROES[h])})</option>`).join("")}
               </select>
             </div>
           `).join("")}
@@ -1584,6 +1694,7 @@ window.saveNewMatch = function() {
 
 window.deleteMatch = function(id) {
   localStorage.removeItem(PREFIX + id);
+  state.pendingDelete = "";
   showToast("기록 삭제됨");
   render();
 };
@@ -1825,6 +1936,305 @@ function renderSeasons(matches, st) {
   `;
 }
 
+function allLogRows(matches) {
+  const q = (state.allLogQ || "").trim().toLowerCase();
+  const rows = [];
+  matches.forEach((m, i) => {
+    if (state.allLogSeason !== "all" && String(m.s) !== String(state.allLogSeason)) return;
+    if (state.allLogResult === "w" && m.w !== 1) return;
+    if (state.allLogResult === "l" && m.w === 1) return;
+    if (state.allLogMap !== "all" && m.m !== state.allLogMap) return;
+    if (q) {
+      const hay = [m.m || "", m.d || "", "s" + m.s, ...(m.e || [])];
+      for (const [mid, h] of Object.entries(m.p || {})) hay.push(h || "", memberLabel(mid));
+      if (!hay.join(" ").toLowerCase().includes(q)) return;
+    }
+    rows.push({ m, i });
+  });
+  rows.sort((a, b) => (state.allLogSort === "old" ? a.i - b.i : b.i - a.i));
+  return rows;
+}
+
+function renderAllLog(matches) {
+  const PAGE = 40;
+  const rows = allLogRows(matches);
+  const wins = rows.filter(x => x.m.w === 1).length;
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const page = Math.min(Math.max(1, state.allLogPage || 1), pages);
+  state.allLogPage = page;
+  const from = (page - 1) * PAGE;
+  const shown = rows.slice(from, from + PAGE);
+  const seasonList = [...new Set(matches.map(m => String(m.s)))].sort((a, b) => Number(a) - Number(b));
+  const mapList = [...new Set(matches.map(m => m.m).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "ko"));
+  const addedCount = loadAddedMatches().length;
+
+  const pager = () => `
+    <div class="pager">
+      <button class="btn-sec" ${page <= 1 ? "disabled" : ""} onclick="goAllLogPage(${page - 1})">← 이전</button>
+      <span class="sub">${page} / ${pages}쪽 · ${rows.length}판 중 ${rows.length ? from + 1 : 0}~${from + shown.length}</span>
+      <button class="btn-sec" ${page >= pages ? "disabled" : ""} onclick="goAllLogPage(${page + 1})">다음 →</button>
+    </div>`;
+
+  return `
+  <div class="grid">
+    <div class="card">
+      <div class="card-title"><span>📋 전체 게임 기록</span><span>기록 ${matches.length}판 (추가 ${addedCount})</span></div>
+      <div class="kpi-row" style="margin-bottom:10px">
+        <div class="kpi"><div class="v">${rows.length}</div><div class="k">필터된 판수</div></div>
+        <div class="kpi"><div class="v" style="color:var(--win)">${wins}</div><div class="k">승리</div></div>
+        <div class="kpi"><div class="v" style="color:var(--loss)">${rows.length - wins}</div><div class="k">패배</div></div>
+      </div>
+      <div class="sub" style="margin-bottom:10px">필터 승률 <strong style="color:var(--text);font-size:14px">${pct(wins, rows.length)}</strong> · 최근 순으로 ${PAGE}판씩 보여줘</div>
+      <div class="grid grid-2" style="gap:8px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>시즌</label>
+          <select onchange="setAllLogFilter('allLogSeason', this.value)">
+            <option value="all" ${state.allLogSeason === "all" ? "selected" : ""}>전체 시즌</option>
+            ${seasonList.map(s => `<option value="${s}" ${state.allLogSeason === s ? "selected" : ""}>시즌 ${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>맵</label>
+          <select onchange="setAllLogFilter('allLogMap', this.value)">
+            <option value="all" ${state.allLogMap === "all" ? "selected" : ""}>전체 맵</option>
+            ${mapList.map(mp => `<option value="${esc(mp)}" ${state.allLogMap === mp ? "selected" : ""}>${esc(mp)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="chips" style="margin-top:10px">
+        ${[["all", "전체"], ["w", "승리"], ["l", "패배"]].map(([v, t]) => `<button class="chip ${state.allLogResult === v ? "active" : ""}" onclick="setAllLogFilter('allLogResult','${v}')">${t}</button>`).join("")}
+        <span style="width:10px"></span>
+        ${[["new", "최신순"], ["old", "오래된순"]].map(([v, t]) => `<button class="chip ${state.allLogSort === v ? "active" : ""}" onclick="setAllLogFilter('allLogSort','${v}')">${t}</button>`).join("")}
+      </div>
+      <div class="form-group" style="margin-top:10px;margin-bottom:0">
+        <label>멤버 · 영웅 · 맵 검색</label>
+        <input id="allLogQ" value="${esc(state.allLogQ)}" placeholder="예: 남극, 키리코, 지브롤터" oninput="onAllLogSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="card">
+      ${pager()}
+      ${shown.map(({ m, i }) => {
+        const picks = Object.entries(m.p || {});
+        const enemies = m.e || [];
+        return `
+        <div class="match-item">
+          <div class="match-top">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="idx-badge">#${i + 1}</span>
+              <span class="season-badge">S${esc(m.s)}</span>
+              <strong>${esc(m.m || "맵 미입력")}</strong>
+              ${m.sd ? `<span class="sub">· ${esc(m.sd)}</span>` : ""}
+              <span class="res-pill ${m.w ? "w" : "l"}">${m.w ? "승리" : "패배"}</span>
+            </div>
+            <span class="sub">${esc(m.d || "")}</span>
+          </div>
+          <div class="picks-line">
+            ${picks.length ? picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))}: ${esc(h)}</span>`).join("") : `<span class="sub">멤버 기록 없음</span>`}
+          </div>
+          <div class="picks-line">
+            <span class="sub">상대</span>
+            ${enemies.length ? enemies.map(e => `<span class="pick-chip" style="color:var(--loss)">${esc(e)}</span>`).join("") : `<span class="sub">기록 없음</span>`}
+          </div>
+          ${m.added ? (state.pendingDelete === m.id ? `
+            <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px">
+              <span class="sub">이 추가 기록을 지울까요?</span>
+              <button class="btn-sec" style="color:var(--loss);border-color:var(--loss)" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>
+              <button class="btn-sec" onclick="cancelDeleteMatch()">취소</button>
+            </div>` : `
+            <div style="text-align:right;margin-top:6px">
+              <button class="btn-sec" onclick="askDeleteMatch('${jsq(m.id)}')">🗑 추가 기록 삭제</button>
+            </div>`) : ""}
+        </div>`;
+      }).join("") || `<div class="sub" style="padding:24px 0;text-align:center">조건에 맞는 기록이 없어.</div>`}
+      ${pager()}
+    </div>
+  </div>`;
+}
+
+function renderManage() {
+  const customHeroes = readCustomHeroes();
+  const customMaps = readCustomMaps();
+  const heroEntries = Object.entries(customHeroes).sort((a, b) => a[0].localeCompare(b[0], "ko"));
+  const mapEntries = Object.entries(customMaps).sort((a, b) => a[0].localeCompare(b[0], "ko"));
+  const modes = [...new Set(Object.values(MAPS))];
+  const roleBase = { 탱커: 0, 딜러: 0, 힐러: 0 };
+  for (const r of Object.values(SEED.heroes)) if (roleBase[r] !== undefined) roleBase[r]++;
+
+  return `
+  <div class="grid">
+    <div class="card">
+      <div class="card-title"><span>➕ 영웅 등록</span><span>기본 ${BASE_HERO_COUNT}개 · 직접 ${heroEntries.length}개</span></div>
+      <div class="grid grid-2" style="gap:8px">
+        <div class="form-group">
+          <label>영웅 이름</label>
+          <input id="newHeroName" placeholder="예: 에코" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label>역할</label>
+          <select id="newHeroRole">${ROLES.map(r => `<option value="${r}">${r}</option>`).join("")}</select>
+        </div>
+      </div>
+      <button class="btn" onclick="addCustomHero()">영웅 등록</button>
+      <p class="sub" style="margin:10px 0 0">등록하면 ➕ 새 판 기록·조합 시너지·맵 도감과 OW2.PS 티어표에 바로 반영돼.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>➕ 맵 등록</span><span>기본 ${BASE_MAP_COUNT}개 · 직접 ${mapEntries.length}개</span></div>
+      <div class="grid grid-2" style="gap:8px">
+        <div class="form-group">
+          <label>맵 이름</label>
+          <input id="newMapName" placeholder="예: 신규 맵" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label>모드 (선택)</label>
+          <input id="newMapMode" list="mapModeList" placeholder="예: 호위" maxlength="12">
+          <datalist id="mapModeList">${modes.map(md => `<option value="${esc(md)}"></option>`).join("")}</datalist>
+        </div>
+      </div>
+      <button class="btn" onclick="addCustomMap()">맵 등록</button>
+      <p class="sub" style="margin:10px 0 0">모드는 맵 도감 분류에 쓰여. 비워두면 '기타'로 들어가.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🦸 직접 등록한 영웅</span><span>${heroEntries.length}개</span></div>
+      ${heroEntries.length ? `<div class="chips">${heroEntries.map(([name, role]) => state.confirmHero === name ? `
+        <span class="manage-chip" style="border-color:var(--loss)">${esc(name)} <span class="sub">${esc(role)}</span>
+          <button class="btn-sec" style="padding:4px 8px;color:var(--loss)" onclick="removeCustomHero('${jsq(name)}')">삭제</button>
+          <button class="btn-sec" style="padding:4px 8px" onclick="cancelRemoveHero()">취소</button>
+        </span>` : `
+        <span class="manage-chip">${esc(name)} <span class="sub">${esc(role)}</span>
+          <button class="x" onclick="askRemoveHero('${jsq(name)}')" title="삭제">×</button>
+        </span>`).join("")}</div>` : `<div class="sub">아직 직접 등록한 영웅이 없어. 위에서 추가하면 ➕ 새 판 기록에 바로 떠!</div>`}
+      <div class="sub" style="margin-top:8px">기본 영웅 역할 분포 · ${ROLES.map(r => `${r} ${roleBase[r]}`).join(" · ")}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🗺️ 직접 등록한 맵</span><span>${mapEntries.length}개</span></div>
+      ${mapEntries.length ? `<div class="chips">${mapEntries.map(([name, md]) => state.confirmMap === name ? `
+        <span class="manage-chip" style="border-color:var(--loss)">${esc(name)} <span class="sub">${esc(md)}</span>
+          <button class="btn-sec" style="padding:4px 8px;color:var(--loss)" onclick="removeCustomMap('${jsq(name)}')">삭제</button>
+          <button class="btn-sec" style="padding:4px 8px" onclick="cancelRemoveMap()">취소</button>
+        </span>` : `
+        <span class="manage-chip">${esc(name)} <span class="sub">${esc(md)}</span>
+          <button class="x" onclick="askRemoveMap('${jsq(name)}')" title="삭제">×</button>
+        </span>`).join("")}</div>` : `<div class="sub">아직 직접 등록한 맵이 없어.</div>`}
+      <div class="sub" style="margin-top:8px">맵 도감 분류 · ${modes.map(md => `${esc(md)} ${Object.values(MAPS).filter(x => x === md).length}`).join(" · ")}</div>
+    </div>
+
+    <div class="card" style="grid-column:1 / -1">
+      <div class="card-title"><span>💾 저장 위치</span><span>localStorage</span></div>
+      <p class="sub" style="margin:0">직접 등록한 영웅·맵은 이 브라우저(앱은 그 앱) 안에만 저장돼. 웹(GitHub Pages)과 설치한 APK는 저장 공간이 따로라서 한쪽에서 등록한 항목은 다른 쪽에 안 보여. 브라우저 데이터를 지우면 등록 목록도 같이 사라지니까 주의!</p>
+    </div>
+  </div>`;
+}
+
+window.setAllLogFilter = function(key, val) {
+  state[key] = val;
+  state.allLogPage = 1;
+  render();
+};
+
+window.goAllLogPage = function(n) {
+  state.allLogPage = Math.max(1, n);
+  render();
+  window.scrollTo(0, 0);
+};
+
+window.onAllLogSearch = function(v) {
+  state.allLogQ = v;
+  state.allLogPage = 1;
+  render();
+  const el = document.getElementById("allLogQ");
+  if (el) {
+    el.focus();
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch {}
+  }
+};
+
+window.askDeleteMatch = function(id) {
+  state.pendingDelete = id;
+  render();
+};
+
+window.cancelDeleteMatch = function() {
+  state.pendingDelete = "";
+  render();
+};
+
+window.addCustomHero = function() {
+  const nameEl = document.getElementById("newHeroName");
+  const roleEl = document.getElementById("newHeroRole");
+  const name = (nameEl.value || "").trim().replace(/\s+/g, " ");
+  const role = roleEl.value;
+  if (!name) { showToast("영웅 이름을 입력해 줘!"); nameEl.focus(); return; }
+  if (HEROES[name]) { showToast(`'${name}'은(는) 이미 있는 영웅이야`); return; }
+  if (!ROLES.includes(role)) { showToast("역할을 골라줘!"); return; }
+  const cur = readCustomHeroes();
+  cur[name] = role;
+  writeCustomHeroes(cur);
+  refreshCustomData();
+  showToast(`${name} (${role}) 등록 완료!`);
+  render();
+};
+
+window.askRemoveHero = function(name) {
+  state.confirmHero = name;
+  render();
+};
+
+window.cancelRemoveHero = function() {
+  state.confirmHero = "";
+  render();
+};
+
+window.removeCustomHero = function(name) {
+  const cur = readCustomHeroes();
+  if (!(name in cur)) { state.confirmHero = ""; render(); return; }
+  delete cur[name];
+  writeCustomHeroes(cur);
+  state.confirmHero = "";
+  refreshCustomData();
+  showToast(`${name} 삭제됨`);
+  render();
+};
+
+window.addCustomMap = function() {
+  const nameEl = document.getElementById("newMapName");
+  const modeEl = document.getElementById("newMapMode");
+  const name = (nameEl.value || "").trim().replace(/\s+/g, " ");
+  const mode = (modeEl.value || "").trim().replace(/\s+/g, " ") || "기타";
+  if (!name) { showToast("맵 이름을 입력해 줘!"); nameEl.focus(); return; }
+  if (MAPS[name]) { showToast(`'${name}'은(는) 이미 있는 맵이야`); return; }
+  const cur = readCustomMaps();
+  cur[name] = mode;
+  writeCustomMaps(cur);
+  refreshCustomData();
+  showToast(`${name} (${mode}) 등록 완료!`);
+  render();
+};
+
+window.askRemoveMap = function(name) {
+  state.confirmMap = name;
+  render();
+};
+
+window.cancelRemoveMap = function() {
+  state.confirmMap = "";
+  render();
+};
+
+window.removeCustomMap = function(name) {
+  const cur = readCustomMaps();
+  if (!(name in cur)) { state.confirmMap = ""; render(); return; }
+  delete cur[name];
+  writeCustomMaps(cur);
+  state.confirmMap = "";
+  refreshCustomData();
+  showToast(`${name} 삭제됨`);
+  render();
+};
+
 document.getElementById("navTabs").addEventListener("click", (e) => {
   const btn = e.target.closest(".tab");
   if (!btn) return;
@@ -1863,10 +2273,10 @@ render();
     const btn = document.getElementById('aiColRefreshBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Gemini 작성 중...'; }
     try {
-      const ms = typeof allMatches === 'function' ? allMatches() : (window.SEED && SEED.matches ? SEED.matches : []);
-      const wins = ms.filter(m => m.r === 'W').length;
+      const ms = typeof getAllMatches === 'function' ? getAllMatches() : (typeof SEED !== 'undefined' && SEED.matches ? SEED.matches : []);
+      const wins = ms.filter(m => m.w === 1).length;
       const wr = ms.length ? ((wins / ms.length) * 100).toFixed(1) : '0.0';
-      const promptText = `오버워치2 6인 빠대 고정팟(주정, 거북, 유진, 세진, 바움, 정민)의 최신 누적 전적은 총 ${ms.length}판 ${wins}승 ${ms.length - wins}패(승률 ${wr}%)입니다. 이 전적을 바탕으로 재치 있고 읽기 맛 나는 3단락 전력 분석 칼럼을 한국어로 작성해 주세요.`;
+      const promptText = `오버워치2 6인 빠대 고정팟(주정뱅이, 남극, 여니, 거북, 정성, 바움)의 최신 누적 전적은 총 ${ms.length}판 ${wins}승 ${ms.length - wins}패(승률 ${wr}%)입니다. 이 전적을 바탕으로 재치 있고 읽기 맛 나는 3단락 전력 분석 칼럼을 한국어로 작성해 주세요.`;
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

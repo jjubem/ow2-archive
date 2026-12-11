@@ -3213,8 +3213,9 @@ render();
 (function(){
   const GEMINI_KEY_STORAGE = 'ow2_gemini_api_key';
   const AI_COL_STORAGE = 'ow2_ai_custom_column';
-  // gemini-2.5-flash가 404(모델 없음)로 막히면 flash-lite로 넘어간다 (내 리뷰 보관소와 같은 방식)
-  const AI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  // gemini-2.5-flash-lite는 기존 2.5 사용 이력이 있어야만 접근돼서 새 키에서는 404가 난다(2026-12 기준).
+  // 그래서 gemini-3.5-flash-lite를 먼저 쓰고, 404(모델 없음)일 때만 gemini-2.5-flash로 넘어간다.
+  const AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
   // AI가 쓴 글은 통째로 HTML 이스케이프해서 넣는다 (&, <, >, ", ')
   const escAi = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;')

@@ -2813,7 +2813,8 @@ window.shareExportFile = async function() {
 };
 
 // 안드로이드 WebView은 a.download가 조용히 무시되므로 가짜 저장 토스트를 보여 주지 않는다.
-window.exportJSON = function() {
+// 안드로이드/앱에서는 누르는 즉시 네이티브 공유 시트(카톡·메일·드라이브 등)를 연다.
+window.exportJSON = async function() {
   let payload;
   try { payload = buildBackupPayload(); } catch { showToast("백업 만들기에 실패했어 — 다시 시도해 줘"); return; }
   const text = JSON.stringify(payload, null, 2);
@@ -2822,24 +2823,35 @@ window.exportJSON = function() {
   const ua = navigator.userAgent || "";
   const isAndroid = /Android/i.test(ua);
   const isCapacitor = !!(window.Capacitor);
+  const hasShareSheet = typeof navigator.share === "function";
 
   if (isAndroid || isCapacitor) {
-    // 1) 공유시트로 파일을 바로 보내 본다 (실제로 공유가 시작됐을 때만 성공 토스트)
-    if (typeof navigator.canShare === "function" && typeof File !== "undefined") {
-      try {
-        const file = new File([new Blob([text], { type: "application/json" })], fileName, { type: "application/json" });
-        if (navigator.canShare({ files: [file] })) {
-          window.openExportModal(fileName, text, meta);
-          navigator.share({ files: [file], title: "오버워치2 기록보관소 백업" })
-            .then(() => { window.closeExportModal(); showToast("📦 백업 파일 공유·저장 완료!"); })
-            .catch(err => {
-              if (err && err.name === "AbortError") showToast("공유를 취소했어 — 여기서 복사해도 돼");
-            });
-          return;
+    // 1) 공유시트를 바로 연다. 모달은 공유가 실패했을 때만 띄운다.
+    if (hasShareSheet) {
+      // 1-a) 파일로 공유 가능하면 파일을 바로 보낸다
+      if (typeof navigator.canShare === "function" && typeof File !== "undefined") {
+        try {
+          const file = new File([new Blob([text], { type: "application/json" })], fileName, { type: "application/json" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "오버워치2 기록보관소 백업" });
+            showToast("📦 " + fileName + " 공유 시트로 내보냈어!");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;   // 사용자가 공유 취소 — 조용히 끝
+          // 파일 공유가 막히면 아래 텍스트 공유로 넘어간다
         }
-      } catch {}
+      }
+      // 1-b) 파일 공유가 안 되면 텍스트 공유로라도 공유 시트를 연다
+      try {
+        await navigator.share({ title: fileName, text });
+        showToast("📦 백업 텍스트를 공유 시트로 내보냈어!");
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;   // 취소 — 조용히 끝
+      }
     }
-    // 2) 공유가 막혔으면 복사·텍스트 공유 모달로
+    // 2) 공유를 아예 못 쓰면 복사·텍스트 공유 모달로
     window.openExportModal(fileName, text, meta);
     return;
   }

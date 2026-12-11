@@ -269,6 +269,11 @@
   }
   .role-row select { width: auto; flex: 0 0 auto; padding: 5px 7px; font-size: 12px; font-weight: 700; border-radius: 8px; }
   .role-row .btn-sec { padding: 4px 8px; font-size: 11px; flex: 0 0 auto; }
+  .role-row .rename-input {
+    width: 76px; flex: 0 0 auto; padding: 5px 7px; font-size: 12px; font-weight: 600;
+    border-radius: 8px; background: var(--surface); border: 1px dashed var(--border);
+  }
+  .role-row .rename-input:focus { border-color: var(--accent); border-style: solid; outline: none; }
   .chg-badge {
     font-size: 10px; font-weight: 800; color: var(--accent); background: var(--accent-dim);
     border-radius: 5px; padding: 1px 5px; margin-left: 4px;
@@ -395,6 +400,7 @@ const PREFIX = "ow2_add_";
 const CUSTOM_HEROES_KEY = "ow2_custom_heroes";
 const CUSTOM_MAPS_KEY = "ow2_custom_maps";
 const ROLE_OVERRIDES_KEY = "ow2_hero_role_overrides";
+const NAME_OVERRIDES_KEY = "ow2_hero_name_overrides";
 const BASE_HERO_COUNT = Object.keys(SEED.heroes).length;
 const BASE_MAP_COUNT = Object.keys(SEED.maps).length;
 const ROLES = ["탱커", "딜러", "힐러"];
@@ -482,18 +488,109 @@ function applyRoleOverrides(base, ov) {
   return out;
 }
 
-// 기본 역할(변경 전) 계산용
+// ow2_hero_name_overrides : {"기본/등록이름": "바뀐이름"} — archive.html · index.html 공용
+// 기록에는 원래 이름이 그대로 남고, 화면·집계에서만 바뀐 이름으로 보여 준다.
+function readNameOverrides() {
+  const out = {};
+  try {
+    const raw = localStorage.getItem(NAME_OVERRIDES_KEY);
+    if (!raw) return out;
+    const v = JSON.parse(raw);
+    const eat = (from, to) => {
+      const a = String(from == null ? "" : from).trim();
+      const b = String(to == null ? "" : to).trim().replace(/\s+/g, " ");
+      if (a && b && a !== b) out[a] = b;
+    };
+    if (Array.isArray(v)) {
+      for (const x of v) if (x && typeof x === "object") eat(x.name != null ? x.name : x.from, x.newName != null ? x.newName : x.to);
+    } else if (v && typeof v === "object") {
+      for (const [k, n] of Object.entries(v)) eat(k, n);
+    }
+  } catch {}
+  return out;
+}
+
+function writeNameOverrides(obj) {
+  try {
+    const clean = {};
+    for (const [k, v] of Object.entries(obj || {})) {
+      const a = String(k == null ? "" : k).trim();
+      const b = String(v == null ? "" : v).trim();
+      if (a && b && a !== b) clean[a] = b;
+    }
+    if (!Object.keys(clean).length) localStorage.removeItem(NAME_OVERRIDES_KEY);
+    else localStorage.setItem(NAME_OVERRIDES_KEY, JSON.stringify(clean));
+  } catch {}
+}
+
+// 중복·사라진 영웅 키를 정리한 이름 변경표를 돌려준다.
+function cleanNameOverrides(obj, validHeroes) {
+  const staged = {};
+  for (const [k, v] of Object.entries(obj || {})) {
+    if (!(k in validHeroes)) continue;
+    const n = String(v == null ? "" : v).trim();
+    if (n && n !== k) staged[k] = n;
+  }
+  const renamed = new Set(Object.keys(staged));
+  const taken = new Set();
+  for (const k of Object.keys(validHeroes)) if (!renamed.has(k)) taken.add(k);
+  const out = {};
+  for (const [k, v] of Object.entries(staged)) {
+    if (taken.has(v)) continue;   // 이미 다른 영웅이 쓰는 이름이면 버린다
+    taken.add(v);
+    out[k] = v;
+  }
+  return out;
+}
+
+// 사라진 영웅의 역할·이름 변경 키를 정리한다 (직접 등록 영웅 삭제 뒤 등).
+function pruneOverrides() {
+  const base = baseHeroRoles();
+  const ov = readRoleOverrides();
+  let chg = false;
+  for (const k of Object.keys(ov)) {
+    if (!(k in base) && !(originalHeroName(k) in base)) { delete ov[k]; chg = true; }
+  }
+  if (chg) writeRoleOverrides(ov);
+  const names = readNameOverrides();
+  const cleaned = cleanNameOverrides(names, base);
+  if (JSON.stringify(names) !== JSON.stringify(cleaned)) writeNameOverrides(cleaned);
+}
+
+// 바뀐 이름 -> 원래 이름 (되돌리기·역할 변경 키 찾기용)
+function originalHeroName(name) {
+  const n = String(name == null ? "" : name).trim();
+  for (const [k, v] of Object.entries(HERO_NAME_OVERRIDES)) if (v === n) return k;
+  return n;
+}
+
+function resolveHeroName(name) {
+  const n = String(name == null ? "" : name).trim();
+  if (!n) return n;
+  return HERO_NAME_OVERRIDES[n] || n;
+}
+
+// 기본 역할(변경 전) 계산용 — 키는 언제나 원래 이름.
 function baseHeroRoles() {
   return { ...readCustomHeroes(), ...SEED.heroes };
 }
 
 // 기본 데이터가 항상 우선 (직접 등록분이 기본 영웅·맵을 덮어쓰지 않음)
-// 역할 변경(ow2_hero_role_overrides)은 그 위에 한 번 더 덮어쓴다.
-let HEROES = applyRoleOverrides({ ...readCustomHeroes(), ...SEED.heroes }, readRoleOverrides());
+// 역할 변경(ow2_hero_role_overrides)은 그 위에 한 번 더 덮어쓰고,
+// 마지막으로 이름 변경(ow2_hero_name_overrides)을 키에 적용한다.
+let HERO_NAME_OVERRIDES = readNameOverrides();
+function buildHeroRoleMap() {
+  const base = applyRoleOverrides(baseHeroRoles(), readRoleOverrides());
+  const out = {};
+  for (const [name, role] of Object.entries(base)) out[HERO_NAME_OVERRIDES[name] || name] = role;
+  return out;
+}
+let HEROES = buildHeroRoleMap();
 let MAPS = { ...readCustomMaps(), ...SEED.maps };
 
 function refreshCustomData() {
-  HEROES = applyRoleOverrides({ ...readCustomHeroes(), ...SEED.heroes }, readRoleOverrides());
+  HERO_NAME_OVERRIDES = readNameOverrides();
+  HEROES = buildHeroRoleMap();
   MAPS = { ...readCustomMaps(), ...SEED.maps };
 }
 
@@ -639,9 +736,10 @@ function computeStats(matches) {
     memberStats[mem.id] = { id: mem.id, label: mem.label, w: 0, t: 0, roles: { 탱커:{w:0,t:0}, 딜러:{w:0,t:0}, 힐러:{w:0,t:0} }, heroes: {} };
   }
   for (const m of matches) {
-    for (const [mid, hero] of Object.entries(m.p || {})) {
+    for (const [mid, heroRaw] of Object.entries(m.p || {})) {
       const ms = memberStats[mid];
-      if (!ms || !hero) continue;
+      if (!ms || !heroRaw) continue;
+      const hero = resolveHeroName(heroRaw);
       ms.t++; ms.w += m.w;
       const role = HEROES[hero] || "기타";
       if (ms.roles[role]) { ms.roles[role].t++; ms.roles[role].w += m.w; }
@@ -677,8 +775,9 @@ function computeStats(matches) {
     const age = total - 1 - idx;
     const wgt = Math.exp(-age / 220);
     const isRecent100 = idx >= Math.max(0, total - 100);
-    for (const [mid, hero] of Object.entries(m.p || {})) {
-      if (!memberStats[mid] || !hero) continue;
+    for (const [mid, heroRaw] of Object.entries(m.p || {})) {
+      if (!memberStats[mid] || !heroRaw) continue;
+      const hero = resolveHeroName(heroRaw);
       const k = mid + "|" + hero;
       if (!funMap[k]) {
         funMap[k] = {
@@ -949,7 +1048,8 @@ function renderBuilder(matches, st) {
     const ps = Object.entries(m.p || {});
     for (let i = 0; i < ps.length; i++) {
       for (let j = i + 1; j < ps.length; j++) {
-        const [a, ha] = ps[i], [b, hb] = ps[j];
+        const [a, haRaw] = ps[i], [b, hbRaw] = ps[j];
+        const ha = resolveHeroName(haRaw), hb = resolveHeroName(hbRaw);
         const k = a < b ? `${a}|${ha}::${b}|${hb}` : `${b}|${hb}::${a}|${ha}`;
         if (!duoLookup[k]) duoLookup[k] = { w: 0, t: 0 };
         duoLookup[k].t++; duoLookup[k].w += m.w;
@@ -962,8 +1062,8 @@ function renderBuilder(matches, st) {
   if (mapOpt) {
     for (const m of matches) {
       if (m.m !== mapOpt) continue;
-      for (const [mid, h] of Object.entries(m.p || {})) {
-        const k = mid + "|" + h;
+      for (const [mid, hRaw] of Object.entries(m.p || {})) {
+        const k = mid + "|" + resolveHeroName(hRaw);
         if (!mapHero[k]) mapHero[k] = { w: 0, t: 0 };
         mapHero[k].t++; mapHero[k].w += m.w;
       }
@@ -1076,19 +1176,22 @@ function renderBuilder(matches, st) {
 function renderCounter(matches, st) {
   const enemyCounts = {};
   for (const m of matches) {
-    for (const e of new Set(m.e || [])) {
+    for (const eRaw of new Set(m.e || [])) {
+      const e = resolveHeroName(eRaw);
+      if (!e) continue;
       if (!enemyCounts[e]) enemyCounts[e] = { w: 0, t: 0 };
       enemyCounts[e].t++; enemyCounts[e].w += m.w;
     }
   }
   const enemyList = Object.entries(enemyCounts).sort((a,b) => b[1].t - a[1].t).map(([k]) => k);
-  const target = state.counterHero;
+  const target = resolveHeroName(state.counterHero);
   const ov = enemyCounts[target] || { w: 0, t: 0 };
 
   const ourPicks = {};
   for (const m of matches) {
-    if (!(m.e || []).includes(target)) continue;
-    for (const [mid, h] of Object.entries(m.p || {})) {
+    if (!(m.e || []).map(resolveHeroName).includes(target)) continue;
+    for (const [mid, hRaw] of Object.entries(m.p || {})) {
+      const h = resolveHeroName(hRaw);
       const k = mid + "|" + h;
       if (!ourPicks[k]) ourPicks[k] = { mid, hero: h, w: 0, t: 0 };
       ourPicks[k].t++; ourPicks[k].w += m.w;
@@ -1153,8 +1256,9 @@ function renderMaps(matches, st) {
     const hs = {};
     for (const m of matches) {
       if (m.m !== sel) continue;
-      const h = m.p && m.p[mem.id];
-      if (!h) continue;
+      const hRaw = m.p && m.p[mem.id];
+      if (!hRaw) continue;
+      const h = resolveHeroName(hRaw);
       if (!hs[h]) hs[h] = { h, w: 0, t: 0 };
       hs[h].t++; hs[h].w += m.w;
     }
@@ -1199,7 +1303,8 @@ function renderDuo(matches, st) {
     const ps = Object.entries(m.p || {});
     for (let i = 0; i < ps.length; i++) {
       for (let j = i + 1; j < ps.length; j++) {
-        const [a, ha] = ps[i], [b, hb] = ps[j];
+        const [a, haRaw] = ps[i], [b, hbRaw] = ps[j];
+        const ha = resolveHeroName(haRaw), hb = resolveHeroName(hbRaw);
         const k = a < b ? `${mLabel(a)}(${ha}) + ${mLabel(b)}(${hb})` : `${mLabel(b)}(${hb}) + ${mLabel(a)}(${ha})`;
         if (!hduos[k]) hduos[k] = { k, w: 0, t: 0 };
         hduos[k].t++; hduos[k].w += m.w;
@@ -1258,11 +1363,12 @@ function renderDuo(matches, st) {
 function matchHeroFilter(hero, filterVal) {
   if (!hero) return false;
   if (!filterVal) return true;
+  const h = resolveHeroName(hero);
   if (filterVal.startsWith("ROLE:")) {
     const r = filterVal.slice(5);
-    return HEROES[hero] === r;
+    return HEROES[h] === r;
   }
-  return hero === filterVal;
+  return h === resolveHeroName(filterVal);
 }
 
 function formatFilterLabel(filterVal) {
@@ -1300,7 +1406,7 @@ function renderSynergy(matches, st) {
     if (okC) { cSolo.t++; cSolo.w += m.w; }
     if (!samePerson && okA && okC) {
       matched.push(m);
-      const pk = `${hA} + ${hC}`;
+      const pk = `${resolveHeroName(hA)} + ${resolveHeroName(hC)}`;
       if (!pairMap[pk]) pairMap[pk] = { key: pk, w: 0, t: 0 };
       pairMap[pk].t++; pairMap[pk].w += m.w;
     }
@@ -1389,8 +1495,8 @@ function renderSynergy(matches, st) {
             <span class="sub">${esc(fmtDate(m.d))}</span>
           </div>
           <div class="picks-line">
-            <span class="pick-chip" style="border:1px solid var(--accent)">${mA.label}: ${m.p[state.synA]}</span>
-            <span class="pick-chip" style="border:1px solid var(--accent)">${mC.label}: ${m.p[state.synC]}</span>
+            <span class="pick-chip" style="border:1px solid var(--accent)">${mA.label}: ${resolveHeroName(m.p[state.synA])}</span>
+            <span class="pick-chip" style="border:1px solid var(--accent)">${mC.label}: ${resolveHeroName(m.p[state.synC])}</span>
           </div>
         </div>
       `).join("")}
@@ -1731,7 +1837,7 @@ function renderMembers(matches, st) {
         <div class="picks-line">
           ${Object.entries(m.p || {}).map(([k,v]) => {
             const lb = (SEED.members.find(x => x.id === k) || {}).label || k;
-            return `<span class="pick-chip">${lb}: ${v}</span>`;
+            return `<span class="pick-chip">${lb}: ${esc(resolveHeroName(v))}</span>`;
           }).join("")}
         </div>
       </div>
@@ -1826,7 +1932,7 @@ window.saveNewMatch = function() {
   const picks = {};
   for (const m of SEED.members) {
     const v = document.getElementById("pick_" + m.id).value;
-    if (v) picks[m.id] = v;
+    if (v) picks[m.id] = originalHeroName(v);   // 바뀐 이름으로 골라도 기록에는 원래 이름으로 저장
   }
   if (Object.keys(picks).length === 0) {
     showToast("최소 1명은 영웅을 골라줘!");
@@ -1876,7 +1982,7 @@ window.exportCSV = function() {
   for (const m of all) {
     rows.push([
       m.d, m.w ? "승" : "패", m.m, m.sd || "",
-      ...SEED.members.map(mem => (m.p && m.p[mem.id]) || "")
+      ...SEED.members.map(mem => resolveHeroName(m.p && m.p[mem.id]) || "")
     ]);
   }
   const csv = "\uFEFF" + rows.map(r => r.map(x => `"${String(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
@@ -2111,8 +2217,8 @@ function allLogRows(matches) {
     if (state.allLogResult === "l" && m.w === 1) return;
     if (state.allLogMap !== "all" && m.m !== state.allLogMap) return;
     if (q) {
-      const hay = [m.m || "", m.d || "", "s" + m.s, ...(m.e || [])];
-      for (const [mid, h] of Object.entries(m.p || {})) hay.push(h || "", memberLabel(mid));
+      const hay = [m.m || "", m.d || "", "s" + m.s, ...(m.e || []).map(resolveHeroName)];
+      for (const [mid, h] of Object.entries(m.p || {})) hay.push(resolveHeroName(h), memberLabel(mid));
       if (!hay.join(" ").toLowerCase().includes(q)) return;
     }
     rows.push({ m, i });
@@ -2196,11 +2302,11 @@ function renderAllLog(matches) {
             <span class="sub">${esc(fmtDate(m.d))}</span>
           </div>
           <div class="picks-line">
-            ${picks.length ? picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))}: ${esc(h)}</span>`).join("") : `<span class="sub">멤버 기록 없음</span>`}
+            ${picks.length ? picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))}: ${esc(resolveHeroName(h))}</span>`).join("") : `<span class="sub">멤버 기록 없음</span>`}
           </div>
           <div class="picks-line">
             <span class="sub">상대</span>
-            ${enemies.length ? enemies.map(e => `<span class="pick-chip" style="color:var(--loss)">${esc(e)}</span>`).join("") : `<span class="sub">기록 없음</span>`}
+            ${enemies.length ? enemies.map(e => `<span class="pick-chip" style="color:var(--loss)">${esc(resolveHeroName(e))}</span>`).join("") : `<span class="sub">기록 없음</span>`}
           </div>
           ${m.added ? (state.pendingDelete === m.id ? `
             <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px">
@@ -2223,6 +2329,8 @@ function renderManage() {
   const customMaps = readCustomMaps();
   const overrides = readRoleOverrides();
   const baseRoles = baseHeroRoles();
+  const nameOverrides = readNameOverrides();
+  const nameCount = Object.keys(nameOverrides).length;
   const heroEntries = Object.entries(customHeroes).sort((a, b) => a[0].localeCompare(b[0], "ko"));
   const mapEntries = Object.entries(customMaps).sort((a, b) => a[0].localeCompare(b[0], "ko"));
   const modes = [...new Set(Object.values(MAPS))];
@@ -2279,19 +2387,19 @@ function renderManage() {
     <div class="card">
       <div class="card-title"><span>🦸 직접 등록한 영웅</span><span>${heroEntries.length}개</span></div>
       ${heroEntries.length ? `<div class="chips">${heroEntries.map(([name, role]) => state.confirmHero === name ? `
-        <span class="manage-chip" style="border-color:var(--loss)">${esc(name)} <span class="sub">${esc(role)}</span>
+        <span class="manage-chip" style="border-color:var(--loss)">${esc(resolveHeroName(name))} <span class="sub">${esc(role)}</span>
           <button class="btn-sec" style="padding:4px 8px;color:var(--loss)" onclick="removeCustomHero('${jsq(name)}')">삭제</button>
           <button class="btn-sec" style="padding:4px 8px" onclick="cancelRemoveHero()">취소</button>
         </span>` : `
-        <span class="manage-chip">${esc(name)} <span class="sub">${esc(role)}</span>
+        <span class="manage-chip">${esc(resolveHeroName(name))} <span class="sub">${esc(role)}</span>
           <button class="x" onclick="askRemoveHero('${jsq(name)}')" title="삭제">×</button>
         </span>`).join("")}</div>` : `<div class="sub">아직 직접 등록한 영웅이 없어. 위에서 추가하면 ➕ 새 판 기록에 바로 떠!</div>`}
       <div class="sub" style="margin-top:8px">기본 영웅 역할 분포 · ${ROLES.map(r => `${r} ${roleBase[r]}`).join(" · ")}</div>
     </div>
 
     <div class="card" style="grid-column:1 / -1">
-      <div class="card-title"><span>🎯 영웅 역할 변경</span><span>변경 ${overrideCount}개 · 전체 영웅 ${allHeroes.length}개</span></div>
-      <p class="sub" style="margin-top:0">기본 영웅도 포지션을 바꿀 수 있어 (예: 둠피스트 탱커→딜러, 리워크된 영웅). 바꾸면 티어표·역할 필터·새 판 기록 드롭다운에 바로 적용돼. <b>기본값</b>을 누르면 원래 역할로 돌아가.</p>
+      <div class="card-title"><span>🎯 영웅 역할 · 이름 변경</span><span>역할 변경 ${overrideCount}개 · 이름 변경 ${nameCount}개 · 전체 영웅 ${allHeroes.length}개</span></div>
+      <p class="sub" style="margin-top:0">기본 영웅도 포지션과 이름을 바꿀 수 있어 (예: 둠피스트 탱커→딜러, 캐서디→맥크리). 바꾸면 티어표·역할 필터·새 판 기록 드롭다운·기록 전체에 바로 적용돼. 이름 입력창에 새 이름을 넣고 <b>✏️ 저장</b>을 누르면 되고, <b>기본값</b>을 누르면 원래대로 돌아가. 기록 자체는 원래 영웅 이름으로 남아 있어서 이름을 되돌려도 전적이 깨지지 않아.</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <input id="roleQ" value="${esc(state.roleQ)}" placeholder="🔍 영웅 이름 검색" oninput="onRoleSearch(this.value)" style="flex:1 1 150px;padding:8px 10px;font-size:13px">
         ${["ALL", ...ROLES].map(r => `<button class="chip ${state.roleListRole===r?'active':''}" onclick="setRoleListRole('${r}')">${r==="ALL"?"전체":r}</button>`).join("")}
@@ -2305,20 +2413,25 @@ function renderManage() {
         <button class="btn-sec" style="margin-bottom:8px" onclick="askResetAllRoles()">↺ 변경한 역할 ${overrideCount}개 전부 기본값으로</button>`)
         : ""}
       <div class="role-grid">
-        ${roleList.map(name => {
+        ${roleList.map((name, idx) => {
           const role = HEROES[name];
-          const isChg = overrides[name] !== undefined;
-          const isCustom = name in customHeroes;
+          const orig = originalHeroName(name);
+          const isChg = overrides[orig] !== undefined || overrides[name] !== undefined;
+          const isCustom = orig in customHeroes;
+          const renamed = orig !== name;
           return `<div class="role-row">
-            <span class="role-name" title="${esc(name)}">${esc(name)}${isCustom ? `<span class="new-badge">직접</span>` : ""}${isChg ? `<span class="chg-badge">변경</span>` : ""}</span>
-            <select onchange="setHeroRole('${jsq(name)}', this.value)" title="${esc(name)} 역할">
+            <span class="role-name" title="${esc(name)}${renamed ? ` (원래 ${esc(orig)})` : ""}">${esc(name)}${isCustom ? `<span class="new-badge">직접</span>` : ""}${isChg ? `<span class="chg-badge">역할</span>` : ""}${renamed ? `<span class="chg-badge">이름</span>` : ""}</span>
+            <select onchange="setHeroRole('${jsq(orig)}', this.value)" title="${esc(name)} 역할">
               ${ROLES.map(r => `<option value="${r}" ${role === r ? "selected" : ""}>${r}</option>`).join("")}
             </select>
-            ${isChg ? `<button class="btn-sec" onclick="resetHeroRole('${jsq(name)}')" title="기본 역할(${esc(baseRoles[name] || role)})로">기본값</button>` : ""}
+            ${isChg ? `<button class="btn-sec" onclick="resetHeroRole('${jsq(orig)}')" title="기본 역할(${esc(baseRoles[orig] || role)})로">기본값</button>` : ""}
+            <input class="rename-input" id="rn_${idx}" value="${esc(name)}" maxlength="20" placeholder="새 이름" title="${esc(name)} 이름 바꾸기" onkeydown="if(event.key==='Enter')renameHero('${jsq(orig)}', this.value)">
+            <button class="btn-sec" onclick="renameHero('${jsq(orig)}', document.getElementById('rn_${idx}').value)" title="이 이름으로 저장">✏️ 저장</button>
+            ${renamed ? `<button class="btn-sec" onclick="resetHeroName('${jsq(orig)}')" title="이름을 원래대로">이름 기본값</button>` : ""}
           </div>`;
         }).join("") || `<div class="sub" style="padding:14px 0;text-align:center">조건에 맞는 영웅이 없어.</div>`}
       </div>
-      <div class="sub" style="margin-top:8px">현재 역할 분포 · ${ROLES.map(r => `${r} ${roleNow[r]}`).join(" · ")}${overrideCount ? ` · 변경된 영웅 ${Object.keys(overrides).map(n => esc(n)).join(", ")}` : ""}</div>
+      <div class="sub" style="margin-top:8px">현재 역할 분포 · ${ROLES.map(r => `${r} ${roleNow[r]}`).join(" · ")}${overrideCount ? ` · 역할 변경 ${Object.keys(overrides).map(n => esc(resolveHeroName(n))).join(", ")}` : ""}${nameCount ? `<br>이름 변경 · ${Object.entries(nameOverrides).map(([from, to]) => `${esc(from)} → <b>${esc(to)}</b>`).join(" · ")}` : ""}</div>
     </div>
 
     <div class="card">
@@ -2336,7 +2449,7 @@ function renderManage() {
 
     <div class="card" style="grid-column:1 / -1">
       <div class="card-title"><span>💾 JSON 백업 · 복원</span><span>추가 기록 ${loadAddedMatches().length}건 · 직접 등록 영웅 ${heroEntries.length}개</span></div>
-      <p class="sub" style="margin-top:0">새 판 기록·직접 등록 영웅/맵·역할 변경을 JSON 한 파일로 백업하고, 다른 기기(또는 APK·웹)에서 그대로 되살릴 수 있어. 기본 838판은 앱에 들어 있어서 백업에는 추가한 기록과 설정만 들어가.</p>
+      <p class="sub" style="margin-top:0">새 판 기록·직접 등록 영웅/맵·역할 변경·이름 변경을 JSON 한 파일로 백업하고, 다른 기기(또는 APK·웹)에서 그대로 되살릴 수 있어. 기본 838판은 앱에 들어 있어서 백업에는 추가한 기록과 설정만 들어가.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-sec" onclick="exportJSON()">📤 JSON 내보내기</button>
         <button class="btn-sec" onclick="openImportModal()">📥 JSON 불러오기</button>
@@ -2395,8 +2508,7 @@ window.addCustomHero = function() {
   const cur = readCustomHeroes();
   cur[name] = role;
   writeCustomHeroes(cur);
-  const ov = readRoleOverrides();
-  if (name in ov) { delete ov[name]; writeRoleOverrides(ov); }  // 예전 역할 변경이 남아 있으면 정리
+  pruneOverrides();
   refreshCustomData();
   showToast(`${name} (${role}) 등록 완료!`);
   render();
@@ -2417,8 +2529,7 @@ window.removeCustomHero = function(name) {
   if (!(name in cur)) { state.confirmHero = ""; render(); return; }
   delete cur[name];
   writeCustomHeroes(cur);
-  const ov = readRoleOverrides();
-  if (name in ov) { delete ov[name]; writeRoleOverrides(ov); }
+  pruneOverrides();   // 역할·이름 변경에 남은 키도 같이 정리
   state.confirmHero = "";
   refreshCustomData();
   showToast(`${name} 삭제됨`);
@@ -2480,30 +2591,79 @@ window.setRoleListRole = function(r) {
 };
 
 window.setHeroRole = function(name, role) {
-  const baseRole = baseHeroRoles()[name];
+  const orig = originalHeroName(name);
+  const baseRole = baseHeroRoles()[orig];
   if (baseRole === undefined) { showToast("등록되지 않은 영웅이야"); return; }
   if (!ROLES.includes(role)) { showToast("역할이 올바르지 않아"); return; }
   const ov = readRoleOverrides();
-  if (role === baseRole) delete ov[name];
-  else ov[name] = role;
+  delete ov[name];
+  if (role === baseRole) delete ov[orig];
+  else ov[orig] = role;
   writeRoleOverrides(ov);
   refreshCustomData();
   const y = window.scrollY;
   render();
   window.scrollTo(0, y);
-  showToast(role === baseRole ? `${name} 역할을 기본값(${baseRole})으로 되돌렸어` : `${name} 역할 변경 → ${role}`);
+  showToast(role === baseRole ? `${resolveHeroName(orig)} 역할을 기본값(${baseRole})으로 되돌렸어` : `${resolveHeroName(orig)} 역할 변경 → ${role}`);
 };
 
 window.resetHeroRole = function(name) {
+  const orig = originalHeroName(name);
   const ov = readRoleOverrides();
-  if (!(name in ov)) { render(); return; }
+  if (!(orig in ov) && !(name in ov)) { render(); return; }
+  delete ov[orig];
   delete ov[name];
   writeRoleOverrides(ov);
   refreshCustomData();
   const y = window.scrollY;
   render();
   window.scrollTo(0, y);
-  showToast(`${name} 역할을 기본값으로 되돌렸어`);
+  showToast(`${resolveHeroName(orig)} 역할을 기본값으로 되돌렸어`);
+};
+
+// ── ✏️ 영웅 이름 변경 (ow2_hero_name_overrides)
+// 기록에는 원래 이름이 남고, 화면·집계에서만 바뀐 이름을 쓴다.
+window.renameHero = function(orig, rawValue) {
+  const name = String(orig == null ? "" : orig).trim();
+  const base = baseHeroRoles();
+  if (!(name in base)) { showToast("등록되지 않은 영웅이야"); return; }
+  const value = String(rawValue == null ? "" : rawValue).trim().replace(/\s+/g, " ").slice(0, 20);
+  if (!value) { showToast("영웅 이름을 입력해 줘!"); return; }
+  const cur = readNameOverrides();
+  const prev = cur[name] || name;
+  if (value === prev) { showToast(`이름이 그대로야 (${prev})`); return; }
+  // 다른 영웅이 이미 쓰는 이름(바뀐 이름 포함)인지 확인
+  const taken = {};
+  for (const other of Object.keys(base)) {
+    if (other === name) continue;
+    taken[cur[other] || other] = other;
+  }
+  if (taken[value]) {
+    showToast(`'${value}'은(는) 이미 있는 영웅이야 (${taken[value]}) — 다른 이름으로 바꿔 줘`);
+    return;
+  }
+  if (value === name) delete cur[name];
+  else cur[name] = value;
+  writeNameOverrides(cur);
+  refreshCustomData();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  showToast(value === name ? `${name} 이름을 기본값으로 되돌렸어` : `${prev} → ${value} 이름 변경 완료!`);
+};
+
+window.resetHeroName = function(orig) {
+  const name = String(orig == null ? "" : orig).trim();
+  const cur = readNameOverrides();
+  if (!(name in cur)) { render(); return; }
+  const prev = cur[name];
+  delete cur[name];
+  writeNameOverrides(cur);
+  refreshCustomData();
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  showToast(`${prev} 이름을 기본값(${name})으로 되돌렸어`);
 };
 
 window.askResetAllRoles = function() {
@@ -2540,7 +2700,8 @@ function buildBackupPayload() {
     addedMatches: loadAddedMatches(),
     customHeroes: readCustomHeroes(),
     customMaps: readCustomMaps(),
-    heroRoleOverrides: readRoleOverrides()
+    heroRoleOverrides: readRoleOverrides(),
+    heroNameOverrides: readNameOverrides()
   };
 }
 
@@ -2553,7 +2714,8 @@ function backupCount(payload) {
   const h = Object.keys(payload.customHeroes || {}).length;
   const mp = Object.keys(payload.customMaps || {}).length;
   const o = Object.keys(payload.heroRoleOverrides || {}).length;
-  return `추가 기록 ${m}건 · 직접 영웅 ${h}개 · 직접 맵 ${mp}개 · 역할 변경 ${o}개`;
+  const n = Object.keys(payload.heroNameOverrides || {}).length;
+  return `추가 기록 ${m}건 · 직접 영웅 ${h}개 · 직접 맵 ${mp}개 · 역할 변경 ${o}개 · 이름 변경 ${n}개`;
 }
 
 window.openExportModal = function(fileName, text, meta) {
@@ -2782,6 +2944,36 @@ function normImportedOverrides(v, warnings) {
   return out;
 }
 
+function normImportedNameOverrides(v, validHeroes, warnings) {
+  const known = (n) => (validHeroes instanceof Set ? validHeroes.has(n) : (n in validHeroes));
+  const heroKeys = (validHeroes instanceof Set ? [...validHeroes] : Object.keys(validHeroes));
+  const staged = [];
+  if (!v) return {};
+  const eat = (from, to) => {
+    const a = String(from == null ? "" : from).trim().slice(0, 20);
+    const b = String(to == null ? "" : to).trim().replace(/\s+/g, " ").slice(0, 20);
+    if (!a) return;
+    if (!known(a)) { warnings.push(`없는 영웅 '${a}'의 이름 변경은 건너뛰었어`); return; }
+    if (!b || b === a) return;   // 기본값과 같으면 저장하지 않음
+    staged.push([a, b]);
+  };
+  if (Array.isArray(v)) {
+    for (const x of v) if (x && typeof x === "object") eat(x.name != null ? x.name : x.from, x.newName != null ? x.newName : x.to);
+  } else if (typeof v === "object") {
+    for (const [k, n] of Object.entries(v)) eat(k, n);
+  }
+  const renamed = new Set(staged.map(pair => pair[0]));
+  const taken = new Set();
+  for (const k of heroKeys) if (!renamed.has(k)) taken.add(k);
+  const out = {};
+  for (const [from, to] of staged) {
+    if (taken.has(to)) { warnings.push(`이름 '${to}'가 이미 있어서 '${from}' 이름 변경은 건너뛰었어`); continue; }
+    taken.add(to);
+    out[from] = to;
+  }
+  return out;
+}
+
 function parseBackupText(text) {
   const src = String(text || "").trim();
   if (!src) return { ok: false, error: "불러올 JSON이 비어 있어" };
@@ -2793,8 +2985,8 @@ function parseBackupText(text) {
     return { ok: false, error: `다른 앱 백업이야 (app: ${String(raw.app).slice(0, 24)})` };
   }
   if (raw.items && !("addedMatches" in raw)) return { ok: false, error: "내 리뷰 보관소 백업 같아 — 오버워치 기록보관소 백업이 아니야" };
-  const known = ["addedMatches", "customHeroes", "customMaps", "heroRoleOverrides"];
-  if (!known.some(k => k in raw)) return { ok: false, error: "백업 항목(addedMatches·customHeroes·customMaps·heroRoleOverrides)이 없어" };
+  const known = ["addedMatches", "customHeroes", "customMaps", "heroRoleOverrides", "heroNameOverrides"];
+  if (!known.some(k => k in raw)) return { ok: false, error: "백업 항목(addedMatches·customHeroes·customMaps·heroRoleOverrides·heroNameOverrides)이 없어" };
 
   const warnings = [];
   const rawMatches = Array.isArray(raw.addedMatches) ? raw.addedMatches : [];
@@ -2818,8 +3010,9 @@ function parseBackupText(text) {
     else orphanOverrides++;
   }
   if (orphanOverrides) warnings.push(`없는 영웅의 역할 변경 ${orphanOverrides}개는 건너뛰었어`);
+  const heroNameOverrides = normImportedNameOverrides(raw.heroNameOverrides, customKeys, warnings);
   return {
-    ok: true, addedMatches, customHeroes, customMaps, heroRoleOverrides,
+    ok: true, addedMatches, customHeroes, customMaps, heroRoleOverrides, heroNameOverrides,
     skipped, warnings, exportedAt: raw.exported_at || "", sourceCount: rawMatches.length
   };
 }
@@ -2831,7 +3024,7 @@ function setImpSummary(html) {
 
 function describeParsed(res) {
   if (!res.ok) return `<span class="err">⚠️ ${esc(res.error)}</span>`;
-  const parts = [`<b>경기 ${res.addedMatches.length}건</b>`, `직접 영웅 ${Object.keys(res.customHeroes).length}개`, `직접 맵 ${Object.keys(res.customMaps).length}개`, `역할 변경 ${Object.keys(res.heroRoleOverrides).length}개`];
+  const parts = [`<b>경기 ${res.addedMatches.length}건</b>`, `직접 영웅 ${Object.keys(res.customHeroes).length}개`, `직접 맵 ${Object.keys(res.customMaps).length}개`, `역할 변경 ${Object.keys(res.heroRoleOverrides).length}개`, `이름 변경 ${Object.keys(res.heroNameOverrides || {}).length}개`];
   let html = "읽음 OK · " + parts.join(" · ");
   if (res.exportedAt) html += `<br>백업 시각: ${esc(String(res.exportedAt).replace("T", " ").slice(0, 19))}`;
   if (res.skipped) html += `<br><span class="err">형식이 맞지 않은 경기 ${res.skipped}건은 건너뛸 거야</span>`;
@@ -2893,7 +3086,7 @@ window.askReplaceImport = function() {
   const cur = loadAddedMatches().length;
   const bar = document.getElementById("impConfirmBar");
   const txt = document.getElementById("impConfirmText");
-  if (txt) txt.innerHTML = `지금 저장된 추가 기록 <b>${cur}건</b>·직접 등록 영웅/맵·역할 변경을 전부 지우고, 백업 내용(경기 ${res.addedMatches.length}건)으로 바꿀 거야. 되돌릴 수 없어!`;
+  if (txt) txt.innerHTML = `지금 저장된 추가 기록 <b>${cur}건</b>·직접 등록 영웅/맵·역할 변경·이름 변경을 전부 지우고, 백업 내용(경기 ${res.addedMatches.length}건)으로 바꿀 거야. 되돌릴 수 없어!`;
   if (bar) bar.style.display = "block";
 };
 
@@ -2955,6 +3148,10 @@ window.runImport = function(mode) {
     const valid = { ...heroes, ...SEED.heroes };
     for (const k of Object.keys(ov)) if (!(k in valid)) delete ov[k];
     writeRoleOverrides(ov);
+
+    const names = replace ? {} : readNameOverrides();
+    Object.assign(names, res.heroNameOverrides || {});
+    writeNameOverrides(cleanNameOverrides(names, valid));
   } catch {}
 
   refreshCustomData();
@@ -2974,7 +3171,7 @@ window.runImport = function(mode) {
   setImpSummary(
     `<b>복원 완료!</b> ${replace ? "덮어쓰기" : "병합"} · 추가 기록 ${after}건(이번에 새로 쓴 경기 ${written}건` +
     `${skippedDup ? `, 이미 있던 경기 ${skippedDup}건은 건너뜀` : ""})` +
-    `<br>직접 영웅 ${Object.keys(readCustomHeroes()).length}개 · 직접 맵 ${Object.keys(readCustomMaps()).length}개 · 역할 변경 ${Object.keys(readRoleOverrides()).length}개` +
+    `<br>직접 영웅 ${Object.keys(readCustomHeroes()).length}개 · 직접 맵 ${Object.keys(readCustomMaps()).length}개 · 역할 변경 ${Object.keys(readRoleOverrides()).length}개 · 이름 변경 ${Object.keys(readNameOverrides()).length}개` +
     (replace ? `<br><span class="sub">이전 추가 기록 ${before}건은 지워졌어.</span>` : "") +
     `<br><span class="sub">닫으면 📋 전체 기록에서 확인할 수 있어. OW2.PS(index.html)도 새로 열면 바로 반영돼.</span>`
   );

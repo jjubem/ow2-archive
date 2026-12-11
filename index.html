@@ -307,6 +307,33 @@ const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function()
 })()));
 // 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽고,
 // archive.html의 역할 변경(ow2_hero_role_overrides)도 그대로 덮어쓴다. 키는 두 페이지 공용.
+// 영웅 이름 변경(ow2_hero_name_overrides)도 같은 키를 읽어서 화면·집계 이름을 바꿔 준다.
+const HERO_NAME_OVERRIDES = (function(){
+  const out = {};
+  try {
+    const v = JSON.parse(localStorage.getItem("ow2_hero_name_overrides") || "null");
+    const eat = (from, to) => {
+      const a = String(from == null ? "" : from).trim();
+      const b = String(to == null ? "" : to).trim().replace(/\s+/g, " ");
+      if (a && b && a !== b) out[a] = b;
+    };
+    if (Array.isArray(v)) {
+      for (const x of v) if (x && typeof x === "object") eat(x.name != null ? x.name : x.from, x.newName != null ? x.newName : x.to);
+    } else if (v && typeof v === "object") {
+      for (const [k, n] of Object.entries(v)) eat(k, n);
+    }
+  } catch(e) {}
+  return out;
+})();
+function resolveHeroName(name){
+  const n = String(name == null ? "" : name).trim();
+  return n ? (HERO_NAME_OVERRIDES[n] || n) : n;
+}
+function originalHeroName(name){
+  const n = String(name == null ? "" : name).trim();
+  for (const k in HERO_NAME_OVERRIDES) if (HERO_NAME_OVERRIDES[k] === n) return k;
+  return n;
+}
 const HERO_ROLE = (function(){
   const out = Object.assign({}, SEED.heroes);
   const ROLES = ["탱커", "딜러", "힐러"];
@@ -329,7 +356,10 @@ const HERO_ROLE = (function(){
       : (ov && typeof ov === "object" ? Object.entries(ov).map(([k, r]) => [String(k).trim(), r]) : []);
     for (const [k, r] of pairs) if (k && out[k] !== undefined && ROLES.includes(r)) out[k] = r;
   } catch(e) {}
-  return out;
+  // 마지막으로 이름 변경을 키에 적용 (역할 변경은 원래 이름 기준으로 이미 들어가 있다)
+  const renamed = {};
+  for (const [n, r] of Object.entries(out)) renamed[resolveHeroName(n)] = r;
+  return renamed;
 })();
 const MEMBER_LABEL = Object.fromEntries(SEED.members.map(m => [m.id, m.label]));
 
@@ -685,8 +715,9 @@ function buildHeroTable(ms) {
   const totalGames = ms.length || 1;
   for (const m of ms) {
     if (!m.p) continue;
-    for (const [mem, hero] of Object.entries(m.p)) {
+    for (const [mem, heroRaw] of Object.entries(m.p)) {
       if (fMember !== "all" && mem !== fMember) continue;
+      const hero = resolveHeroName(heroRaw);
       if (!map[hero]) map[hero] = { hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
       map[hero].g += 1;
       map[hero].w += m.w;
@@ -726,8 +757,8 @@ function renderHeroDetail(heroName, ms, tableRows) {
   const row = tableRows.find(r => r.hero === heroName) || { hero: heroName, role: HERO_ROLE[heroName] || "기타", g: 0, w: 0, wr: 0, pr: 0, ps: 0, tier: "5" };
   const heroMatches = ms.filter(m => {
     if (!m.p) return false;
-    if (fMember !== "all") return m.p[fMember] === heroName;
-    return Object.values(m.p).includes(heroName);
+    if (fMember !== "all") return resolveHeroName(m.p[fMember]) === heroName;
+    return Object.values(m.p).map(resolveHeroName).includes(heroName);
   });
 
   // Member breakdown
@@ -740,7 +771,8 @@ function renderHeroDetail(heroName, ms, tableRows) {
     if (!mapMap[m.m]) mapMap[m.m] = { name: m.m, g: 0, w: 0 };
     mapMap[m.m].g += 1; mapMap[m.m].w += m.w;
 
-    for (const [mem, h] of Object.entries(m.p || {})) {
+    for (const [mem, hRaw] of Object.entries(m.p || {})) {
+      const h = resolveHeroName(hRaw);
       if (h === heroName && (fMember === "all" || mem === fMember)) {
         if (!memMap[mem]) memMap[mem] = { name: MEMBER_LABEL[mem] || mem, g: 0, w: 0 };
         memMap[mem].g += 1; memMap[mem].w += m.w;
@@ -749,7 +781,8 @@ function renderHeroDetail(heroName, ms, tableRows) {
         allyMap[h].g += 1; allyMap[h].w += m.w;
       }
     }
-    for (const eh of (m.e || [])) {
+    for (const ehRaw of (m.e || [])) {
+      const eh = resolveHeroName(ehRaw);
       if (!enemyMap[eh]) enemyMap[eh] = { name: eh, g: 0, w: 0 };
       enemyMap[eh].g += 1; enemyMap[eh].w += m.w;
     }
@@ -822,8 +855,9 @@ function buildMemberHeroTable(ms) {
   const totalGames = ms.length || 1;
   for (const m of ms) {
     if (!m.p) continue;
-    for (const [mem, hero] of Object.entries(m.p)) {
+    for (const [mem, heroRaw] of Object.entries(m.p)) {
       if (fMember !== "all" && mem !== fMember) continue;
+      const hero = resolveHeroName(heroRaw);
       const key = mem + "::" + hero;
       if (!map[key]) map[key] = { key, mem, memLabel: MEMBER_LABEL[mem] || mem, hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
       map[key].g += 1;
@@ -869,7 +903,7 @@ function buildMemberHeroTable(ms) {
 function renderMemberHeroDetail(key, ms, mhRows) {
   const row = mhRows.find(r => r.key === key);
   if (!row) return "";
-  const heroMatches = ms.filter(m => m.p && m.p[row.mem] === row.hero);
+  const heroMatches = ms.filter(m => m.p && resolveHeroName(m.p[row.mem]) === row.hero);
 
   const allyMap = {};
   const enemyMap = {};
@@ -877,13 +911,14 @@ function renderMemberHeroDetail(key, ms, mhRows) {
   for (const m of heroMatches) {
     if (!mapMap[m.m]) mapMap[m.m] = { name: m.m, g: 0, w: 0 };
     mapMap[m.m].g += 1; mapMap[m.m].w += m.w;
-    for (const [mem, h] of Object.entries(m.p || {})) {
+    for (const [mem, hRaw] of Object.entries(m.p || {})) {
       if (mem === row.mem) continue;
-      const lbl = `${MEMBER_LABEL[mem] || mem} ${h}`;
+      const lbl = `${MEMBER_LABEL[mem] || mem} ${resolveHeroName(hRaw)}`;
       if (!allyMap[lbl]) allyMap[lbl] = { name: lbl, g: 0, w: 0 };
       allyMap[lbl].g += 1; allyMap[lbl].w += m.w;
     }
-    for (const eh of (m.e || [])) {
+    for (const ehRaw of (m.e || [])) {
+      const eh = resolveHeroName(ehRaw);
       if (!enemyMap[eh]) enemyMap[eh] = { name: eh, g: 0, w: 0 };
       enemyMap[eh].g += 1; enemyMap[eh].w += m.w;
     }

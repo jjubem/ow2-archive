@@ -374,6 +374,15 @@ function memberLabel(mid) {
   return (SEED.members.find(x => x.id === mid) || {}).label || mid;
 }
 
+// "2026-06-07 00:00:00" 같은 값도 "06월 07일"로 보여 준다
+function fmtDate(d) {
+  if (!d) return "";
+  const s = String(d).trim();
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return `${String(iso[2]).padStart(2, "0")}월 ${String(iso[3]).padStart(2, "0")}일`;
+  return s;
+}
+
 function loadAddedMatches() {
   const list = [];
   for (let i = 0; i < localStorage.length; i++) {
@@ -1239,7 +1248,7 @@ function renderSynergy(matches, st) {
               <span class="res-pill ${m.w?'w':'l'}">${m.w?'승리':'패배'}</span>
               <strong style="margin-left:6px">${m.m || '맵 미입력'}</strong>
             </div>
-            <span class="sub">${m.d || ''}</span>
+            <span class="sub">${esc(fmtDate(m.d))}</span>
           </div>
           <div class="picks-line">
             <span class="pick-chip" style="border:1px solid var(--accent)">${mA.label}: ${m.p[state.synA]}</span>
@@ -1577,8 +1586,8 @@ function renderMembers(matches, st) {
             ${m.sd ? `<span class="sub">· ${m.sd}</span>` : ""}
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span class="sub">${m.d || ''}</span>
-            ${m.added ? `<button class="btn-sec" onclick="deleteMatch('${m.id}')">삭제</button>` : ""}
+            <span class="sub">${esc(fmtDate(m.d))}</span>
+            ${m.added ? `<button class="btn-sec" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>` : ""}
           </div>
         </div>
         <div class="picks-line">
@@ -1597,6 +1606,8 @@ function renderAdd(matches) {
   const dStr = `${String(today.getMonth()+1).padStart(2,'0')}월 ${String(today.getDate()).padStart(2,'0')}일`;
   const mapNames = Object.keys(MAPS).sort();
   const heroNames = Object.keys(HEROES).sort();
+  const maxSeason = Math.max(...[...SEED.matches, ...loadAddedMatches()].map(m => Number(m.s) || 0), 0);
+  const seasonOpts = Array.from({ length: maxSeason + 1 }, (_, i) => i);
   const added = loadAddedMatches();
 
   return `
@@ -1616,6 +1627,12 @@ function renderAdd(matches) {
           <input id="fDate" value="${dStr}" placeholder="예: 12월 10일">
         </div>
         <div class="form-group">
+          <label>시즌</label>
+          <select id="fSeason">
+            ${seasonOpts.map(s => `<option value="${s}" ${s === maxSeason ? "selected" : ""}>시즌 ${s}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1 / -1">
           <label>맵</label>
           <select id="fMap">
             ${mapNames.map(m => `<option value="${esc(m)}">${esc(m)} (${esc(MAPS[m])})</option>`).join("")}
@@ -1680,7 +1697,7 @@ window.saveNewMatch = function() {
     id, ts: Date.now(), added: true,
     d: document.getElementById("fDate").value.trim(),
     w: newMatchWin,
-    s: 0, n: Object.keys(picks).length,
+    s: Number(document.getElementById("fSeason").value) || 0, n: Object.keys(picks).length,
     m: document.getElementById("fMap").value,
     sd: document.getElementById("fSide").value,
     p: picks, e: []
@@ -2027,7 +2044,7 @@ function renderAllLog(matches) {
               ${m.sd ? `<span class="sub">· ${esc(m.sd)}</span>` : ""}
               <span class="res-pill ${m.w ? "w" : "l"}">${m.w ? "승리" : "패배"}</span>
             </div>
-            <span class="sub">${esc(m.d || "")}</span>
+            <span class="sub">${esc(fmtDate(m.d))}</span>
           </div>
           <div class="picks-line">
             ${picks.length ? picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))}: ${esc(h)}</span>`).join("") : `<span class="sub">멤버 기록 없음</span>`}

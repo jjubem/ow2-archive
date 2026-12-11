@@ -291,8 +291,36 @@
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
-const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function(){ try { var a = JSON.parse(localStorage.getItem("ow2_added_matches")||"[]"); return Array.isArray(a) ? SEED.matches.concat(a) : SEED.matches; } catch(e){ return SEED.matches; } })()));
-const HERO_ROLE = SEED.heroes;
+const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function(){
+  try {
+    var list = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("ow2_add_") === 0) {
+        try { list.push(JSON.parse(localStorage.getItem(k))); } catch(e){}
+      }
+    }
+    var legacy = JSON.parse(localStorage.getItem("ow2_added_matches")||"[]");
+    if (Array.isArray(legacy)) list = list.concat(legacy);
+    return SEED.matches.concat(list);
+  } catch(e){ return SEED.matches; }
+})()));
+// 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽는다.
+const HERO_ROLE = (function(){
+  const out = Object.assign({}, SEED.heroes);
+  try {
+    const v = JSON.parse(localStorage.getItem("ow2_custom_heroes") || "null");
+    if (Array.isArray(v)) {
+      for (const x of v) {
+        if (typeof x === "string" && x.trim() && !out[x.trim()]) out[x.trim()] = "딜러";
+        else if (x && x.name && !out[x.name]) out[x.name] = x.role || "딜러";
+      }
+    } else if (v && typeof v === "object") {
+      for (const [k, r] of Object.entries(v)) if (k && !out[k]) out[k] = r;
+    }
+  } catch(e) {}
+  return out;
+})();
 const MEMBER_LABEL = Object.fromEntries(SEED.members.map(m => [m.id, m.label]));
 
 let viewTab = "hero";

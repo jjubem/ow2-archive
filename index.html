@@ -291,7 +291,8 @@
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
-const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function(){
+// 전적·영웅 표는 localStorage에서 다시 읽어 갈 수 있게 let으로 둔다 (archive.html에서 고치고 뒤로가기/탭 복귀해도 반영)
+function buildAllMatches(){
   try {
     var list = [];
     for (var i = 0; i < localStorage.length; i++) {
@@ -304,11 +305,13 @@ const MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = (function()
     if (Array.isArray(legacy)) list = list.concat(legacy);
     return SEED.matches.concat(list);
   } catch(e){ return SEED.matches; }
-})()));
+}
+let MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = buildAllMatches()));
 // 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽고,
 // archive.html의 역할 변경(ow2_hero_role_overrides)도 그대로 덮어쓴다. 키는 두 페이지 공용.
 // 영웅 이름 변경(ow2_hero_name_overrides)도 같은 키를 읽어서 화면·집계 이름을 바꿔 준다.
-const HERO_NAME_OVERRIDES = (function(){
+let HERO_NAME_OVERRIDES = buildHeroNameOverrides();
+function buildHeroNameOverrides(){
   const out = {};
   try {
     const v = JSON.parse(localStorage.getItem("ow2_hero_name_overrides") || "null");
@@ -324,7 +327,7 @@ const HERO_NAME_OVERRIDES = (function(){
     }
   } catch(e) {}
   return out;
-})();
+}
 function resolveHeroName(name){
   const n = String(name == null ? "" : name).trim();
   return n ? (HERO_NAME_OVERRIDES[n] || n) : n;
@@ -334,7 +337,8 @@ function originalHeroName(name){
   for (const k in HERO_NAME_OVERRIDES) if (HERO_NAME_OVERRIDES[k] === n) return k;
   return n;
 }
-const HERO_ROLE = (function(){
+let HERO_ROLE = buildHeroRole();
+function buildHeroRole(){
   const out = Object.assign({}, SEED.heroes);
   const ROLES = ["탱커", "딜러", "힐러"];
   try {
@@ -360,7 +364,44 @@ const HERO_ROLE = (function(){
   const renamed = {};
   for (const [n, r] of Object.entries(out)) renamed[resolveHeroName(n)] = r;
   return renamed;
-})();
+}
+
+// archive.html이 건드리는 저장 키들만 모아 서명을 만든다 (값이 바뀌었는지 싸게 확인하려고)
+function liveStoreSignature(){
+  const parts = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.indexOf("ow2_add_") === 0 || k === "ow2_added_matches" || k === "ow2_custom_heroes" || k === "ow2_custom_maps" || k === "ow2_hero_role_overrides" || k === "ow2_hero_name_overrides") {
+        parts.push(k + "=" + localStorage.getItem(k));
+      }
+    }
+  } catch(e){}
+  parts.sort();
+  return parts.join("\n");
+}
+let liveStoreSig = liveStoreSignature();
+// 새 판/영웅 등록/역할·이름 변경이 저장소에 새로 들어왔으면 다시 읽고 화면을 다시 그린다.
+// archive.html에서 고친 뒤 뒤로가기(bfcache)나 앱 탭 복귀로 돌아와도 바로 반영된다.
+function reloadLiveStore(){
+  const sig = liveStoreSignature();
+  if (sig === liveStoreSig) return false;
+  liveStoreSig = sig;
+  MATCHES = buildAllMatches();
+  window.__ALL_MATCHES__ = MATCHES;
+  HERO_NAME_OVERRIDES = buildHeroNameOverrides();
+  HERO_ROLE = buildHeroRole();
+  if (fSeason !== "all" && !MATCHES.some(m => String(m.s) === fSeason)) fSeason = "all";
+  if (fMember !== "all" && !SEED.members.some(m => m.id === fMember)) fMember = "all";
+  try { render(); } catch(e){}
+  return true;
+}
+window.reloadLiveStore = reloadLiveStore;
+window.addEventListener("pageshow", function(){ reloadLiveStore(); });
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") reloadLiveStore();
+});
 const MEMBER_LABEL = Object.fromEntries(SEED.members.map(m => [m.id, m.label]));
 
 let viewTab = "hero";

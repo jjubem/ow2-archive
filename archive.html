@@ -3213,6 +3213,15 @@ render();
 (function(){
   const GEMINI_KEY_STORAGE = 'ow2_gemini_api_key';
   const AI_COL_STORAGE = 'ow2_ai_custom_column';
+  // gemini-2.5-flash가 404(모델 없음)로 막히면 flash-lite로 넘어간다 (내 리뷰 보관소와 같은 방식)
+  const AI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  // AI가 쓴 글은 통째로 HTML 이스케이프해서 넣는다 (&, <, >, ", ')
+  const escAi = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
   window.setGeminiApiKey = function(){
     const cur = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
     const v = prompt('무료 Gemini API 키를 입력하세요 (이 기기 브라우저에만 저장됩니다):', cur);
@@ -3232,19 +3241,27 @@ render();
       const wins = ms.filter(m => m.w === 1).length;
       const wr = ms.length ? ((wins / ms.length) * 100).toFixed(1) : '0.0';
       const promptText = `오버워치2 6인 빠대 고정팟(주정뱅이, 남극, 여니, 거북, 정성, 바움)의 최신 누적 전적은 총 ${ms.length}판 ${wins}승 ${ms.length - wins}패(승률 ${wr}%)입니다. 이 전적을 바탕으로 재치 있고 읽기 맛 나는 3단락 전력 분석 칼럼을 한국어로 작성해 주세요.`;
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-      });
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error(data?.error?.message || '응답 없음');
+      let text = '';
+      let lastErr = '';
+      for (const model of AI_MODELS) {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        const got = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (got) { text = got; break; }
+        lastErr = data?.error?.message || (res.ok ? '응답 없음' : 'HTTP ' + res.status);
+        if (res.status !== 404) break; // 404(모델 없음)일 때만 다음 모델로
+      }
+      if (!text) throw new Error(lastErr || '응답 없음');
       localStorage.setItem(AI_COL_STORAGE, JSON.stringify({ updatedAt: new Date().toLocaleString('ko-KR'), text }));
       const box = document.getElementById('aiCustomColumnBox');
       if (box) {
         box.style.display = 'block';
-        box.innerHTML = '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:6px;">🤖 AI 최신 전적 칼럼 (' + new Date().toLocaleString('ko-KR') + ')</div><div style="white-space:pre-wrap;line-height:1.65;">' + text.replace(/</g,'&lt;') + '</div>';
+        box.innerHTML = '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:6px;">🤖 AI 최신 전적 칼럼 (' + new Date().toLocaleString('ko-KR') + ')</div><div style="white-space:pre-wrap;line-height:1.65;">' + escAi(text) + '</div>';
       }
       alert('새 AI 칼럼이 업데이트되었습니다!');
     } catch (e) {
@@ -3257,7 +3274,8 @@ render();
   if (typeof origRender === 'function') {
     window.render = function(){
       origRender.apply(this, arguments);
-      if (window.state && (state.tab === 'column' || state.tab === 'seasons' || (state.tab === 'funHub' && (state.funTab === 'column' || state.funTab === 'seasons')))) {
+      // state는 let으로 선언된 전역 렉시컬 변수라 window.state로는 안 잡힌다 (그래서 칼럼 바가 안 보였음)
+      if (typeof state !== 'undefined' && state && (state.tab === 'column' || state.tab === 'seasons' || (state.tab === 'funHub' && (state.funTab === 'column' || state.funTab === 'seasons')))) {
         const view = document.getElementById('view') || document.querySelector('main');
         if (view && !document.getElementById('aiColBar')) {
           const bar = document.createElement('div');
@@ -3272,7 +3290,7 @@ render();
               const box = document.createElement('div');
               box.id = 'aiCustomColumnBox';
               box.style.cssText = 'margin-bottom:14px;padding:14px;background:#0f172a;border:1px solid #1e3a8a;border-radius:12px;';
-              box.innerHTML = '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:6px;">🤖 AI 최신 전적 칼럼 (' + (obj.updatedAt||'') + ')</div><div style="white-space:pre-wrap;line-height:1.65;">' + (obj.text||'').replace(/</g,'&lt;') + '</div>';
+              box.innerHTML = '<div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:6px;">🤖 AI 최신 전적 칼럼 (' + (obj.updatedAt||'') + ')</div><div style="white-space:pre-wrap;line-height:1.65;">' + escAi(obj.text||'') + '</div>';
               bar.after(box);
             } catch(e){}
           }

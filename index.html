@@ -1437,7 +1437,10 @@ async function ow2Pull(showResult){
     const p = j.payload && typeof j.payload === "object" ? j.payload : null;
     if (ow2Pending()) { if (showResult) ow2SetMsg("이 기기에 아직 안 올린 변경이 있어 (기록보관소에서 올려 줘)"); return false; }
     if (p && serverTs > ow2SyncTs()) {
-      ow2ApplyPayload(p, serverTs);
+      if (!ow2ApplyPayload(p, serverTs)) {
+        if (showResult) ow2SetMsg("서버 데이터가 비어 있어 이 기기 기록을 그대로 둘게");
+        return false;
+      }
       ow2Reload();
       ow2SetMsg("서버 최신본으로 맞췄어");
       return true;

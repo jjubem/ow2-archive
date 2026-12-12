@@ -62,7 +62,27 @@
     gap: 12px; margin-bottom: 14px; padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    /* 로고를 연속 5번 탭하면 관리자 PIN — 더블탭 확대·글자 선택은 막는다 */
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; cursor: pointer;
+  }
+  .brand h1, .brand .sub { user-select: none; -webkit-user-select: none; }
+  .admin-lock { display: none; margin-top: 7px; }
+  .admin-lock.on { display: inline-block; color: var(--accent); border-color: var(--accent); }
+  .pin-input {
+    width: 100%; padding: 12px; margin-top: 9px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    font-size: 20px; letter-spacing: 7px; text-align: center; font-weight: 700;
+  }
+  .pin-msg { font-size: 12px; color: var(--muted); margin-top: 7px; min-height: 16px; }
+  .pin-msg.err { color: var(--loss); font-weight: 700; }
+  .sync-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; flex: 0 0 auto; }
+  .sync-dot.ok { background: var(--sup); }
+  .sync-dot.wait { background: var(--accent); }
+  .sync-dot.off { background: var(--loss); }
   .badge-ow {
     width: 36px; height: 36px; border-radius: 10px;
     background: linear-gradient(135deg, #f99e1a, #f97316);
@@ -322,7 +342,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">
+    <div class="brand" id="brandTap" title="로고를 2초 안에 5번 탭하면 관리자 모드">
       <div class="badge-ow">OW2</div>
       <div>
         <h1>오버워치2 기록보관소 <a href="index.html" style="font-size:13px;color:#38bdf8;text-decoration:none;margin-left:8px;">📊 OW2.PS →</a></h1>
@@ -332,6 +352,7 @@
     <div class="header-stat">
       <div class="header-wr" id="hdrWr">-</div>
       <div class="sub" id="hdrRec">-</div>
+      <button class="btn-sec admin-lock" id="adminLockBtn" onclick="lockAdmin()">🔒 잠금</button>
     </div>
   </header>
 
@@ -344,8 +365,8 @@
     <button class="tab" data-tab="synergyHub">🔥 시너지</button>
     <button class="tab" data-tab="seasons">📅 시즌 정리</button>
     <button class="tab" data-tab="allLog">📋 전체 기록</button>
-    <button class="tab" data-tab="add">➕ 새 판 기록</button>
-    <button class="tab" data-tab="manage">⚙️ 맵·영웅 등록</button>
+    <button class="tab" data-tab="add" data-admin="1">➕ 새 판 기록</button>
+    <button class="tab" data-tab="manage" data-admin="1">⚙️ 맵·영웅 등록</button>
   </nav>
   <div id="synergySubNav" class="chips" style="display:none;margin-top:-6px;margin-bottom:12px">
     <button class="chip" data-syntab="combo">🏅 콤보랭킹</button>
@@ -405,6 +426,20 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="pinModal" onclick="if(event.target===this)closePinModal()">
+  <div class="modal-box">
+    <strong style="font-size:16px;display:block;margin-bottom:4px">🔒 관리자 모드</strong>
+    <div class="sub">관리자 PIN을 넣으면 새 판 기록·맵/영웅 등록·백업 메뉴가 열려. 기본 화면은 보기 전용이야.</div>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off"
+           placeholder="••••" onkeydown="if(event.key==='Enter')submitAdminPin()">
+    <div class="pin-msg" id="pinMsg"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="submitAdminPin()">잠금 해제</button>
+      <button class="btn-sec" onclick="closePinModal()">취소</button>
+    </div>
+  </div>
+</div>
+
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
@@ -416,6 +451,12 @@ const NAME_OVERRIDES_KEY = "ow2_hero_name_overrides";
 const BASE_HERO_COUNT = Object.keys(SEED.heroes).length;
 const BASE_MAP_COUNT = Object.keys(SEED.maps).length;
 const ROLES = ["탱커", "딜러", "힐러"];
+// ☁️ 폰·웹 동기화·관리자 잠금이 같이 쓰는 서버 (리뷰 앱의 Render + Neon DB)
+const API_BASE = "https://my-reviews-yev9.onrender.com";
+const ADMIN_PIN_KEY = "ow2_admin_pin";
+const ADMIN_TABS = ["add", "manage"];
+let adminPin = "";
+try { adminPin = localStorage.getItem(ADMIN_PIN_KEY) || ""; } catch {}
 
 // ── 직접 등록한 맵·영웅 (archive.html · index.html 공용 localStorage)
 // ow2_custom_heroes : {"영웅이름": "탱커"|"딜러"|"힐러"}
@@ -441,6 +482,7 @@ function readCustomSeasons() {
 
 function writeCustomSeasons(arr) {
   try { localStorage.setItem(CUSTOM_SEASONS_KEY, JSON.stringify(arr)); } catch {}
+  markLocalChange();
 }
 
 // 직접 추가한 시즌 + 실제 기록에 등장한 시즌을 합쳐 오름차순으로 돌려준다.
@@ -508,10 +550,12 @@ function readCustomMaps() {
 
 function writeCustomHeroes(obj) {
   try { localStorage.setItem(CUSTOM_HEROES_KEY, JSON.stringify(obj)); } catch {}
+  markLocalChange();
 }
 
 function writeCustomMaps(obj) {
   try { localStorage.setItem(CUSTOM_MAPS_KEY, JSON.stringify(obj)); } catch {}
+  markLocalChange();
 }
 
 // ow2_hero_role_overrides : {"영웅이름": "탱커"|"딜러"|"힐러"}
@@ -538,6 +582,7 @@ function writeRoleOverrides(obj) {
     if (!obj || Object.keys(obj).length === 0) localStorage.removeItem(ROLE_OVERRIDES_KEY);
     else localStorage.setItem(ROLE_OVERRIDES_KEY, JSON.stringify(obj));
   } catch {}
+  markLocalChange();
 }
 
 // 존재하는 영웅에만 역할 변경을 적용한다.
@@ -582,6 +627,7 @@ function writeNameOverrides(obj) {
     if (!Object.keys(clean).length) localStorage.removeItem(NAME_OVERRIDES_KEY);
     else localStorage.setItem(NAME_OVERRIDES_KEY, JSON.stringify(clean));
   } catch {}
+  markLocalChange();
 }
 
 // 중복·사라진 영웅 키를 정리한 이름 변경표를 돌려준다.
@@ -667,13 +713,39 @@ function memberLabel(mid) {
   return (SEED.members.find(x => x.id === mid) || {}).label || mid;
 }
 
-// "2026-06-07 00:00:00" 같은 값도 "06월 07일"로 보여 준다
-function fmtDate(d) {
-  if (!d) return "";
-  const s = String(d).trim();
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${String(iso[2]).padStart(2, "0")}월 ${String(iso[3]).padStart(2, "0")}일`;
+// ── 날짜는 전부 YYYY-MM-DD로 통일한다 (0시즌 기록은 2025년, 1시즌 이후는 2026년)
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+// 한국 시간(Asia/Seoul) 기준 오늘 날짜 (YYYY-MM-DD)
+function kstToday() {
+  try {
+    const t = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  } catch {}
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+// 예전 기록의 "09월 21일"·"2026-06-07 00:00:00" 같은 값을 YYYY-MM-DD로 바꾼다.
+// 연도가 없는 값은 시즌으로 채운다 (0시즌 = 2025년, 그 외 = 2026년).
+function normalizeDate(value, season) {
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return "";
+  let m = s.match(/^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+  if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+  m = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (!m) m = s.match(/^(\d{1,2})\s*[/.]\s*(\d{1,2})$/);
+  if (m) {
+    const year = normSeasonNum(season) === 0 ? 2025 : 2026;
+    return `${year}-${pad2(m[1])}-${pad2(m[2])}`;
+  }
   return s;
+}
+
+function fmtDate(d, season) {
+  return normalizeDate(d, season);
 }
 
 function loadAddedMatches() {
@@ -681,7 +753,13 @@ function loadAddedMatches() {
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && k.startsWith(PREFIX)) {
-      try { list.push(JSON.parse(localStorage.getItem(k))); } catch {}
+      try {
+        const rec = JSON.parse(localStorage.getItem(k));
+        if (!rec || typeof rec !== "object" || !rec.id) continue;
+        // 예전에 "09월 21일"로 저장된 기록도 시즌 기준으로 연도를 채워 준다
+        rec.d = normalizeDate(rec.d, rec.s);
+        list.push(rec);
+      } catch {}
     }
   }
   list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
@@ -963,7 +1041,13 @@ function render() {
     state.tab = "heroLog";
   }
 
+  // 잠금 상태에서는 관리자 전용 탭(새 판 기록·맵/영웅 등록)이 아예 안 보인다
+  if (ADMIN_TABS.includes(state.tab) && !isAdmin()) {
+    state.tab = "overview";
+    sessionStorage.setItem("ow2_tab", "overview");
+  }
   document.querySelectorAll("#navTabs .tab").forEach(btn => {
+    if (btn.dataset.admin === "1") btn.style.display = isAdmin() ? "" : "none";
     btn.classList.toggle("active", btn.dataset.tab === state.tab);
   });
   const subNav = document.getElementById("synergySubNav");
@@ -1452,7 +1536,7 @@ function renderSynergy(matches, st) {
               <span class="res-pill ${m.w?'w':'l'}">${m.w?'승리':'패배'}</span>
               <strong style="margin-left:6px">${m.m || '맵 미입력'}</strong>
             </div>
-            <span class="sub">${esc(fmtDate(m.d))}</span>
+            <span class="sub">${esc(fmtDate(m.d, m.s))}</span>
           </div>
           <div class="picks-line">
             <span class="pick-chip" style="border:1px solid var(--accent)">${mA.label}: ${resolveHeroName(m.p[state.synA])}</span>
@@ -1702,7 +1786,7 @@ function renderMembers(matches, st) {
             ${m.sd ? `<span class="sub">· ${m.sd}</span>` : ""}
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span class="sub">${esc(fmtDate(m.d))}</span>
+            <span class="sub">${esc(fmtDate(m.d, m.s))}</span>
             ${m.added ? `<button class="btn-sec" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>` : ""}
           </div>
         </div>
@@ -1718,8 +1802,7 @@ function renderMembers(matches, st) {
 }
 
 function renderAdd(matches) {
-  const today = new Date();
-  const dStr = `${String(today.getMonth()+1).padStart(2,'0')}월 ${String(today.getDate()).padStart(2,'0')}일`;
+  const dStr = kstToday();   // 한국 시간 기준 오늘 (YYYY-MM-DD)
   const mapNames = Object.keys(MAPS).sort();
   const heroNames = Object.keys(HEROES).sort();
   const seasonOpts = allSeasonNumbers([...SEED.matches, ...loadAddedMatches()]);
@@ -1743,7 +1826,7 @@ function renderAdd(matches) {
       <div class="grid grid-2">
         <div class="form-group">
           <label>날짜</label>
-          <input id="fDate" value="${dStr}" placeholder="예: 12월 10일">
+          <input id="fDate" type="date" value="${dStr}" max="2100-12-31">
         </div>
         <div class="form-group">
           <label>시즌</label>
@@ -1818,6 +1901,7 @@ window.pickResult = function(w) {
 };
 
 window.saveNewMatch = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const picks = {};
   for (const m of SEED.members) {
     const v = document.getElementById("pick_" + m.id).value;
@@ -1828,9 +1912,8 @@ window.saveNewMatch = function() {
     return;
   }
   const id = "u" + Date.now();
-  const dateStr = document.getElementById("fDate").value.trim() ||
-    `${String(new Date().getMonth() + 1).padStart(2, "0")}월 ${String(new Date().getDate()).padStart(2, "0")}일`;
   const seasonNum = Number(document.getElementById("fSeason").value);
+  const dateStr = normalizeDate(document.getElementById("fDate").value, seasonNum) || kstToday();
   const enemies = [];
   for (let i = 1; i <= 6; i++) {
     const el = document.getElementById("enemy_" + i);
@@ -1853,6 +1936,7 @@ window.saveNewMatch = function() {
     showToast("저장 공간이 부족해서 저장하지 못했어");
     return;
   }
+  markLocalChange();
   showToast(enemies.length ? `새 경기 저장 완료! (상대 ${enemies.length}명 기록)` : "새 경기 저장 완료!");
   state.seasonPick = null;
   state.tab = "members";
@@ -1861,7 +1945,9 @@ window.saveNewMatch = function() {
 };
 
 window.deleteMatch = function(id) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   localStorage.removeItem(PREFIX + id);
+  markLocalChange();
   state.pendingDelete = "";
   showToast("기록 삭제됨");
   render();
@@ -1893,7 +1979,7 @@ const SEASON_STORIES = [
     s: 0,
     title: "시즌 0 · 태초의 아나·솔져 시대와 11연패의 밤",
     tag: "오픈 베타 감성 · 118판 · 54.2% (-0.7%p)",
-    period: "09월 21일 ~ 10월 03일",
+    period: "2025-09-21 ~ 2025-10-03",
     streaks: "최대 7연승 / 최대 11연패(역대 최장 연패!)",
     maps: "최강: 지브롤터 6/6(100%) · 도라도 4/5(80%) / 최악: 네팔 0/4(0%) · 서킷로얄 1/5(20%)",
     summary: "모든 기록이 시작된 118판의 원시 메타. 아나(61.0% 픽)와 솔져(47.5% 픽)가 사실상 교복처럼 매 판 등장하던 정석 조합의 시대였어요.",
@@ -1935,7 +2021,7 @@ const SEASON_STORIES = [
     s: 2,
     title: "시즌 2 · 309판 대장정, 키리코 왕국의 개막",
     tag: "최다 판수 시즌 · 309판 · 55.3% (+0.4%p)",
-    period: "2026-04-26 ~ 06월 08일",
+    period: "2026-04-26 ~ 2026-06-08",
     streaks: "최대 10연승 / 최대 8연패 (309판 롤러코스터)",
     maps: "최강: 지브롤터 12/14(85.7%) · 리알토 11/13(84.6%) / 최악: 뉴퀸즈스트리트 2/8(25%) · 샴발리 2/7(28.6%)",
     summary: "전체 데이터의 37%를 차지하는 309판 대장정! 주노·캐서디가 퇴장하고 키리코(45.3% 픽)와 시에라(22.3% 픽)가 고정팟의 중심축으로 자리 잡았습니다.",
@@ -1956,7 +2042,7 @@ const SEASON_STORIES = [
     s: 3,
     title: "시즌 3 · 전설의 16연승! 고정팟 역사상 최고의 황금기",
     tag: "역대 최고 승률 · 152판 · 59.9% (+5.0%p)",
-    period: "06월 17일 ~ 08월 01일",
+    period: "2026-06-17 ~ 2026-08-01",
     streaks: "최대 16연승(역대 최장 연승!!) / 최대 4연패",
     maps: "최강: 아이헨발데 4/4(100%) · 왕의길 8/9(88.9%) / 최악: 남극반도 0/3(0%) · 할리우드 1/6(16.7%)",
     summary: "고정팟 역사상 가장 강했던 황금 시즌! 팀 승률이 60%에 육박하며 16연승 대기록을 세웠고, 우양(72.7% 승)과 라인·자리야의 귀환이 빛났어요.",
@@ -1977,7 +2063,7 @@ const SEASON_STORIES = [
     s: 4,
     title: "시즌 4 · 아나의 화려한 복귀, 하지만 찾아온 균열",
     tag: "하락세 시작 · 105판 · 52.4% (-2.5%p)",
-    period: "08월 14일 ~ 10월 04일",
+    period: "2026-08-14 ~ 2026-10-04",
     streaks: "최대 5연승 / 최대 7연패",
     maps: "최강: 하바나 3/3(100%) · 사모아 3/3(100%) / 최악: 도라도 0/4(0%) · 오아시스 0/3(0%)",
     summary: "59.9% 황금기 직후 52.4%로 7.5%p 급락한 과도기. 아나가 52.4% 픽률로 화려하게 복귀하고 겐지·독트린이 급부상했지만, 탱·힐 합이 조금씩 어긋나기 시작했어요.",
@@ -1998,7 +2084,7 @@ const SEASON_STORIES = [
     s: 5,
     title: "시즌 5 · 5할 붕괴 위기! 독트린·솜브라 난투 속 극과 극",
     tag: "가장 빡센 시즌 · 97판 · 49.5% (-5.4%p)",
-    period: "10월 10일 ~ 11월 15일",
+    period: "2026-10-10 ~ 2026-11-15",
     streaks: "최대 7연승 / 최대 6연패",
     maps: "최강: 할리우드 4/5(80%) · 일리오스 3/4(75%) / 최악: 부산 0/4(0%) · 쓰레기촌 0/3(0%)",
     summary: "고정팟 최초로 50% 승률이 깨진(49.5%) 가장 험난했던 시즌. 아나·겐지가 빠지고 독트린(35.1%)·시에라(34.0%)·솜브라(19.6%)가 판치는 혼돈의 난투 메타가 열렸어요.",
@@ -2161,7 +2247,13 @@ function allLogRows(matches) {
     }
     rows.push({ m, i });
   });
-  rows.sort((a, b) => (state.allLogSort === "old" ? a.i - b.i : b.i - a.i));
+  // 날짜(YYYY-MM-DD) 1차 → 같은 날짜는 입력 순서(배열 순서) 그대로 둬서 순서가 뒤집히지 않게 한다
+  rows.sort((a, b) => {
+    const da = normalizeDate(a.m.d, a.m.s) || "0000-00-00";
+    const db = normalizeDate(b.m.d, b.m.s) || "0000-00-00";
+    if (da !== db) return state.allLogSort === "old" ? (da < db ? -1 : 1) : (da < db ? 1 : -1);
+    return a.i - b.i;
+  });
   return rows;
 }
 
@@ -2237,7 +2329,7 @@ function renderAllLog(matches) {
               ${m.sd ? `<span class="sub">· ${esc(m.sd)}</span>` : ""}
               <span class="res-pill ${m.w ? "w" : "l"}">${m.w ? "승리" : "패배"}</span>
             </div>
-            <span class="sub">${esc(fmtDate(m.d))}</span>
+            <span class="sub">${esc(fmtDate(m.d, m.s))}</span>
           </div>
           <div class="picks-line">
             ${picks.length ? picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))}: ${esc(resolveHeroName(h))}</span>`).join("") : `<span class="sub">멤버 기록 없음</span>`}
@@ -2247,7 +2339,7 @@ function renderAllLog(matches) {
             <span class="sub">상대</span>
             ${enemies.length ? enemies.map(e => `<span class="pick-chip" style="color:var(--loss)">${esc(resolveHeroName(e))}</span>`).join("") : `<span class="sub">기록 없음</span>`}
           </div>
-          ${m.added ? (state.pendingDelete === m.id ? `
+          ${m.added && isAdmin() ? (state.pendingDelete === m.id ? `
             <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px">
               <span class="sub">이 추가 기록을 지울까요?</span>
               <button class="btn-sec" style="color:var(--loss);border-color:var(--loss)" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>
@@ -2397,8 +2489,14 @@ function renderManage() {
     </div>
 
     <div class="card" style="grid-column:1 / -1">
-      <div class="card-title"><span>💾 저장 위치</span><span>localStorage</span></div>
-      <p class="sub" style="margin:0">직접 등록한 영웅·맵은 이 브라우저(앱은 그 앱) 안에만 저장돼. 웹(GitHub Pages)과 설치한 APK는 저장 공간이 따로라서 한쪽에서 등록한 항목은 다른 쪽에 안 보여. 브라우저 데이터를 지우면 등록 목록도 같이 사라지니까 주의!</p>
+      <div class="card-title"><span>💾 저장 위치 · ☁️ 동기화</span><span>localStorage + Neon DB</span></div>
+      <p class="sub" style="margin:0">이 기기(localStorage)에 먼저 저장하고, 관리자로 잠금을 푼 상태에서 서버(Neon DB)에 자동으로 올라가. 그래서 폰 앱·웹이 추가한 판·직접 등록 영웅/맵·역할/이름 변경을 똑같이 봐. 서버가 자고 있거나 오프라인이면 이 기기에만 쌓아 두고, 연결되면 알아서 다시 올려.</p>
+      <div class="sync-bar">
+        <span class="sync-dot" id="syncDot"></span>
+        <span class="sub" id="syncText">아직 서버와 맞춘 적 없음</span>
+        <button class="btn-sec" onclick="refreshFromServer()">🔄 서버와 맞추기</button>
+        <button class="btn-sec" onclick="pushToServer()">⬆️ 이 기기 기록 올리기</button>
+      </div>
     </div>
   </div>`;
 }
@@ -3051,6 +3149,7 @@ window.askReplaceImport = function() {
 window.cancelReplaceImport = function() { window.hideImportConfirm(); };
 
 window.runImport = function(mode) {
+  if (!isAdmin()) { setImpSummary(`<span class="err">🔒 관리자 잠금을 먼저 풀어 줘!</span>`); return; }
   const ta = document.getElementById("impText");
   const res = parseBackupText(ta ? ta.value : "");
   if (!res.ok) { setImpSummary(`<span class="err">⚠️ ${esc(res.error)}</span>`); window.hideImportConfirm(); return; }
@@ -3137,7 +3236,338 @@ window.runImport = function(mode) {
     (replace ? `<br><span class="sub">이전 추가 기록 ${before}건은 지워졌어.</span>` : "") +
     `<br><span class="sub">닫으면 📋 전체 기록에서 확인할 수 있어. OW2.PS(index.html)도 새로 열면 바로 반영돼.</span>`
   );
+  markLocalChange();
   showToast(`📥 복원 완료 — 경기 ${written}건 반영`);
+};
+
+
+// ── 🔐 관리자 모드: 로고(제목) 연속 5번 탭 + PIN ──────────────────────────
+// 기본 화면은 읽기 전용 뷰어. 2초 안에 5번 탭하면 PIN 창이 열리고, 서버가 PIN을 확인해 준 뒤에만
+// 관리자 전용 기능(새 판 기록·맵/영웅 등록·백업·삭제)이 나타난다. PIN은 리뷰 앱과 똑같이 localStorage에 남긴다.
+function isAdmin() { return !!adminPin; }
+
+function applyAdminUI() {
+  const on = isAdmin();
+  document.querySelectorAll("#navTabs .tab[data-admin='1']").forEach(btn => {
+    btn.style.display = on ? "" : "none";
+  });
+  const lock = document.getElementById("adminLockBtn");
+  if (lock) lock.classList.toggle("on", on);
+}
+
+window.lockAdmin = function() {
+  adminPin = "";
+  try { localStorage.removeItem(ADMIN_PIN_KEY); } catch {}
+  if (ADMIN_TABS.includes(state.tab)) {
+    state.tab = "overview";
+    sessionStorage.setItem("ow2_tab", "overview");
+  }
+  applyAdminUI();
+  render();
+  showToast("🔒 관리자 잠금 완료");
+};
+
+window.openPinModal = function() {
+  const modal = document.getElementById("pinModal");
+  if (!modal) return;
+  const inp = document.getElementById("pinInput");
+  if (inp) inp.value = "";
+  const msg = document.getElementById("pinMsg");
+  if (msg) { msg.className = "pin-msg"; msg.textContent = ""; }
+  modal.classList.add("open");
+  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+};
+
+window.closePinModal = function() {
+  const modal = document.getElementById("pinModal");
+  if (modal) modal.classList.remove("open");
+};
+
+async function checkAdminPin(pin) {
+  const res = await fetch(API_BASE + "/api/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Pin": pin },
+    body: "{}"
+  });
+  return res.ok;
+}
+
+window.submitAdminPin = async function() {
+  const inp = document.getElementById("pinInput");
+  const msg = document.getElementById("pinMsg");
+  const pin = (inp ? inp.value : "").trim();
+  if (!pin) { if (msg) { msg.className = "pin-msg err"; msg.textContent = "PIN을 넣어 줘."; } return; }
+  if (msg) { msg.className = "pin-msg"; msg.textContent = "확인 중... (서버가 자는 중이면 조금 걸려)"; }
+  try {
+    if (await checkAdminPin(pin)) {
+      adminPin = pin;
+      try { localStorage.setItem(ADMIN_PIN_KEY, pin); } catch {}
+      window.closePinModal();
+      applyAdminUI();
+      render();
+      showToast("🔓 관리자 모드 열림!");
+      syncAfterUnlock();
+    } else if (msg) {
+      msg.className = "pin-msg err";
+      msg.textContent = "PIN이 틀렸어. 다시 넣어 봐.";
+    }
+  } catch (e) {
+    if (msg) { msg.className = "pin-msg err"; msg.textContent = "서버에 연결하지 못했어. 잠시 뒤 다시 시도해 줘."; }
+  }
+};
+
+// 로고·제목을 2초 안에 5번 탭 → PIN 입력창 (링크 클릭은 그대로 이동)
+(function bindBrandTaps() {
+  const brand = document.getElementById("brandTap");
+  if (!brand) return;
+  let taps = [];
+  brand.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const now = Date.now();
+    taps = taps.filter(t => now - t <= 2000);
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; window.openPinModal(); }
+  });
+})();
+
+// ── ☁️ Neon DB 자동 동기화 ───────────────────────────────────────────────
+// ① localStorage 캐시로 바로(0.1초) 그리고 → ② 뒤에서 GET /api/ow2/load로 서버 최신본과 맞춘다.
+// ③ 이 기기에서 고치면 updated_at + pendingSync를 남기고 POST /api/ow2/save (X-Admin-Pin 사용).
+// ④ 저장이 실패(오프라인·콜드스타트)해도 pendingSync를 유지해 서버 옛 버전이 덮어쓰지 못하게 막는다.
+const SYNC_TS_KEY = "ow2_sync_ts";
+const SYNC_PENDING_KEY = "ow2_pending_sync";
+let applyingRemote = false;    // 서버 최신본을 쓰는 중에는 로컬 변경으로 치지 않는다
+let syncing = false;
+let pulling = false;
+let syncTimer = null;
+let lastPullAt = 0;
+
+function syncTs() { try { return Number(localStorage.getItem(SYNC_TS_KEY) || 0) || 0; } catch (e) { return 0; } }
+function setSyncTs(v) { try { localStorage.setItem(SYNC_TS_KEY, String(Number(v) || 0)); } catch (e) {} }
+function isPendingSync() { try { return localStorage.getItem(SYNC_PENDING_KEY) === "1"; } catch (e) { return false; } }
+function setPendingSync(on) {
+  try { if (on) localStorage.setItem(SYNC_PENDING_KEY, "1"); else localStorage.removeItem(SYNC_PENDING_KEY); } catch (e) {}
+}
+
+function buildSyncPayload() {
+  return {
+    app: "ow2-archive",
+    version: 3,
+    addedMatches: loadAddedMatches(),
+    customHeroes: readCustomHeroes(),
+    customMaps: readCustomMaps(),
+    customSeasons: readCustomSeasons(),
+    heroRoleOverrides: readRoleOverrides(),
+    heroNameOverrides: readNameOverrides()
+  };
+}
+
+function syncPayloadCount(p) {
+  const q = p || {};
+  return (Array.isArray(q.addedMatches) ? q.addedMatches.length : 0)
+    + Object.keys(q.customHeroes || {}).length
+    + Object.keys(q.customMaps || {}).length
+    + (Array.isArray(q.customSeasons) ? q.customSeasons.length : 0)
+    + Object.keys(q.heroRoleOverrides || {}).length
+    + Object.keys(q.heroNameOverrides || {}).length;
+}
+
+// 서버 최신본을 이 기기 저장소에 그대로 반영한다
+function applySyncPayload(payload, serverTs) {
+  const p = payload && typeof payload === "object" ? payload : {};
+  applyingRemote = true;
+  try {
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) drop.push(k);
+    }
+    for (const k of drop) { try { localStorage.removeItem(k); } catch (e) {} }
+    const list = Array.isArray(p.addedMatches) ? p.addedMatches : [];
+    for (const m of list) {
+      if (!m || typeof m !== "object" || !m.id) continue;
+      const rec = Object.assign({}, m, { d: normalizeDate(m.d, m.s) });
+      try { localStorage.setItem(PREFIX + rec.id, JSON.stringify(rec)); } catch (e) {}
+    }
+    writeCustomHeroes(p.customHeroes && typeof p.customHeroes === "object" ? p.customHeroes : {});
+    writeCustomMaps(p.customMaps && typeof p.customMaps === "object" ? p.customMaps : {});
+    writeRoleOverrides(p.heroRoleOverrides && typeof p.heroRoleOverrides === "object" ? p.heroRoleOverrides : {});
+    writeNameOverrides(p.heroNameOverrides && typeof p.heroNameOverrides === "object" ? p.heroNameOverrides : {});
+    writeCustomSeasons(Array.isArray(p.customSeasons) ? p.customSeasons : []);
+    setSyncTs(serverTs || 0);
+  } finally {
+    applyingRemote = false;
+  }
+}
+
+// 이 기기에서 무언가 바뀌면 시각 + pendingSync를 남기고 서버로 밀어 올린다
+function markLocalChange() {
+  if (applyingRemote) return;
+  setSyncTs(Date.now());
+  setPendingSync(true);
+  updateSyncBadge("wait");
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; pushSync(); }, 700);
+}
+
+// 409 Conflict: 서버 최신본 + 이 기기 변경분을 합친다 (경기는 id별 최신 ts, 설정은 이 기기 우선)
+function mergeSyncPayload(serverP, localP) {
+  const sv = serverP && typeof serverP === "object" ? serverP : {};
+  const lo = localP && typeof localP === "object" ? localP : {};
+  const byId = new Map();
+  const put = (m) => {
+    if (!m || typeof m !== "object" || !m.id) return;
+    const key = String(m.id);
+    const prev = byId.get(key);
+    if (!prev || Number(m.ts || 0) >= Number(prev.ts || 0)) byId.set(key, m);
+  };
+  (Array.isArray(sv.addedMatches) ? sv.addedMatches : []).forEach(put);
+  (Array.isArray(lo.addedMatches) ? lo.addedMatches : []).forEach(put);
+  const seasons = [...new Set([
+    ...(Array.isArray(sv.customSeasons) ? sv.customSeasons : []),
+    ...(Array.isArray(lo.customSeasons) ? lo.customSeasons : [])
+  ])].sort((a, b) => a - b);
+  return {
+    app: "ow2-archive",
+    version: 3,
+    addedMatches: [...byId.values()],
+    customHeroes: Object.assign({}, sv.customHeroes || {}, lo.customHeroes || {}),
+    customMaps: Object.assign({}, sv.customMaps || {}, lo.customMaps || {}),
+    customSeasons: seasons,
+    heroRoleOverrides: Object.assign({}, sv.heroRoleOverrides || {}, lo.heroRoleOverrides || {}),
+    heroNameOverrides: Object.assign({}, sv.heroNameOverrides || {}, lo.heroNameOverrides || {})
+  };
+}
+
+async function postSync(payload, ts, force) {
+  const res = await fetch(API_BASE + "/api/ow2/save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
+    body: JSON.stringify({ payload: payload, updated_at: ts, force: !!force })
+  });
+  let body = null;
+  try { body = await res.json(); } catch (e) {}
+  return { status: res.status, ok: res.ok, body: body };
+}
+
+async function pushSync() {
+  if (!isAdmin() || syncing) return false;
+  syncing = true;
+  try {
+    const ts = syncTs() || Date.now();
+    const r = await postSync(buildSyncPayload(), ts, false);
+    if (r.status === 401) {
+      adminPin = "";
+      try { localStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+      applyAdminUI();
+      render();
+      showToast("관리자 PIN이 만료됐어. 로고를 5번 탭해서 다시 열어 줘.");
+      return false;
+    }
+    if (r.status === 409) {
+      const serverPayload = r.body && r.body.server_payload;
+      const serverTs = Number(r.body && r.body.server_updated_at) || 0;
+      const merged = mergeSyncPayload(serverPayload, buildSyncPayload());
+      applySyncPayload(merged, serverTs);
+      setSyncTs(Date.now());
+      setPendingSync(true);
+      refreshCustomData();
+      render();
+      const retry = await postSync(buildSyncPayload(), syncTs(), true);
+      if (retry.ok) {
+        setSyncTs(Number(retry.body && retry.body.updated_at) || syncTs());
+        setPendingSync(false);
+        updateSyncBadge("ok");
+        showToast("☁️ 다른 기기 기록과 합쳐서 저장했어!");
+        return true;
+      }
+      updateSyncBadge("off");
+      return false;
+    }
+    if (!r.ok) { updateSyncBadge("off"); return false; }   // ← pendingSync 유지 (다음에 재전송)
+    setSyncTs(Number(r.body && r.body.updated_at) || ts);
+    setPendingSync(false);
+    updateSyncBadge("ok");
+    return true;
+  } catch (e) {
+    updateSyncBadge("off");   // 오프라인·Render 콜드스타트 → pendingSync 유지
+    return false;
+  } finally {
+    syncing = false;
+  }
+}
+
+async function pullSync() {
+  if (pulling) return false;
+  pulling = true;
+  lastPullAt = Date.now();
+  try {
+    const res = await fetch(API_BASE + "/api/ow2/load", { cache: "no-store" });
+    if (!res.ok) return false;
+    const j = await res.json();
+    if (!j || j.ok !== true) return false;
+    const serverTs = Number(j.updated_at) || 0;
+    const payload = j.payload && typeof j.payload === "object" ? j.payload : null;
+    const localTs = syncTs();
+    // 이 기기에 아직 못 올린 변경분이 있으면 서버 옛 버전이 덮어쓰지 못하게 하고 재전송부터
+    if (isPendingSync()) {
+      if (isAdmin()) return await pushSync();
+      updateSyncBadge("wait");
+      return false;
+    }
+    // 서버가 더 최신일 때만 서버 데이터로 갱신 + 다시 그린다
+    if (payload && serverTs > localTs) {
+      applySyncPayload(payload, serverTs);
+      refreshCustomData();
+      render();
+      updateSyncBadge("ok");
+      showToast("☁️ 다른 기기 기록을 불러왔어!");
+      return true;
+    }
+    // 서버가 비어 있고 이 기기에만 기록이 있으면 이 기기 것을 기준으로 올린다
+    if (!payload && !localTs && syncPayloadCount(buildSyncPayload()) > 0) {
+      setSyncTs(Date.now());
+      setPendingSync(true);
+      updateSyncBadge("wait");
+      if (isAdmin()) return await pushSync();
+      return false;
+    }
+    updateSyncBadge("ok");
+    return false;
+  } catch (e) {
+    updateSyncBadge("off");
+    return false;
+  } finally {
+    pulling = false;
+  }
+}
+
+function syncAfterUnlock() {
+  if (isPendingSync()) pushSync();
+  else pullSync();
+}
+
+function updateSyncBadge(kind) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncText");
+  if (dot) dot.className = "sync-dot " + (kind === "ok" ? "ok" : kind === "wait" ? "wait" : "off");
+  if (txt) txt.textContent =
+    kind === "ok" ? "서버와 맞춰져 있음" :
+    kind === "wait" ? "이 기기 변경분을 올릴 차례 (연결되면 자동 재전송)" :
+    "서버에 아직 못 올림 — 연결되면 자동 재시도";
+}
+
+window.refreshFromServer = async function() {
+  showToast("☁️ 서버 확인 중...");
+  const changed = await pullSync();
+  if (!changed) showToast(isPendingSync() ? "올릴 변경분이 남아 있어 먼저 올릴게" : "이미 최신이야 (서버가 더 새롭지 않음)");
+};
+
+window.pushToServer = async function() {
+  if (!isAdmin()) return;
+  showToast("⬆️ 서버로 올리는 중...");
+  const ok = await pushSync();
+  if (ok) showToast("☁️ 서버에 저장했어!");
 };
 
 document.getElementById("navTabs").addEventListener("click", (e) => {
@@ -3168,7 +3598,37 @@ document.getElementById("heroSubNav").addEventListener("click", (e) => {
   render();
 });
 
+// 처음 화면: 로컬 캐시로 바로 그리고 → 뒤에서 서버 최신본 확인
+applyAdminUI();
+if (ADMIN_TABS.includes(state.tab) && !isAdmin()) {
+  state.tab = "overview";
+  sessionStorage.setItem("ow2_tab", "overview");
+}
 render();
+
+// 저장된 PIN이 아직 유효한지 서버에 조용히 확인 (틀렸으면 잠금)
+(async function bootstrapAdmin() {
+  if (!adminPin) return;
+  try {
+    if (await checkAdminPin(adminPin)) return;
+    adminPin = "";
+    try { localStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+    if (ADMIN_TABS.includes(state.tab)) {
+      state.tab = "overview";
+      sessionStorage.setItem("ow2_tab", "overview");
+    }
+    applyAdminUI();
+    render();
+  } catch (e) {}
+})();
+
+setTimeout(() => { pullSync(); }, 350);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (Date.now() - lastPullAt < 60000) return;   // 앱 전환·뒤로가기 때 1분에 한 번만
+  pullSync();
+});
+window.addEventListener("online", () => { if (isPendingSync()) pushSync(); });
 </script>
 </body>
 </html>

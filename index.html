@@ -244,7 +244,7 @@
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand" onclick="selectedHero=null;render()">
+    <div class="brand" id="brandTap" onclick="selectedHero=null;render()" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer" title="로고를 2초 안에 5번 탭하면 관리자 모드">
       <span class="logo-badge">OW2.PS</span>
       <div>
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
@@ -252,6 +252,12 @@
       </div>
     </div>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()" style="width:130px">
+  </div>
+  <div id="adminBar" style="display:none;max-width:980px;margin:9px auto 0;gap:8px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:11px;font-weight:800;color:var(--ps-cyan)">🔓 관리자</span>
+    <button class="back-btn" style="padding:6px 10px;font-size:12px" onclick="ow2RefreshFromServer()">🔄 서버 최신 불러오기</button>
+    <button class="back-btn" style="padding:6px 10px;font-size:12px" onclick="ow2LockAdmin()">🔒 잠금</button>
+    <span id="ow2SyncMsg" style="font-size:11px;color:var(--muted)"></span>
   </div>
 </header>
 
@@ -289,6 +295,21 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<div id="ow2PinBack" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:120;align-items:center;justify-content:center;padding:14px" onclick="if(event.target===this)ow2ClosePin()">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;width:100%;max-width:420px">
+    <strong style="font-size:15px">🔒 관리자 모드</strong>
+    <div style="font-size:12px;color:var(--muted);margin:5px 0 2px">관리자 PIN을 넣으면 서버 동기화·잠금 도구가 열려. 기본 화면은 보기 전용이야.</div>
+    <input id="ow2PinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="••••"
+           style="width:100%;margin-top:8px;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:20px;letter-spacing:7px;text-align:center;font-weight:700"
+           onkeydown="if(event.key==='Enter')ow2SubmitPin()">
+    <div id="ow2PinMsg" style="font-size:12px;color:var(--muted);margin-top:7px;min-height:16px"></div>
+    <div style="display:flex;gap:8px;margin-top:9px">
+      <button class="back-btn" style="flex:1;padding:10px" onclick="ow2SubmitPin()">잠금 해제</button>
+      <button class="back-btn" style="flex:1;padding:10px" onclick="ow2ClosePin()">취소</button>
+    </div>
+  </div>
+</div>
+
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
@@ -304,7 +325,10 @@ function buildAllMatches(){
     }
     var legacy = JSON.parse(localStorage.getItem("ow2_added_matches")||"[]");
     if (Array.isArray(legacy)) list = list.concat(legacy);
-    return SEED.matches.concat(list);
+    // 날짜는 archive.html과 똑같이 YYYY-MM-DD로 맞춘다 (예전 "09월 21일" → 시즌 기준 연도)
+    return SEED.matches.concat(list).map(function(m){
+      return (m && typeof m === "object") ? Object.assign({}, m, { d: normalizeDate(m.d, m.s) }) : m;
+    });
   } catch(e){ return SEED.matches; }
 }
 let MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = buildAllMatches()));
@@ -1226,6 +1250,188 @@ setInterval(() => {
   adIdx = pickRandomAd();
   renderAd();
 }, 10000);
+
+// ── 날짜: archive.html과 똑같이 YYYY-MM-DD로 통일 (0시즌 = 2025년, 그 외 = 2026년)
+function pad2(n){ return String(n).padStart(2, "0"); }
+function normalizeDate(value, season){
+  const s = String(value == null ? "" : value).trim();
+  if (!s) return "";
+  let m = s.match(/^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+  if (m) return m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+  m = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (!m) m = s.match(/^(\d{1,2})\s*[/.]\s*(\d{1,2})$/);
+  if (m) {
+    const year = Number(season) === 0 ? 2025 : 2026;
+    return year + "-" + pad2(m[1]) + "-" + pad2(m[2]);
+  }
+  return s;
+}
+
+// ── 🔐 관리자 모드: 로고 2초 안 5번 탭 + PIN (archive.html과 같은 PIN·같은 저장 키)
+// OW2.PS는 보기 전용 화면이라, 관리자 모드에서만 서버 동기화·잠금 도구가 나타난다.
+const OW2_API = "https://my-reviews-yev9.onrender.com";
+const OW2_PIN_KEY = "ow2_admin_pin";
+let ow2Pin = "";
+try { ow2Pin = localStorage.getItem(OW2_PIN_KEY) || ""; } catch (e) {}
+
+function ow2IsAdmin(){ return !!ow2Pin; }
+function ow2SyncTs(){ try { return Number(localStorage.getItem("ow2_sync_ts") || 0) || 0; } catch (e) { return 0; } }
+function ow2Pending(){ try { return localStorage.getItem("ow2_pending_sync") === "1"; } catch (e) { return false; } }
+
+function ow2SetMsg(t){
+  const el = document.getElementById("ow2SyncMsg");
+  if (el) el.textContent = t || "";
+}
+
+function ow2ApplyAdminUI(){
+  const bar = document.getElementById("adminBar");
+  if (bar) bar.style.display = ow2IsAdmin() ? "flex" : "none";
+}
+
+window.ow2OpenPin = function(){
+  const back = document.getElementById("ow2PinBack");
+  if (!back) return;
+  const inp = document.getElementById("ow2PinInput");
+  if (inp) inp.value = "";
+  const msg = document.getElementById("ow2PinMsg");
+  if (msg) { msg.style.color = "var(--muted)"; msg.textContent = ""; }
+  back.style.display = "flex";
+  setTimeout(function(){ try { inp.focus(); } catch (e) {} }, 60);
+};
+
+window.ow2ClosePin = function(){
+  const back = document.getElementById("ow2PinBack");
+  if (back) back.style.display = "none";
+};
+
+async function ow2CheckPin(pin){
+  const res = await fetch(OW2_API + "/api/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Pin": pin },
+    body: "{}"
+  });
+  return res.ok;
+}
+
+window.ow2SubmitPin = async function(){
+  const inp = document.getElementById("ow2PinInput");
+  const msg = document.getElementById("ow2PinMsg");
+  const pin = (inp ? inp.value : "").trim();
+  if (!pin) { if (msg) { msg.style.color = "var(--loss)"; msg.textContent = "PIN을 넣어 줘."; } return; }
+  if (msg) { msg.style.color = "var(--muted)"; msg.textContent = "확인 중... (서버가 자는 중이면 조금 걸려)"; }
+  try {
+    if (await ow2CheckPin(pin)) {
+      ow2Pin = pin;
+      try { localStorage.setItem(OW2_PIN_KEY, pin); } catch (e) {}
+      window.ow2ClosePin();
+      ow2ApplyAdminUI();
+      ow2SetMsg("관리자 모드 열림");
+      ow2Pull(true);
+    } else if (msg) {
+      msg.style.color = "var(--loss)";
+      msg.textContent = "PIN이 틀렸어. 다시 넣어 봐.";
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = "var(--loss)"; msg.textContent = "서버에 연결하지 못했어. 잠시 뒤 다시 시도해 줘."; }
+  }
+};
+
+window.ow2LockAdmin = function(){
+  ow2Pin = "";
+  try { localStorage.removeItem(OW2_PIN_KEY); } catch (e) {}
+  ow2ApplyAdminUI();
+  ow2SetMsg("");
+};
+
+// 로고 5번 탭 (2초 안)
+(function bindBrandTaps(){
+  const brand = document.getElementById("brandTap");
+  if (!brand) return;
+  let taps = [];
+  brand.addEventListener("click", function(){
+    const now = Date.now();
+    taps = taps.filter(function(t){ return now - t <= 2000; });
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; window.ow2OpenPin(); }
+  });
+})();
+
+// ── ☁️ 서버(Neon DB) 최신본 읽기 — 이 페이지는 저장을 하지 않는다
+function ow2ApplyPayload(p, serverTs){
+  const o = p && typeof p === "object" ? p : {};
+  try {
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf("ow2_add_") === 0) drop.push(k);
+    }
+    for (const k of drop) localStorage.removeItem(k);
+    (Array.isArray(o.addedMatches) ? o.addedMatches : []).forEach(function(m){
+      if (!m || !m.id) return;
+      localStorage.setItem("ow2_add_" + m.id, JSON.stringify(Object.assign({}, m, { d: normalizeDate(m.d, m.s) })));
+    });
+    const putObj = function(key, v){
+      if (v && typeof v === "object" && Object.keys(v).length) localStorage.setItem(key, JSON.stringify(v));
+      else localStorage.removeItem(key);
+    };
+    putObj("ow2_custom_heroes", o.customHeroes);
+    putObj("ow2_custom_maps", o.customMaps);
+    putObj("ow2_hero_role_overrides", o.heroRoleOverrides);
+    putObj("ow2_hero_name_overrides", o.heroNameOverrides);
+    if (Array.isArray(o.customSeasons) && o.customSeasons.length) localStorage.setItem("ow2_custom_seasons", JSON.stringify(o.customSeasons));
+    else localStorage.removeItem("ow2_custom_seasons");
+    localStorage.setItem("ow2_sync_ts", String(Number(serverTs) || 0));
+  } catch (e) {}
+}
+
+function ow2Reload(){
+  MATCHES = buildAllMatches();
+  window.__ALL_MATCHES__ = MATCHES;
+  HERO_NAME_OVERRIDES = buildHeroNameOverrides();
+  HERO_ROLE = buildHeroRole();
+  liveStoreSig = liveStoreSignature();
+  render();
+}
+
+async function ow2Pull(showResult){
+  try {
+    const res = await fetch(OW2_API + "/api/ow2/load", { cache: "no-store" });
+    if (!res.ok) { if (showResult) ow2SetMsg("서버 응답 " + res.status); return false; }
+    const j = await res.json();
+    if (!j || j.ok !== true) return false;
+    const serverTs = Number(j.updated_at) || 0;
+    const p = j.payload && typeof j.payload === "object" ? j.payload : null;
+    if (ow2Pending()) { if (showResult) ow2SetMsg("이 기기에 아직 안 올린 변경이 있어 (기록보관소에서 올려 줘)"); return false; }
+    if (p && serverTs > ow2SyncTs()) {
+      ow2ApplyPayload(p, serverTs);
+      ow2Reload();
+      ow2SetMsg("서버 최신본으로 맞췄어");
+      return true;
+    }
+    if (showResult) ow2SetMsg(serverTs ? "이미 서버 최신본이야" : "서버에 저장된 추가 기록이 없어");
+    return false;
+  } catch (e) {
+    if (showResult) ow2SetMsg("서버에 연결하지 못했어");
+    return false;
+  }
+}
+
+window.ow2RefreshFromServer = function(){ ow2SetMsg("서버 확인 중..."); ow2Pull(true); };
+
+// 저장된 PIN이 아직 유효한지 조용히 확인 (틀렸으면 관리자 모드 닫기)
+(async function ow2BootstrapAdmin(){
+  if (!ow2Pin) { ow2ApplyAdminUI(); return; }
+  ow2ApplyAdminUI();
+  try {
+    if (await ow2CheckPin(ow2Pin)) return;
+    ow2Pin = "";
+    try { localStorage.removeItem(OW2_PIN_KEY); } catch (e) {}
+    ow2ApplyAdminUI();
+  } catch (e) {}
+})();
+
+ow2ApplyAdminUI();
+setTimeout(function(){ ow2Pull(false); }, 450);
 
 render();
 </script>

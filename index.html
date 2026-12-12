@@ -398,7 +398,7 @@ function liveStoreSignature(){
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k) continue;
-      if (k.indexOf("ow2_add_") === 0 || k === "ow2_added_matches" || k === "ow2_custom_heroes" || k === "ow2_custom_maps" || k === "ow2_hero_role_overrides" || k === "ow2_hero_name_overrides") {
+      if (k.indexOf("ow2_add_") === 0 || k === "ow2_added_matches" || k === "ow2_custom_heroes" || k === "ow2_custom_maps" || k === "ow2_custom_seasons" || k === "ow2_hero_role_overrides" || k === "ow2_hero_name_overrides") {
         parts.push(k + "=" + localStorage.getItem(k));
       }
     }
@@ -428,6 +428,15 @@ document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "visible") reloadLiveStore();
 });
 const MEMBER_LABEL = Object.fromEntries(SEED.members.map(m => [m.id, m.label]));
+
+// 화면에 넣는 사용자 입력(직접 등록한 영웅·맵 이름 등)을 안전하게 만든다.
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+// onclick="... '값' ..." 안에 들어가는 값용 (따옴표·역슬래시 이스케이프)
+function jsq(s) {
+  return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
 
 let viewTab = "hero";
 let fRole = "전체";
@@ -904,7 +913,7 @@ function renderHeroDetail(heroName, ms, tableRows) {
     const wr = x.w / x.g * 100;
     return `
       <div class="mini-row">
-        <div><b>${x.name}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
+        <div><b>${esc(x.name)}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="bar-bg"><div class="bar-fg" style="width:${wr.toFixed(0)}%;background:${color || (wr>=55?'#38bdf8':wr<48?'#f43f5e':'#94a3b8')}"></div></div>
           <span class="num ${wrCls(wr)}" style="min-width:44px;text-align:right">${wr.toFixed(1)}%</span>
@@ -1062,7 +1071,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
     const wr = x.w / x.g * 100;
     return `
       <div class="mini-row">
-        <div><b>${x.name}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
+        <div><b>${esc(x.name)}</b> <span style="color:var(--muted);font-size:11px">(${x.w}승 ${x.g - x.w}패)</span></div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="bar-bg"><div class="bar-fg" style="width:${wr.toFixed(0)}%;background:${color || (wr>=55?'#38bdf8':wr<48?'#f43f5e':'#94a8b8')}"></div></div>
           <span class="num ${wrCls(wr)}" style="min-width:44px;text-align:right">${wr.toFixed(1)}%</span>
@@ -1077,7 +1086,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
         <div style="display:flex;align-items:center;gap:10px">
           <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
           <div>
-            <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${row.memLabel} · ${row.hero}</div>
+            <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${esc(row.memLabel)} · ${esc(row.hero)}</div>
             <div style="font-size:12px;color:var(--muted)">${row.role} · ${fSeason === "all" ? "전체 시즌" : "시즌 " + fSeason}</div>
           </div>
         </div>
@@ -1183,10 +1192,10 @@ function render() {
             </thead>
             <tbody>
               ${mhRows.map((r, i) => `
-                <tr onclick="selectedMemberHero='${r.key.replace(/'/g,"\\'")}';render()">
+                <tr onclick="selectedMemberHero='${jsq(r.key)}';render()">
                   <td class="c num" style="color:var(--muted)">${i + 1}</td>
                   <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
-                  <td><span class="role-dot r-${r.role}"></span><span style="color:var(--muted);font-size:11.5px;margin-right:4px">${r.memLabel}</span><b>${r.hero}</b></td>
+                  <td><span class="role-dot r-${r.role}"></span><span style="color:var(--muted);font-size:11.5px;margin-right:4px">${esc(r.memLabel)}</span><b>${esc(r.hero)}</b></td>
                   <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
                   <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
                   <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
@@ -1229,10 +1238,10 @@ function render() {
           </thead>
           <tbody>
             ${rows.map((r, i) => `
-              <tr onclick="selectedHero='${r.hero.replace(/'/g,"\\'")}';render()">
+              <tr onclick="selectedHero='${jsq(r.hero)}';render()">
                 <td class="c num" style="color:var(--muted)">${i + 1}</td>
                 <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
-                <td><span class="role-dot r-${r.role}"></span><b>${r.hero}</b></td>
+                <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></td>
                 <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
                 <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
                 <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
@@ -1304,8 +1313,29 @@ window.ow2ClosePin = function(){
   if (back) back.style.display = "none";
 };
 
+// 콜드스타트(Render 무료 플랜 슬립) 대비: 타임아웃 + 1회 재시도
+async function fetchWithRetry(url, opts, timeoutMs, retries) {
+  const t = timeoutMs || 25000;
+  const n = retries === undefined ? 1 : retries;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= n; attempt++) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), t) : null;
+    try {
+      const res = await fetch(url, Object.assign({}, opts || {}, ctrl ? { signal: ctrl.signal } : {}));
+      if (tid) clearTimeout(tid);
+      return res;
+    } catch (e) {
+      if (tid) clearTimeout(tid);
+      lastErr = e;
+      if (attempt < n) await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+  throw lastErr || new Error("network_error");
+}
+
 async function ow2CheckPin(pin){
-  const res = await fetch(OW2_API + "/api/auth", {
+  const res = await fetchWithRetry(OW2_API + "/api/auth", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Admin-Pin": pin },
     body: "{}"
@@ -1358,7 +1388,10 @@ window.ow2LockAdmin = function(){
 
 // ── ☁️ 서버(Neon DB) 최신본 읽기 — 이 페이지는 저장을 하지 않는다
 function ow2ApplyPayload(p, serverTs){
-  const o = p && typeof p === "object" ? p : {};
+  // 서버 응답이 비었거나 깨졌으면 로컬 기록을 지우지 않는다 (데이터 유실 방지)
+  if (!p || typeof p !== "object" || Array.isArray(p) || !Array.isArray(p.addedMatches)) return false;
+  const o = p;
+  const deleted = new Set((Array.isArray(o.deletedMatches) ? o.deletedMatches : []).map(String));
   try {
     const drop = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -1366,8 +1399,8 @@ function ow2ApplyPayload(p, serverTs){
       if (k && k.indexOf("ow2_add_") === 0) drop.push(k);
     }
     for (const k of drop) localStorage.removeItem(k);
-    (Array.isArray(o.addedMatches) ? o.addedMatches : []).forEach(function(m){
-      if (!m || !m.id) return;
+    o.addedMatches.forEach(function(m){
+      if (!m || !m.id || deleted.has(String(m.id))) return;
       localStorage.setItem("ow2_add_" + m.id, JSON.stringify(Object.assign({}, m, { d: normalizeDate(m.d, m.s) })));
     });
     const putObj = function(key, v){
@@ -1381,7 +1414,8 @@ function ow2ApplyPayload(p, serverTs){
     if (Array.isArray(o.customSeasons) && o.customSeasons.length) localStorage.setItem("ow2_custom_seasons", JSON.stringify(o.customSeasons));
     else localStorage.removeItem("ow2_custom_seasons");
     localStorage.setItem("ow2_sync_ts", String(Number(serverTs) || 0));
-  } catch (e) {}
+  } catch (e) { return false; }
+  return true;
 }
 
 function ow2Reload(){
@@ -1395,7 +1429,7 @@ function ow2Reload(){
 
 async function ow2Pull(showResult){
   try {
-    const res = await fetch(OW2_API + "/api/ow2/load", { cache: "no-store" });
+    const res = await fetchWithRetry(OW2_API + "/api/ow2/load", { cache: "no-store" }, 25000, 1);
     if (!res.ok) { if (showResult) ow2SetMsg("서버 응답 " + res.status); return false; }
     const j = await res.json();
     if (!j || j.ok !== true) return false;

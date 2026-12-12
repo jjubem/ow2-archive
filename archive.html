@@ -766,6 +766,25 @@ function loadAddedMatches() {
   return list;
 }
 
+function readDeletedIds() {
+  try {
+    const v = JSON.parse(localStorage.getItem(DELETED_KEY) || "[]");
+    if (!Array.isArray(v)) return [];
+    return [...new Set(v.filter(x => typeof x === "string" && x))];
+  } catch { return []; }
+}
+
+function writeDeletedIds(arr) {
+  try { localStorage.setItem(DELETED_KEY, JSON.stringify([...new Set(arr || [])])); } catch {}
+}
+
+function addDeletedId(id) {
+  const key = String(id == null ? "" : id);
+  if (!key) return;
+  const ids = readDeletedIds();
+  if (!ids.includes(key)) { ids.push(key); writeDeletedIds(ids); }
+}
+
 function getAllMatches() {
   return [...SEED.matches, ...loadAddedMatches()];
 }
@@ -1252,7 +1271,7 @@ function renderCounter(matches, st) {
         <label>상대 팀에 나온 영웅 고르기</label>
         <div style="display:flex;gap:8px;align-items:center">
           <select id="counterSel" onchange="setFilter('counterHero', this.value)" style="flex:1">
-            ${enemyList.map(e => `<option value="${e}" ${e===target?'selected':''}>${e} (${enemyCounts[e].t}판 · 우리 승률 ${pct(enemyCounts[e].w, enemyCounts[e].t)})</option>`).join("")}
+            ${enemyList.map(e => `<option value="${esc(e)}" ${e===target?'selected':''}>${esc(e)} (${enemyCounts[e].t}판 · 우리 승률 ${pct(enemyCounts[e].w, enemyCounts[e].t)})</option>`).join("")}
           </select>
           <button class="btn" style="width:auto;padding:10px 14px;font-size:13px" onclick="setFilter('counterHero', document.getElementById('counterSel').value)">🔄 조회</button>
         </div>
@@ -1261,20 +1280,20 @@ function renderCounter(matches, st) {
 
     <div class="grid grid-2">
       <div class="card">
-        <div class="card-title"><span>✅ ${target} 잘 잡는 우리 픽 (4판+)</span><span>TOP ${best.length}</span></div>
+        <div class="card-title"><span>✅ ${esc(target)} 잘 잡는 우리 픽 (4판+)</span><span>TOP ${best.length}</span></div>
         ${best.map(x => `
           <div class="bar-row">
-            <div class="bar-label">${mLabel(x.mid)} · ${x.hero}</div>
+            <div class="bar-label">${esc(mLabel(x.mid))} · ${esc(x.hero)}</div>
             <div class="bar-track"><div class="bar-fill good" style="width:${(x.w/x.t*100).toFixed(0)}%"></div></div>
             <div class="bar-val"><strong>${pct(x.w,x.t)}</strong> (${x.t})</div>
           </div>
         `).join("") || `<div class="sub">4판 이상 표본이 아직 부족해요.</div>`}
       </div>
       <div class="card">
-        <div class="card-title"><span>⚠️ ${target} 상대로 말리는 픽 (4판+)</span><span>주의</span></div>
+        <div class="card-title"><span>⚠️ ${esc(target)} 상대로 말리는 픽 (4판+)</span><span>주의</span></div>
         ${worst.map(x => `
           <div class="bar-row">
-            <div class="bar-label">${mLabel(x.mid)} · ${x.hero}</div>
+            <div class="bar-label">${esc(mLabel(x.mid))} · ${esc(x.hero)}</div>
             <div class="bar-track"><div class="bar-fill bad" style="width:${(x.w/x.t*100).toFixed(0)}%"></div></div>
             <div class="bar-val"><strong>${pct(x.w,x.t)}</strong> (${x.t})</div>
           </div>
@@ -1312,9 +1331,9 @@ function renderMaps(matches, st) {
   return `
   <div class="grid">
     <div class="card">
-      <div class="card-title"><span>🗺️ ${sel} 필승 픽 리포트</span><span>${selStats.t}판 · ${pct(selStats.w, selStats.t)}</span></div>
+      <div class="card-title"><span>🗺️ ${esc(sel)} 필승 픽 리포트</span><span>${selStats.t}판 · ${pct(selStats.w, selStats.t)}</span></div>
       <div class="picks-line">
-        ${memBest.map(x => `<span class="pick-chip"><strong>${x.label}</strong>: ${x.top ? `${x.top.h} ${pct(x.top.w, x.top.t)} (${x.top.t})` : "기록 없음"}</span>`).join("")}
+        ${memBest.map(x => `<span class="pick-chip"><strong>${esc(x.label)}</strong>: ${x.top ? `${esc(x.top.h)} ${pct(x.top.w, x.top.t)} (${x.top.t})` : "기록 없음"}</span>`).join("")}
       </div>
     </div>
 
@@ -1328,8 +1347,8 @@ function renderMaps(matches, st) {
         ).join("")}
       </div>
       ${allMaps.map(x => `
-        <div class="bar-row" style="cursor:pointer;${x.name===sel?'background:var(--accent-dim);padding:6px;border-radius:8px;':''}" onclick="setFilter('selectedMap','${x.name}')">
-          <div class="bar-label">${x.name}</div>
+        <div class="bar-row" style="cursor:pointer;${x.name===sel?'background:var(--accent-dim);padding:6px;border-radius:8px;':''}" onclick="setFilter('selectedMap','${jsq(x.name)}')">
+          <div class="bar-label">${esc(x.name)}</div>
           <div class="bar-track"><div class="bar-fill ${x.wr>=0.58?'good':x.wr<0.45?'bad':''}" style="width:${(x.wr*100).toFixed(0)}%"></div></div>
           <div class="bar-val"><strong>${pct(x.w,x.t)}</strong> (${x.t})</div>
         </div>
@@ -1534,7 +1553,7 @@ function renderSynergy(matches, st) {
           <div class="match-top">
             <div>
               <span class="res-pill ${m.w?'w':'l'}">${m.w?'승리':'패배'}</span>
-              <strong style="margin-left:6px">${m.m || '맵 미입력'}</strong>
+              <strong style="margin-left:6px">${esc(m.m || '맵 미입력')}</strong>
             </div>
             <span class="sub">${esc(fmtDate(m.d, m.s))}</span>
           </div>
@@ -1564,7 +1583,7 @@ function renderOverview(matches, st) {
         <div class="kpi"><div class="v" style="color:var(--loss)">${st.losses}</div><div class="k">패배</div></div>
       </div>
       <div class="form-strip">
-        ${recent.map(m => `<div class="dot ${m.w ? 'w' : 'l'}" title="${m.d} ${m.m}">${m.w ? 'W' : 'L'}</div>`).join("")}
+        ${recent.map(m => `<div class="dot ${m.w ? 'w' : 'l'}" title="${esc(m.d)} ${esc(m.m)}">${m.w ? 'W' : 'L'}</div>`).join("")}
       </div>
     </div>
 
@@ -1618,7 +1637,7 @@ function renderTier(st) {
         <div class="rank-num">${x.rank}</div>
         <div class="tbadge t-${x.grade}">${x.grade}</div>
         <div style="font-weight:700;font-size:13px">${x.memberLabel}</div>
-        <div><span class="role-tag r-${x.role}">${x.role}</span><strong>${x.hero}</strong></div>
+        <div><span class="role-tag r-${x.role}">${x.role}</span><strong>${esc(x.hero)}</strong></div>
         <div class="bar-val"><strong>${(x.wr*100).toFixed(1)}%</strong> (${x.w}/${x.t})</div>
         <div class="bar-val">${x.score.toFixed(1)}</div>
       </div>
@@ -1743,7 +1762,7 @@ function renderMembers(matches, st) {
         <span class="sub">${statTxt}</span>
       </div>
       <div style="font-size:16px;font-weight:800;margin-bottom:4px">
-        ${heroObj ? `<span class="role-tag r-${heroObj.role}">${heroObj.role}</span>${heroObj.hero}` : "-"}
+        ${heroObj ? `<span class="role-tag r-${heroObj.role}">${heroObj.role}</span>${esc(heroObj.hero)}` : "-"}
       </div>
       <div class="sub" style="color:var(--text);opacity:0.86;font-size:12px">${comment}</div>
     </div>`;
@@ -1782,12 +1801,12 @@ function renderMembers(matches, st) {
         <div class="match-top">
           <div>
             <span class="res-pill ${m.w?'w':'l'}">${m.w?'승리':'패배'}</span>
-            <strong style="margin-left:6px">${m.m || '맵 미입력'}</strong>
-            ${m.sd ? `<span class="sub">· ${m.sd}</span>` : ""}
+            <strong style="margin-left:6px">${esc(m.m || '맵 미입력')}</strong>
+            ${m.sd ? `<span class="sub">· ${esc(m.sd)}</span>` : ""}
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <span class="sub">${esc(fmtDate(m.d, m.s))}</span>
-            ${m.added ? `<button class="btn-sec" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>` : ""}
+            ${(m.added && isAdmin()) ? `<button class="btn-sec" onclick="deleteMatch('${jsq(m.id)}')">삭제</button>` : ""}
           </div>
         </div>
         <div class="picks-line">
@@ -1947,6 +1966,7 @@ window.saveNewMatch = function() {
 window.deleteMatch = function(id) {
   if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   localStorage.removeItem(PREFIX + id);
+  addDeletedId(id);   // 다른 기기·서버에서 되살아나지 않게 삭제 표시를 남긴다
   markLocalChange();
   state.pendingDelete = "";
   showToast("기록 삭제됨");
@@ -1959,6 +1979,7 @@ window.setFilter = function(key, val) {
 };
 
 window.exportCSV = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const all = getAllMatches();
   const rows = [["날짜","결과","맵","공수",...SEED.members.map(m => m.label)]];
   for (const m of all) {
@@ -2157,7 +2178,7 @@ function renderSeasons(matches, st) {
         const gw = gm.filter(m => m.w).length;
         const mwr = gw / gm.length * 100;
         const mst = st.memberStats[mem.id];
-        const allMwr = mst && mst.total ? (mst.wins / mst.total * 100) : mwr;
+        const allMwr = mst && mst.t ? (mst.w / mst.t * 100) : mwr;
         const md = mwr - allMwr;
         return `<span class="tag">${mem.label} <b>${mwr.toFixed(1)}%</b> (${gw}/${gm.length}, ${md >= 0 ? '+' : ''}${md.toFixed(1)}%p)</span>`;
       }).filter(Boolean).join("");
@@ -2535,6 +2556,7 @@ window.cancelDeleteMatch = function() {
 };
 
 window.addCustomHero = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const nameEl = document.getElementById("newHeroName");
   const roleEl = document.getElementById("newHeroRole");
   const name = (nameEl.value || "").trim().replace(/\s+/g, " ");
@@ -2562,6 +2584,7 @@ window.cancelRemoveHero = function() {
 };
 
 window.removeCustomHero = function(name) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const cur = readCustomHeroes();
   if (!(name in cur)) { state.confirmHero = ""; render(); return; }
   delete cur[name];
@@ -2574,6 +2597,7 @@ window.removeCustomHero = function(name) {
 };
 
 window.addCustomMap = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const nameEl = document.getElementById("newMapName");
   const modeEl = document.getElementById("newMapMode");
   const name = (nameEl.value || "").trim().replace(/\s+/g, " ");
@@ -2599,6 +2623,7 @@ window.cancelRemoveMap = function() {
 };
 
 window.removeCustomMap = function(name) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const cur = readCustomMaps();
   if (!(name in cur)) { state.confirmMap = ""; render(); return; }
   delete cur[name];
@@ -2628,6 +2653,7 @@ window.setRoleListRole = function(r) {
 };
 
 window.setHeroRole = function(name, role) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const orig = originalHeroName(name);
   const baseRole = baseHeroRoles()[orig];
   if (baseRole === undefined) { showToast("등록되지 않은 영웅이야"); return; }
@@ -2645,6 +2671,7 @@ window.setHeroRole = function(name, role) {
 };
 
 window.resetHeroRole = function(name) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const orig = originalHeroName(name);
   const ov = readRoleOverrides();
   if (!(orig in ov) && !(name in ov)) { render(); return; }
@@ -2661,6 +2688,7 @@ window.resetHeroRole = function(name) {
 // ── ✏️ 영웅 이름 변경 (ow2_hero_name_overrides)
 // 기록에는 원래 이름이 남고, 화면·집계에서만 바뀐 이름을 쓴다.
 window.renameHero = function(orig, rawValue) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const name = String(orig == null ? "" : orig).trim();
   const base = baseHeroRoles();
   if (!(name in base)) { showToast("등록되지 않은 영웅이야"); return; }
@@ -2690,6 +2718,7 @@ window.renameHero = function(orig, rawValue) {
 };
 
 window.resetHeroName = function(orig) {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const name = String(orig == null ? "" : orig).trim();
   const cur = readNameOverrides();
   if (!(name in cur)) { render(); return; }
@@ -2704,6 +2733,7 @@ window.resetHeroName = function(orig) {
 };
 
 window.askResetAllRoles = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   state.confirmResetRoles = true;
   render();
 };
@@ -2714,6 +2744,7 @@ window.cancelResetAllRoles = function() {
 };
 
 window.resetAllRoles = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const n = Object.keys(readRoleOverrides()).length;
   writeRoleOverrides({});
   state.confirmResetRoles = false;
@@ -2739,7 +2770,8 @@ function buildBackupPayload() {
     customMaps: readCustomMaps(),
     customSeasons: readCustomSeasons(),
     heroRoleOverrides: readRoleOverrides(),
-    heroNameOverrides: readNameOverrides()
+    heroNameOverrides: readNameOverrides(),
+    deletedMatches: readDeletedIds()
   };
 }
 
@@ -2854,6 +2886,7 @@ window.shareExportFile = async function() {
 // 안드로이드 WebView은 a.download가 조용히 무시되므로 가짜 저장 토스트를 보여 주지 않는다.
 // 안드로이드/앱에서는 누르는 즉시 네이티브 공유 시트(카톡·메일·드라이브 등)를 연다.
 window.exportJSON = async function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   let payload;
   try { payload = buildBackupPayload(); } catch { showToast("백업 만들기에 실패했어 — 다시 시도해 줘"); return; }
   const text = JSON.stringify(payload, null, 2);
@@ -3089,6 +3122,7 @@ function describeParsed(res) {
 }
 
 window.openImportModal = function() {
+  if (!isAdmin()) { showToast("🔒 관리자 잠금을 먼저 풀어 줘!"); return; }
   const modal = document.getElementById("impModal");
   if (!modal) return;
   const fileEl = document.getElementById("impFile");
@@ -3166,22 +3200,19 @@ window.runImport = function(mode) {
       }
       for (const k of drop) localStorage.removeItem(k);
       localStorage.removeItem("ow2_added_matches"); // 예전 형식도 같이 정리
+      writeDeletedIds([]);
     }
+    // 중복은 경기 id로만 판단한다 (같은 시각·맵·승패의 다른 판을 잘못 건너뛰지 않게)
     const existingIds = new Set();
-    const existingSigs = new Set();
     if (!replace) {
-      for (const m of loadAddedMatches()) {
-        existingIds.add(String(m.id));
-        existingSigs.add(String(m.ts || "") + "|" + String(m.m || "") + "|" + String(m.w == null ? "" : m.w) + "|" + String(m.d || ""));
-      }
+      for (const m of loadAddedMatches()) existingIds.add(String(m.id));
     }
+    for (const id of readDeletedIds()) existingIds.add(String(id));
     for (const m of res.addedMatches) {
-      const key = PREFIX + m.id;
-      const sig = String(m.ts || "") + "|" + String(m.m || "") + "|" + String(m.w == null ? "" : m.w) + "|" + String(m.d || "");
-      if (!replace && (existingIds.has(String(m.id)) || existingSigs.has(sig))) { skippedDup++; continue; }
-      localStorage.setItem(key, JSON.stringify(m));
-      existingIds.add(String(m.id));
-      existingSigs.add(sig);
+      const mId = String(m.id);
+      if (!replace && existingIds.has(mId)) { skippedDup++; continue; }
+      localStorage.setItem(PREFIX + mId, JSON.stringify(m));
+      existingIds.add(mId);
       written++;
     }
   } catch (e) {
@@ -3283,12 +3314,33 @@ window.closePinModal = function() {
   if (modal) modal.classList.remove("open");
 };
 
+// 콜드스타트(Render 무료 플랜 슬립) 대비: 타임아웃 + 1회 재시도
+async function fetchWithRetry(url, opts, timeoutMs, retries) {
+  const t = timeoutMs || 25000;
+  const n = retries === undefined ? 1 : retries;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= n; attempt++) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), t) : null;
+    try {
+      const res = await fetch(url, Object.assign({}, opts || {}, ctrl ? { signal: ctrl.signal } : {}));
+      if (tid) clearTimeout(tid);
+      return res;
+    } catch (e) {
+      if (tid) clearTimeout(tid);
+      lastErr = e;
+      if (attempt < n) await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+  throw lastErr || new Error("network_error");
+}
+
 async function checkAdminPin(pin) {
-  const res = await fetch(API_BASE + "/api/auth", {
+  const res = await fetchWithRetry(API_BASE + "/api/auth", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Admin-Pin": pin },
     body: "{}"
-  });
+  }, 25000, 1);
   return res.ok;
 }
 
@@ -3334,6 +3386,8 @@ window.submitAdminPin = async function() {
 // ① localStorage 캐시로 바로(0.1초) 그리고 → ② 뒤에서 GET /api/ow2/load로 서버 최신본과 맞춘다.
 // ③ 이 기기에서 고치면 updated_at + pendingSync를 남기고 POST /api/ow2/save (X-Admin-Pin 사용).
 // ④ 저장이 실패(오프라인·콜드스타트)해도 pendingSync를 유지해 서버 옛 버전이 덮어쓰지 못하게 막는다.
+// 기기에서 지운 추가 기록의 id 목록 — 동기화 병합 때 서버 쪽 기록이 되살아나지 않게 한다.
+const DELETED_KEY = "ow2_deleted_matches";
 const SYNC_TS_KEY = "ow2_sync_ts";
 const SYNC_PENDING_KEY = "ow2_pending_sync";
 let applyingRemote = false;    // 서버 최신본을 쓰는 중에는 로컬 변경으로 치지 않는다
@@ -3359,7 +3413,8 @@ function buildSyncPayload() {
     customMaps: readCustomMaps(),
     customSeasons: readCustomSeasons(),
     heroRoleOverrides: readRoleOverrides(),
-    heroNameOverrides: readNameOverrides()
+    heroNameOverrides: readNameOverrides(),
+    deletedMatches: readDeletedIds()
   };
 }
 
@@ -3373,9 +3428,35 @@ function syncPayloadCount(p) {
     + Object.keys(q.heroNameOverrides || {}).length;
 }
 
-// 서버 최신본을 이 기기 저장소에 그대로 반영한다
+// 서버에서 온 설정 값 정화 — 역할은 3종만, 이름·맵은 문자열만 받는다.
+function sanitizeRoleMap(v) {
+  const out = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  for (const [k, role] of Object.entries(v)) {
+    const name = String(k == null ? "" : k).trim();
+    if (name && ROLES.includes(role)) out[name] = role;
+  }
+  return out;
+}
+
+function sanitizeTextMap(v, limit) {
+  const out = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  for (const [k, val] of Object.entries(v)) {
+    const name = String(k == null ? "" : k).trim();
+    const text = String(val == null ? "" : val).trim().replace(/\s+/g, " ");
+    if (name && text) out[name] = limit ? text.slice(0, limit) : text;
+  }
+  return out;
+}
+
+// 서버 최신본을 이 기기 저장소에 그대로 반영한다.
+// 서버 응답이 망가졌거나 비어 있으면 로컬 기록을 지우지 않고 그대로 둔다(데이터 유실 방지).
 function applySyncPayload(payload, serverTs) {
-  const p = payload && typeof payload === "object" ? payload : {};
+  const p = payload && typeof payload === "object" && !Array.isArray(payload) ? payload : null;
+  if (!p || !Array.isArray(p.addedMatches)) return false;
+  const deleted = new Set((Array.isArray(p.deletedMatches) ? p.deletedMatches : []).map(String));
+  const keepDeleted = readDeletedIds();
   applyingRemote = true;
   try {
     const drop = [];
@@ -3384,21 +3465,23 @@ function applySyncPayload(payload, serverTs) {
       if (k && k.startsWith(PREFIX)) drop.push(k);
     }
     for (const k of drop) { try { localStorage.removeItem(k); } catch (e) {} }
-    const list = Array.isArray(p.addedMatches) ? p.addedMatches : [];
-    for (const m of list) {
+    for (const m of p.addedMatches) {
       if (!m || typeof m !== "object" || !m.id) continue;
+      if (deleted.has(String(m.id))) continue;
       const rec = Object.assign({}, m, { d: normalizeDate(m.d, m.s) });
       try { localStorage.setItem(PREFIX + rec.id, JSON.stringify(rec)); } catch (e) {}
     }
-    writeCustomHeroes(p.customHeroes && typeof p.customHeroes === "object" ? p.customHeroes : {});
-    writeCustomMaps(p.customMaps && typeof p.customMaps === "object" ? p.customMaps : {});
-    writeRoleOverrides(p.heroRoleOverrides && typeof p.heroRoleOverrides === "object" ? p.heroRoleOverrides : {});
-    writeNameOverrides(p.heroNameOverrides && typeof p.heroNameOverrides === "object" ? p.heroNameOverrides : {});
-    writeCustomSeasons(Array.isArray(p.customSeasons) ? p.customSeasons : []);
+    writeCustomHeroes(sanitizeRoleMap(p.customHeroes));
+    writeCustomMaps(sanitizeTextMap(p.customMaps));
+    writeRoleOverrides(sanitizeRoleMap(p.heroRoleOverrides));
+    writeNameOverrides(sanitizeTextMap(p.heroNameOverrides, 20));
+    writeCustomSeasons((Array.isArray(p.customSeasons) ? p.customSeasons : []).map(normSeasonNum).filter(n => n !== null));
+    writeDeletedIds([...new Set([...deleted, ...keepDeleted])]);
     setSyncTs(serverTs || 0);
   } finally {
     applyingRemote = false;
   }
+  return true;
 }
 
 // 이 기기에서 무언가 바뀌면 시각 + pendingSync를 남기고 서버로 밀어 올린다
@@ -3428,10 +3511,18 @@ function mergeSyncPayload(serverP, localP) {
     ...(Array.isArray(sv.customSeasons) ? sv.customSeasons : []),
     ...(Array.isArray(lo.customSeasons) ? lo.customSeasons : [])
   ])].sort((a, b) => a - b);
+  // 지운 기록은 병합에서도 살아나지 않도록 id를 모아 빼 준다.
+  const deleted = new Set([
+    ...(Array.isArray(sv.deletedMatches) ? sv.deletedMatches : []).map(String),
+    ...(Array.isArray(lo.deletedMatches) ? lo.deletedMatches : []).map(String),
+    ...readDeletedIds()
+  ]);
+  for (const id of deleted) byId.delete(id);
   return {
     app: "ow2-archive",
     version: 3,
-    addedMatches: [...byId.values()],
+    addedMatches: [...byId.values()].filter(m => !deleted.has(String(m.id))),
+    deletedMatches: [...deleted],
     customHeroes: Object.assign({}, sv.customHeroes || {}, lo.customHeroes || {}),
     customMaps: Object.assign({}, sv.customMaps || {}, lo.customMaps || {}),
     customSeasons: seasons,
@@ -3441,11 +3532,11 @@ function mergeSyncPayload(serverP, localP) {
 }
 
 async function postSync(payload, ts, force) {
-  const res = await fetch(API_BASE + "/api/ow2/save", {
+  const res = await fetchWithRetry(API_BASE + "/api/ow2/save", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Admin-Pin": adminPin },
     body: JSON.stringify({ payload: payload, updated_at: ts, force: !!force })
-  });
+  }, 25000, 1);
   let body = null;
   try { body = await res.json(); } catch (e) {}
   return { status: res.status, ok: res.ok, body: body };
@@ -3503,7 +3594,7 @@ async function pullSync() {
   pulling = true;
   lastPullAt = Date.now();
   try {
-    const res = await fetch(API_BASE + "/api/ow2/load", { cache: "no-store" });
+    const res = await fetchWithRetry(API_BASE + "/api/ow2/load", { cache: "no-store" }, 25000, 1);
     if (!res.ok) return false;
     const j = await res.json();
     if (!j || j.ok !== true) return false;
@@ -3518,7 +3609,7 @@ async function pullSync() {
     }
     // 서버가 더 최신일 때만 서버 데이터로 갱신 + 다시 그린다
     if (payload && serverTs > localTs) {
-      applySyncPayload(payload, serverTs);
+      if (!applySyncPayload(payload, serverTs)) { updateSyncBadge("off"); return false; }
       refreshCustomData();
       render();
       updateSyncBadge("ok");

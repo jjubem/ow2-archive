@@ -1080,7 +1080,7 @@ function render() {
   else if (state.tab === "members") view.innerHTML = renderMembers(matches, st);
   else if (state.tab === "seasons") view.innerHTML = renderSeasons(matches, st);
   else if (state.tab === "allLog") view.innerHTML = renderAllLog(matches);
-  else if (state.tab === "manage") view.innerHTML = renderManage();
+  else if (state.tab === "manage") { view.innerHTML = renderManage(); updateSyncBadge(); }
   else if (state.tab === "add") view.innerHTML = renderAdd(matches);
 }
 
@@ -3341,6 +3341,7 @@ let syncing = false;
 let pulling = false;
 let syncTimer = null;
 let lastPullAt = 0;
+let syncState = "none";        // none | ok | wait | off — 관리자 탭을 다시 그려도 표시가 유지되게
 
 function syncTs() { try { return Number(localStorage.getItem(SYNC_TS_KEY) || 0) || 0; } catch (e) { return 0; } }
 function setSyncTs(v) { try { localStorage.setItem(SYNC_TS_KEY, String(Number(v) || 0)); } catch (e) {} }
@@ -3548,13 +3549,16 @@ function syncAfterUnlock() {
 }
 
 function updateSyncBadge(kind) {
+  if (kind) syncState = kind;
+  const k = syncState;
   const dot = document.getElementById("syncDot");
   const txt = document.getElementById("syncText");
-  if (dot) dot.className = "sync-dot " + (kind === "ok" ? "ok" : kind === "wait" ? "wait" : "off");
+  if (dot) dot.className = "sync-dot " + (k === "ok" ? "ok" : k === "wait" ? "wait" : k === "off" ? "off" : "");
   if (txt) txt.textContent =
-    kind === "ok" ? "서버와 맞춰져 있음" :
-    kind === "wait" ? "이 기기 변경분을 올릴 차례 (연결되면 자동 재전송)" :
-    "서버에 아직 못 올림 — 연결되면 자동 재시도";
+    k === "ok" ? "서버와 맞춰져 있음" :
+    k === "wait" ? "이 기기 변경분을 올릴 차례 (연결되면 자동 재전송)" :
+    k === "off" ? "서버에 아직 못 올림 — 연결되면 자동 재시도" :
+    "아직 서버와 맞춘 적 없음";
 }
 
 window.refreshFromServer = async function() {

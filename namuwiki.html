@@ -1368,6 +1368,40 @@ function buildMember(mem){
               : mem.wr < S.wr ? `보다 ${Math.round((S.wr-mem.wr)*10)/10}%p 낮다`
               : '와 소수점까지 같다';
   const rank = S.members.slice().sort((a,b)=>b.g-a.g).findIndex(m=>m.id===mem.id)+1;
+
+  // 6인 중 위치 — 각 순위 옆에 비교 각주를 단다. 1위면 2위를, 2~6위면 1위를 실제 수치와 함께 적는다.
+  const byG = [...S.members].sort((a,b)=> b.g - a.g);
+  const gIdx = byG.findIndex(m=>m.id===mem.id);
+  const wrMax = Math.max(...S.members.map(m=>m.wr));
+  const wrTop = S.members.filter(m=>m.wr === wrMax);
+  const wrNext = S.members.filter(m=>m.wr < wrMax).sort((a,b)=> b.wr - a.wr)[0];
+  const wrSame = S.members.filter(m=>m.id!==mem.id && m.wr === mem.wr);
+  const byPool = [...S.members].sort((a,b)=> b.distinct - a.distinct);
+  const poolIdx = byPool.findIndex(m=>m.id===mem.id);
+  const bySpread = [...S.members].sort((a,b)=> spreadOf(a) - spreadOf(b));
+  const spreadIdx = bySpread.findIndex(m=>m.id===mem.id);
+  const names = arr => arr.map(m=>m.label).join('·');
+  const spread = spreadOf(mem);
+  const gNote = gIdx === 0
+    ? `출전 1위(${mem.g}판). 2위는 ${byG[1].label}(${byG[1].g}판, ${byG[0].g - byG[1].g}판 차이)이다.`
+    : `출전 ${gIdx + 1}위(${mem.g}판). 1위는 ${byG[0].label}(${byG[0].g}판, ${byG[0].g - mem.g}판 차이)이다.`;
+  const wrSameStr = wrSame.length ? ', ' + names(wrSame) + josaTail(names(wrSame), '과', '와') + ' 동률' : '';
+  const wrNote = mem.wr === wrMax
+    ? `승률 공동 1위(${mem.wr.toFixed(1)}%${wrSameStr}). 공동 1위가 ${wrTop.length}명이라 2위는 없고, 다음은 ${1 + wrTop.length}위 ${wrNext.label}(${wrNext.wr.toFixed(1)}%)이다.`
+    : `승률 ${wrRank}위(${mem.wr.toFixed(1)}%${wrSameStr}). 1위는 ${wrTop.length > 1 ? names(wrTop) + '(' + wrMax.toFixed(1) + '%, 공동 1위)' : wrTop[0].label + '(' + wrMax.toFixed(1) + '%)'}이다.`;
+  const poolNote = poolIdx === 0
+    ? `영웅 폭 1위(${mem.distinct}종). 2위는 ${byPool[1].label}(${byPool[1].distinct}종, ${byPool[0].distinct - byPool[1].distinct}종 차이)이다.`
+    : `영웅 폭 ${poolRank}위(${mem.distinct}종). 1위는 ${byPool[0].label}(${byPool[0].distinct}종, ${byPool[0].distinct - mem.distinct}종 차이)이다.`;
+  const roleMax = mem.roles.reduce((a,b)=> b.share > a.share ? b : a);
+  const roleMin = mem.roles.reduce((a,b)=> b.share < a.share ? b : a);
+  const defNote = `포지션 편차는 탱커·딜러·힐러 3포지션의 출전 비중에서 가장 높은 값과 가장 낮은 값의 차이(%p)다. 9종 세부 역할군은 이 계산에 들어가지 않는다. 수치가 작을수록 세 포지션을 고르게 쓴 것이고, 클수록 한 포지션에 쏠렸다는 뜻이며, 순위는 작은 순(고른 순)으로 매긴다. ${mem.label}의 경우 ${roleMax.role} ${roleMax.share.toFixed(1)}% − ${roleMin.role} ${roleMin.share.toFixed(1)}% = ${spread}%p다.`;
+  const spreadNote = spreadIdx === 0
+    ? `포지션 편차 1위(가장 고른 쪽, ${spread}%p). 2위는 ${bySpread[1].label}(${spreadOf(bySpread[1])}%p)이다.`
+    : `포지션 편차 ${spreadRank}위(${spread}%p${spreadIdx === S.members.length - 1 ? ', 가장 벌어진 쪽' : ''}). 1위(가장 고른 쪽)는 ${bySpread[0].label}(${spreadOf(bySpread[0])}%p)이다.`;
+  // 각주 번호는 문서 순서대로 붙어야 하므로 sec3를 만들 때 호출한다.
+  const placeBody = () => ex.placeLine
+    ? `출전 ${mem.g}판${fn(gNote)}(${mem.wr.toFixed(1)}%)${fn(wrNote)} · 영웅 폭 ${poolRank}위(${mem.distinct}종)${fn(poolNote)} · 포지션 편차${fn(defNote)} 1위(${spread}%p, 가장 고름)${fn(spreadNote)}`
+    : `출전 <b>${rank}위</b>(${mem.g}판)${fn(gNote)} · 승률 <b>${wrRank}위</b>(${mem.wr.toFixed(1)}%${wrTie>1?', 공동':''})${fn(wrNote)} · 영웅 폭 <b>${poolRank}위</b>(${mem.distinct}종)${fn(poolNote)} · 포지션 편차${fn(defNote)} <b>${spreadRank}위</b>(${spread}%p)${fn(spreadNote)}`;
   const ib = (()=>{
     const r = (k,v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
     return `<table class="infobox">
@@ -1403,7 +1437,7 @@ function buildMember(mem){
 
   const sec3 = `<h2 class="sec" id="m3"><span class="num">3.</span>특이사항</h2>
   <ul class="plain">
-    <li><b>6인 중 위치</b> — ${ex.placeLine ? ex.placeLine({mem, poolRank, spread: spreadOf(mem)}) : `출전 <b>${rank}위</b>(${mem.g}판) · 승률 <b>${wrRank}위</b>(${mem.wr.toFixed(1)}%${wrTie>1?', 공동':''}) · 영웅 폭 <b>${poolRank}위</b>(${mem.distinct}종) · 포지션 편차 <b>${spreadRank}위</b>(${spreadOf(mem)}%p)`}</li>
+    <li><b>6인 중 위치</b> — ${placeBody()}</li>
     <li><b>인생픽</b> — ${ex.life}</li>
     <li><b>금지픽</b> — ${ex.ban}</li>
     <li><b>10부작 수상</b> — ${ex.award}</li>

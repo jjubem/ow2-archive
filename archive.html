@@ -196,6 +196,53 @@
   .r-탱커 { background: rgba(96,165,250,0.18); color: var(--tank); }
   .r-딜러 { background: rgba(248,113,113,0.18); color: var(--dps); }
   .r-힐러 { background: rgba(74,222,128,0.18); color: var(--sup); }
+  .sub-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: inline-block; white-space: nowrap;
+  }
+  .s-다이브탱 { color: #93c5fd; }
+  .s-러쉬탱 { color: #60a5fa; }
+  .s-포킹탱 { color: #3b82f6; }
+  .s-변칙탱 { color: #a5b4fc; }
+  .s-메인딜 { color: #fca5a5; }
+  .s-서브딜 { color: #f87171; }
+  .s-메인힐 { color: #86efac; }
+  .s-플렉스힐 { color: #4ade80; }
+  .s-서브힐 { color: #34d399; }
+  @media (prefers-color-scheme: light) {
+    .s-다이브탱 { color: #1d4ed8; }
+    .s-러쉬탱 { color: #2563eb; }
+    .s-포킹탱 { color: #1e40af; }
+    .s-변칙탱 { color: #4338ca; }
+    .s-메인딜 { color: #b91c1c; }
+    .s-서브딜 { color: #dc2626; }
+    .s-메인힐 { color: #15803d; }
+    .s-플렉스힐 { color: #047857; }
+    .s-서브힐 { color: #0f766e; }
+  }
+  .sub-role-details { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .sub-role-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sub-role-details summary:hover { color: var(--accent); }
+  .sub-role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 420px) { .sub-role-grid { grid-template-columns: repeat(2, 1fr); } }
+  .sub-role-cell { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .sub-role-cell .k { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub-role-cell .v { font-family: "Barlow Condensed", sans-serif; font-size: 15px; font-weight: 700; }
+  .sub-role-cell .n { font-size: 10px; color: var(--muted); }
+  /* ── 3종 공통 내비 ── */
+  .sitenav {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    margin: -4px 0 12px; padding: 0 0 2px;
+  }
+  .sitenav::-webkit-scrollbar { display: none; }
+  .sitenav a {
+    flex: 0 0 auto; padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    text-decoration: none; white-space: nowrap;
+  }
+  .sitenav a.cur { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .sitenav a:active { transform: scale(0.97); }
 
   .member-card { display: flex; flex-direction: column; gap: 8px; }
   .m-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -367,7 +414,7 @@
     <div class="brand" id="brandTap" title="로고를 2초 안에 5번 탭하면 관리자 모드">
       <div class="badge-ow">OW2</div>
       <div>
-        <h1>오버워치2 기록보관소 <a href="index.html" style="font-size:13px;color:#38bdf8;text-decoration:none;margin-left:8px;">📊 OW2.PS →</a></h1>
+        <h1>오버워치2 기록보관소</h1>
         <div class="sub" id="subSummary">로딩 중...</div>
       </div>
     </div>
@@ -377,6 +424,13 @@
       <button class="btn-sec admin-lock" id="adminLockBtn" onclick="lockAdmin()">🔒 잠금</button>
     </div>
   </header>
+
+  <nav class="sitenav" aria-label="오미야게 앱 3종">
+    <a href="https://jjubem.github.io/ow2-archive/">🏠 허브</a>
+    <a href="https://jjubem.github.io/ow2-archive/ps.html">📊 PS</a>
+    <a href="https://jjubem.github.io/ow2-archive/archive.html" class="cur" aria-current="page">🏆 기록보관소</a>
+    <a href="https://jjubem.github.io/ow2-archive/namuwiki.html">📖 나무위키</a>
+  </nav>
 
   <nav class="tabs" id="navTabs">
     <button class="tab active" data-tab="overview">📊 전체 개요</button>
@@ -723,6 +777,57 @@ function buildHeroRoleMap() {
 let HEROES = buildHeroRoleMap();
 let MAPS = { ...readCustomMaps(), ...SEED.maps };
 
+// ── 9종 세부 역할군 (탱 4 · 딜 2 · 힐 3) ───────────────────────────────
+// 분류 기준은 2026-12-15 「주정뱅이팀 838판」 2.5편(세부 역할군) 확정안 그대로다.
+// 딜브라 = 서브딜(리메이크 전 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러).
+// 광역 역할(탱커·딜러·힐러)은 그대로 두고, 그 아래 한 단계만 더 나눈다.
+const SUBROLES = ["다이브탱", "러쉬탱", "포킹탱", "변칙탱", "메인딜", "서브딜", "메인힐", "플렉스힐", "서브힐"];
+const SUBROLE_GROUP = {
+  다이브탱: "탱커", 러쉬탱: "탱커", 포킹탱: "탱커", 변칙탱: "탱커",
+  메인딜: "딜러", 서브딜: "딜러",
+  메인힐: "힐러", 플렉스힐: "힐러", 서브힐: "힐러"
+};
+const BASE_HERO_SUBROLE = {
+  다이브탱: ["윈스턴", "디바", "둠피스트", "레킹볼", "해저드"],
+  러쉬탱: ["라인하르트", "자리야", "정커퀸", "마우가", "라마트라", "디몬"],
+  포킹탱: ["시그마", "오리사", "도미나"],
+  변칙탱: ["로드호그"],
+  메인딜: ["캐서디", "솔져", "애쉬", "위도우", "소전", "바스티온", "프레야", "엠레", "시에라", "한조"],
+  서브딜: ["겐지", "트레이서", "파라", "리퍼", "메이", "벤쳐", "정크랫", "시메트라", "에코", "딜브라", "안란", "벤데타", "토르비욘", "시온", "허드슨"],
+  메인힐: ["바티스트", "라이프위버", "주노", "독트린", "메르시", "루시우"],
+  플렉스힐: ["아나", "우양", "키리코"],
+  서브힐: ["젠야타", "일리아리", "미즈키", "캣", "브리기테", "솜브라", "모이라"]
+};
+// 이름 변경·역할 변경이 걸려도 세부 역할군이 비지 않게 하는 기본값 (광역 역할 기준)
+const SUBROLE_FALLBACK_BY_ROLE = { 탱커: "러쉬탱", 딜러: "서브딜", 힐러: "메인힐" };
+const HERO_SUBROLE = (() => {
+  const out = {};
+  for (const [sub, names] of Object.entries(BASE_HERO_SUBROLE)) for (const n of names) out[n] = sub;
+  return out;
+})();
+// 영웅 하나의 세부 역할군. 표에 없거나 광역 역할이 바뀌어 어긋나면 역할 기본값으로 떨어진다.
+function subRoleOf(hero) {
+  const n = resolveHeroName(hero);
+  if (!n) return "서브딜";
+  const base = HERO_SUBROLE[originalHeroName(n)] || HERO_SUBROLE[n];
+  const role = HEROES[n];
+  if (base && (!role || SUBROLE_GROUP[base] === role)) return base;
+  return SUBROLE_FALLBACK_BY_ROLE[role] || "서브딜";
+}
+function emptySubRoles() {
+  const o = {};
+  for (const s of SUBROLES) o[s] = { w: 0, t: 0 };
+  return o;
+}
+// 집계용: [{ sub, group, w, t, wr }] — 9종 전부, 판수 적은 순서로도 쓸 수 있게 내림차순 정렬
+function subRoleRows(agg) {
+  return SUBROLES.map(s => ({
+    sub: s, group: SUBROLE_GROUP[s],
+    w: (agg[s] || {}).w || 0, t: (agg[s] || {}).t || 0,
+    wr: ((agg[s] || {}).t || 0) ? ((agg[s] || {}).w / (agg[s] || {}).t) * 100 : 0
+  })).sort((a, b) => b.t - a.t || b.wr - a.wr);
+}
+
 function refreshCustomData() {
   HERO_NAME_OVERRIDES = readNameOverrides();
   HEROES = buildHeroRoleMap();
@@ -873,6 +978,7 @@ let state = {
     return ["heroAll", "heroOurs", "heroEnemy", "heroCounter"].includes(saved) ? saved : "heroAll";
   })(),
   heroRoleFilter: "ALL",
+  heroSubFilter: "ALL",
   heroSort: "t",
   heroQ: "",
   seasonPick: null,
@@ -942,7 +1048,7 @@ function computeStats(matches) {
   // Members & Heroes
   const memberStats = {};
   for (const mem of SEED.members) {
-    memberStats[mem.id] = { id: mem.id, label: mem.label, w: 0, t: 0, roles: { 탱커:{w:0,t:0}, 딜러:{w:0,t:0}, 힐러:{w:0,t:0} }, heroes: {} };
+    memberStats[mem.id] = { id: mem.id, label: mem.label, w: 0, t: 0, roles: { 탱커:{w:0,t:0}, 딜러:{w:0,t:0}, 힐러:{w:0,t:0} }, subroles: emptySubRoles(), heroes: {} };
   }
   for (const m of matches) {
     for (const [mid, heroRaw] of Object.entries(m.p || {})) {
@@ -952,7 +1058,10 @@ function computeStats(matches) {
       ms.t++; ms.w += m.w;
       const role = HEROES[hero] || "기타";
       if (ms.roles[role]) { ms.roles[role].t++; ms.roles[role].w += m.w; }
-      if (!ms.heroes[hero]) ms.heroes[hero] = { hero, role, w: 0, t: 0 };
+      const sr = subRoleOf(hero);
+      if (!ms.subroles[sr]) ms.subroles[sr] = { w: 0, t: 0 };
+      ms.subroles[sr].t++; ms.subroles[sr].w += m.w;
+      if (!ms.heroes[hero]) ms.heroes[hero] = { hero, role, sub: sr, w: 0, t: 0 };
       ms.heroes[hero].t++; ms.heroes[hero].w += m.w;
     }
   }
@@ -1177,15 +1286,16 @@ function renderHeroLog(matches, mode) {
     }
     const role = HEROES[x.hero] || "딜러";
     return {
-      hero: x.hero, role, t, w, l: t - w,
+      hero: x.hero, role, sub: subRoleOf(x.hero), t, w, l: t - w,
       wr: t ? (w / t) * 100 : 0,
       pick: totalGames ? (t / totalGames) * 100 : 0
     };
   }).filter(x => x.t > 0);
 
   const role = state.heroRoleFilter || "ALL";
+  const subFilter = state.heroSubFilter || "ALL";
   const q = (state.heroQ || "").trim().toLowerCase();
-  const shown = base.filter(x => (role === "ALL" || x.role === role) && (!q || x.hero.toLowerCase().includes(q)));
+  const shown = base.filter(x => (role === "ALL" || x.role === role) && (subFilter === "ALL" || x.sub === subFilter) && (!q || x.hero.toLowerCase().includes(q)));
   const sort = state.heroSort || "t";
   shown.sort((a, b) => sort === "wr" ? (b.wr - a.wr || b.t - a.t)
     : sort === "pick" ? (b.pick - a.pick || b.wr - a.wr)
@@ -1210,6 +1320,10 @@ function renderHeroLog(matches, mode) {
       <div class="chips" style="margin-top:12px">
         ${[["ALL", "전체 역할"], ["탱커", "탱커"], ["딜러", "딜러"], ["힐러", "힐러"]].map(([v, t]) => `<button class="chip ${role === v ? "active" : ""}" onclick="setHeroFilter('heroRoleFilter','${v}')">${t}</button>`).join("")}
       </div>
+      <div class="chips" style="margin-top:-2px">
+        <span class="sub" style="align-self:center;margin-right:2px">세부 역할군</span>
+        ${["ALL", ...SUBROLES].map(v => `<button class="chip ${subFilter === v ? "active" : ""}" onclick="setHeroFilter('heroSubFilter','${v}')" style="font-size:11px;padding:4px 9px">${v === "ALL" ? "전체" : v}</button>`).join("")}
+      </div>
       <div class="chips">
         ${[["t", "판수순"], ["wr", "승률순"], ["pick", "픽률순"]].map(([v, t]) => `<button class="chip ${sort === v ? "active" : ""}" onclick="setHeroFilter('heroSort','${v}')">${t}</button>`).join("")}
       </div>
@@ -1225,7 +1339,7 @@ function renderHeroLog(matches, mode) {
         <table class="hs-table">
           <thead>
             <tr>
-              <th>영웅</th><th>역할</th><th>판수</th><th>${info.wLabel}</th><th>${info.lLabel}</th><th>승률</th><th>픽률</th>
+              <th>영웅</th><th>역할</th><th>세부 역할군</th><th>판수</th><th>${info.wLabel}</th><th>${info.lLabel}</th><th>승률</th><th>픽률</th>
             </tr>
           </thead>
           <tbody>
@@ -1233,22 +1347,29 @@ function renderHeroLog(matches, mode) {
               <tr>
                 <td><span class="hs-hero">${esc(x.hero)}</span></td>
                 <td><span class="role-tag r-${x.role}">${x.role}</span></td>
+                <td><span class="sub-tag s-${x.sub}">${x.sub}</span></td>
                 <td>${x.t}</td>
                 <td style="color:var(--win);font-weight:700">${x.w}</td>
                 <td style="color:var(--loss);font-weight:700">${x.l}</td>
                 <td><span class="hs-wr" style="color:${x.wr >= 56 ? "var(--win)" : x.wr < 45 ? "var(--loss)" : "var(--text)"}">${x.wr.toFixed(1)}%</span></td>
                 <td class="hs-pick">${x.pick.toFixed(1)}%</td>
-              </tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px 0">조건에 맞는 영웅이 없어.</td></tr>`}
+              </tr>`).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px 0">조건에 맞는 영웅이 없어.</td></tr>`}
           </tbody>
         </table>
       </div>
       <div class="sub" style="margin-top:8px">픽률 = 등장 판수 ÷ 전체 ${totalGames}판 · 승률은 10판 이상 영웅만 위 카드에서 비교해.</div>
+      <div class="sub" style="margin-top:4px;font-size:11px">세부 역할군 9종은 탱커 4(다이브·러쉬·포킹·변칙) · 딜러 2(메인·서브) · 힐러 3(메인·플렉스·서브)야. <b>딜브라 = 서브딜</b>(과거 딜러 시절) · <b>솜브라 = 서브힐</b>(리메이크 후 힐러) · <b>아나·우양·키리코 = 플렉스힐</b> · <b>로드호그 = 변칙탱</b>.</div>
     </div>
   </div>`;
 }
 
 window.setHeroFilter = function(key, val) {
   state[key] = val;
+  // 광역 역할을 바꿨는데 지금 세부 역할군이 그 역할에 속하지 않으면 세부 필터는 풀어 준다
+  if (key === "heroRoleFilter" && val !== "ALL" && state.heroSubFilter && state.heroSubFilter !== "ALL" && SUBROLE_GROUP[state.heroSubFilter] !== val) {
+    state.heroSubFilter = "ALL";
+  }
+  if (key === "heroSubFilter" && val !== "ALL") state.heroRoleFilter = SUBROLE_GROUP[val] || "ALL";
   render();
 };
 
@@ -1811,6 +1932,18 @@ function renderMembers(matches, st) {
         return `<div class="rb"><div class="sub">${r} (${rv.t})</div><div class="rv">${pct(rv.w, rv.t)}</div></div>`;
       }).join("")}
     </div>
+    <details class="sub-role-details" style="margin-bottom:10px">
+      <summary>9종 세부 역할군 성적 펼치기 (탱 4 · 딜 2 · 힐 3)</summary>
+      <div class="sub-role-grid">
+        ${subRoleRows(sp.ms.subroles).filter(r => r.t > 0).map(r => `
+          <div class="sub-role-cell">
+            <div class="k"><span class="sub-tag s-${r.sub}">${r.sub}</span></div>
+            <div class="v" style="color:${r.wr >= 56 ? "var(--win)" : r.wr < 45 ? "var(--loss)" : "var(--text)"}">${r.wr.toFixed(1)}%</div>
+            <div class="n">${r.t}판 ${r.w}승</div>
+          </div>`).join("")}
+      </div>
+      <div class="sub" style="margin-top:6px;font-size:11px">딜브라 = 서브딜(과거 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러) · 아나·우양·키리코 = 플렉스힐 · 로드호그 = 변칙탱. 위 기간·필터 기준 집계야.</div>
+    </details>
     <div class="grid grid-2">
       ${spotCard("👑", "최고픽", sp.best, sp.bestStat, sp.bestComment)}
       ${spotCard("🔥", "요즘 뜨는 픽", sp.rising, sp.risingStat, sp.risingComment)}

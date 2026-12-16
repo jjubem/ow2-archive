@@ -1,8 +1,8 @@
 {
-  "name": "OW2.PS · 고정팟 기록보관소",
-  "short_name": "OW2.PS",
+  "name": "오미야게 · 오버워치2 기록 허브",
+  "short_name": "OW2 기록 허브",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19"
+  "background_color": "#080b13",
+  "theme_color": "#080b13"
 }

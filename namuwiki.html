@@ -1211,7 +1211,7 @@ function buildGroup(){
     ['r29','2026-12-12 20:12','주정뱅이팀','문서 생성',1180,'p']
   ];
   const sec10 = `<h2 class="sec" id="sec-10"><span class="num">10.</span>문서 역사</h2>
-  <p>이 문서는 생성 이후 18차례 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
+  <p>이 문서는 생성 이후 20차례 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
   <div class="tw" style="border:0"><table class="hist">
     <thead><tr><th>판</th><th>날짜</th><th>편집자 · 요약</th><th>증감</th></tr></thead>
     <tbody>${HISTORY.map(h=>`<tr><td class="r">${h[0]}</td><td class="r" style="width:auto">${h[1]}</td><td><b>${h[2]}</b> · ${h[3]}</td><td class="sz ${h[5]}">${h[4]>0?'+':''}${h[4]}</td></tr>`).join('')}</tbody>
@@ -1242,10 +1242,10 @@ function buildGroup(){
 
 <h3 class="sub" id="sec-9-2"><span class="num">9.2.</span>달성 타임라인</h3>
 <ul class="mmtl">
-  <li><div class="d">2025-09-21 · 1판째</div><div class="h">출발 — 실버 1,700 <b>1,700</b></div><div class="s">실버 구간에서 시작. 8개월 동안 실버와 골드 사이를 오간다</div></li>
+  <li><div class="d">2025-09-21 · 1판째</div><div class="h">출발 — 실버 구간 <b>1,700</b></div><div class="s">실버 구간에서 시작. 8개월 동안 실버와 골드 사이를 오간다</div></li>
   <li><div class="d">2025-09-21 · 2판째</div><div class="h">최저점 <b>1,676</b></div><div class="s">두 번째 판에서 바로 내려앉았다. 이후로 이 밑으로는 안 갔다 ~~출발하자마자 바닥 확인~~</div></li>
   <li><div class="d">2026-05-16 · 247판째</div><div class="h">골드 진입 <b>2,000</b></div><div class="s">247판 만에 첫 2,000. 그날 248·252판에 1,988로 두 번 미끄러졌다가 다시 올라왔다 ~~한 번에 못 붙고 세 번 붙었다~~</div></li>
-  <li><div class="d">2026-05-29 · 330판째</div><div class="h">골드 중위 <b>2,168</b></div><div class="s">2,167 이상. 골드를 벗어나기까지 여기서 330판을 더 쓴다</div></li>
+  <li><div class="d">2026-05-29 · 330판째</div><div class="h">골드 중위 <b>2,168</b></div><div class="s">2,167 이상. 여기서 204판을 더 써서 534판째에 플래티넘을 찍는다</div></li>
   <li><div class="d">2026-06-03 · 399판째</div><div class="h">골드 상위 <b>2,334</b></div><div class="s">2,334 이상. 이때가 5할 승률 팀이 가장 답답하게 보이는 구간이다</div></li>
   <li><div class="d">2026-06-30 · 534판째</div><div class="h">플래티넘 진입 <b>2,504</b></div><div class="s">534판 만에 2,500. 535·537판에 2,492로 잠깐 내려왔다 ~~문턱에서 두 번 미끄러졌다~~</div></li>
   <li><div class="d">2026-07-11 · 580판째</div><div class="h">플래티넘 상위 <b>2,838</b></div><div class="s">2,834 이상. 여기서부터는 내려오는 판이 더 아프다</div></li>
@@ -1255,7 +1255,7 @@ function buildGroup(){
 
 <h3 class="sub" id="sec-9-3"><span class="num">9.3.</span>100판 단위 흐름</h3>
 ${table(['구간','날짜','가상 MMR','티어 구간','직전 대비'], [`<tr><td class="n">100판</td><td class="n small">2025-10-03</td><td class="n">1,774</td><td class="n">실버 중위</td><td class="n green">+74.0</td></tr>`,`<tr><td class="n">200판</td><td class="n small">2026-05-05</td><td class="n">1,988</td><td class="n">실버 상위</td><td class="n green">+214.0</td></tr>`,`<tr><td class="n">300판</td><td class="n small">2026-05-25</td><td class="n">2,106</td><td class="n">골드 하위</td><td class="n green">+118.0</td></tr>`,`<tr><td class="n">400판</td><td class="n small">2026-06-03</td><td class="n">2,350</td><td class="n">골드 상위</td><td class="n green">+244.0</td></tr>`,`<tr><td class="n">500판</td><td class="n small">2026-06-23</td><td class="n">2,336</td><td class="n">골드 상위</td><td class="n red">-14.0</td></tr>`,`<tr><td class="n">600판</td><td class="n small">2026-07-14</td><td class="n">2,892</td><td class="n">플래티넘 상위</td><td class="n green">+556.0</td></tr>`,`<tr><td class="n">700판</td><td class="n small">2026-09-15</td><td class="n">2,868</td><td class="n">플래티넘 상위</td><td class="n red">-24.0</td></tr>`,`<tr><td class="n">838판</td><td class="n small">2026-11-15</td><td class="n">2,858</td><td class="n">플래티넘 상위</td><td class="n red">-10.0</td></tr>`])}
-<p class="small">가장 크게 오른 100판은 500→600판(++556)이고, 유일하게 내려간 100판은 400→500판(-14)이다. 534판에 플래티넘을 찍고도 500판 구간에서 이미 2,336까지 밀린 뒤였다는 뜻이다 ~~티어는 올랐는데 구간 성적은 마이너스~~</p>
+<p class="small">가장 크게 오른 100판은 500→600판(+556)이고, 유일하게 내려간 100판은 400→500판(-14)이다. 534판에 플래티넘을 찍고도 500판 구간에서 이미 2,336까지 밀린 뒤였다는 뜻이다 ~~티어는 올랐는데 구간 성적은 마이너스~~</p>
 
 <h3 class="sub" id="sec-9-4"><span class="num">9.4.</span>티어 구간표 — 지금 어디에 있나</h3>
 ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
@@ -1263,7 +1263,7 @@ ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
   `<tr><td>골드</td><td class="n">2,000~2,499</td><td class="small">247판(2026-05-16) ~ 533판(2026-06-30) · 287판</td></tr>`,
   `<tr><td>플래티넘</td><td class="n">2,500~2,999</td><td class="small">534판(2026-06-30) ~ 838판(2026-11-15) · 305판 · 최고 2,962</td></tr>`,
   `<tr><td>다이아</td><td class="n">3,000~3,499</td><td class="small">없음 — 최고점이 3,000에 38점 못 미쳤다</td></tr>`])}
-<p>838판 최종 <b>2,858</b>는 플래티넘(2,500~2,999) 구간의 <b>위쪽 3분의 1</b>이다. 다이아까지 142점 남았고, 최고점 기준으로도 38점이 모자랐다 ~~한 끗 차이로 문 앞에서 838판을 다 썼다~~</p>
+<p>838판 최종 <b>2,858점</b>은 플래티넘(2,500~2,999) 구간의 <b>위쪽 3분의 1</b>이다. 다이아까지 142점 남았고, 최고점 기준으로도 38점이 모자랐다 ~~한 끗 차이로 문 앞에서 838판을 다 썼다~~</p>
 
 <h3 class="sub" id="sec-9-5"><span class="num">9.5.</span>골드 3에서 시작했다면</h3>
 <p>같은 838판을 골드 3(2,100)에서 출발시키면 도착점이 400점 통째로 밀린다. 2026-12-15 유튜브 10편에서 두 선을 같이 그린 이유다.</p>

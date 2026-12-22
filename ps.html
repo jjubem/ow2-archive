@@ -43,7 +43,7 @@
   }
   .topbar-inner {
     max-width: 980px; margin: 0 auto;
-    display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px;
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px;
   }
   .brand {
     display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; justify-self: start;
@@ -57,21 +57,10 @@
   .brand-text { min-width: 0; }
   .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.3px; white-space: nowrap; }
   .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .home-btn {
-    justify-self: center; display: inline-flex; align-items: center; gap: 4px;
-    padding: 5px 10px; border-radius: 99px; text-decoration: none; white-space: nowrap;
-    background: rgba(56,189,248,0.14); border: 1px solid var(--ps-cyan); color: var(--ps-cyan);
-    font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.25;
-    touch-action: manipulation;
-  }
-  .home-btn svg { width: 13px; height: 13px; flex: 0 0 auto; display: block; }
-  .home-btn:active { opacity: 0.7; }
   #searchBox { justify-self: end; width: 130px; max-width: 100%; min-width: 0; }
   @media (max-width: 640px) {
     .brand-title, .brand-sub { display: none; }
     .topbar { padding: 9px 12px; }
-    .home-btn { padding: 5px 9px; font-size: 11.5px; }
-    .home-btn svg { width: 12px; height: 12px; }
     #searchBox { width: 100%; padding: 6px 8px; }
   }
   .wrap { max-width: 980px; margin: 0 auto; padding: 12px 12px 0; }
@@ -511,6 +500,90 @@
     line-height: 1; cursor: pointer; touch-action: manipulation;
   }
   .q-pop .q-x:active { background: var(--surface-hover); color: var(--text); }
+
+  /* ── 📊 심화 데이터 2단 스위치 (20판 10분당 · 🧪 세이버) ── */
+  .deep-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;
+  }
+  .deep-sw-btn {
+    padding: 9px 6px; border-radius: 9px; border: 1px solid transparent; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    text-align: center; white-space: nowrap; touch-action: manipulation;
+  }
+  .deep-sw-btn.active {
+    background: rgba(59,130,246,0.18); color: var(--ps-cyan); border-color: var(--ps-blue);
+  }
+  .deep-sw-btn:active { transform: scale(0.98); }
+
+  /* ── 👑 장인 상태 배지 필터 · 공석/후보 없음 슬림 행 ── */
+  button.ms-chip { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  button.ms-chip:active { transform: scale(0.96); }
+  .ms-chip.all { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+  .ms-chip.all.on { background: rgba(56,189,248,0.16); color: var(--ps-cyan); border-color: var(--ps-cyan); }
+  .ms-chip.on { box-shadow: 0 0 0 2px rgba(56,189,248,0.55); }
+  .m-hero.slim .m-head {
+    display: flex; align-items: center; gap: 6px; padding: 4px 12px; min-height: 0;
+  }
+  .m-hero.slim .m-ident { flex: 0 0 auto; gap: 5px; }
+  .m-hero.slim .m-hero-name { font-size: 12px; }
+  .m-hero.slim .ms-pill { padding: 1px 6px; font-size: 9.5px; }
+  .m-hero.slim .m-winner {
+    flex: 1 1 auto; min-width: 0; justify-content: flex-end; flex-wrap: nowrap;
+    overflow: hidden; white-space: nowrap; gap: 4px; font-size: 10.5px; color: var(--muted);
+  }
+  .m-hero.slim .m-winner .met { font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+  .m-hero.slim .m-winner b { color: var(--text); font-family: "Barlow Condensed", sans-serif; font-size: 12px; }
+  .m-hero.slim .m-d { display: none; }
+  @media (max-width: 480px) {
+    .m-hero.slim .m-head { padding: 4px 8px; }
+    .m-hero.slim .m-winner .who { display: none; }
+  }
+  .m-filter-note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .m-filter-note b { color: var(--ps-cyan); }
+
+  /* ── 🧪 세이버 카드 ── */
+  .sb2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .sb2-grid { grid-template-columns: 1fr; } }
+  .sb2-list { padding: 2px 0; }
+  .sb2-sec { padding: 7px 12px 2px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .sb2-row {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-bottom: 1px solid rgba(148,163,184,0.08); font-size: 12px;
+  }
+  .sb2-row:last-child { border-bottom: none; }
+  .sb2-rk { font-family: "Barlow Condensed", sans-serif; font-weight: 800; color: var(--muted); min-width: 15px; text-align: right; flex-shrink: 0; }
+  .sb2-hero { font-weight: 800; white-space: nowrap; }
+  .sb2-role { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .sb2-val { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .sb2-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .sb2-search { display: flex; gap: 6px; padding: 8px 12px; flex-wrap: wrap; align-items: center; }
+  .sb2-search input { flex: 1 1 120px; min-width: 0; }
+  .sb2-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 450px; }
+  .sb2-tbl th {
+    text-align: right; padding: 7px 6px; font-size: 10px; color: var(--muted); background: #101624;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .sb2-tbl th:first-child, .sb2-tbl td:first-child { text-align: left; }
+  .sb2-tbl td { padding: 6px 6px; text-align: right; border-bottom: 1px solid rgba(148,163,184,0.08); white-space: nowrap; }
+  .sb2-tbl tr:last-child td { border-bottom: none; }
+  .sb2-tbl .num { font-size: 12.5px; }
+  .sb2-tbl.sb2-salary { min-width: 0; }
+  .sb2-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); }
+  .sb2-salary td:first-child { font-weight: 800; }
+  .sb2-sal { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14px; color: #fcd34d; }
+  .sb2-fun {
+    display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 5px; font-size: 9px; font-weight: 800;
+    background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px dashed rgba(245,158,11,0.5); vertical-align: middle;
+  }
+  .sb2-foot { padding: 8px 12px; border-top: 1px solid var(--border); background: #101624; font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+  .sb2-pair { display: inline-flex; align-items: center; gap: 4px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+  .sb2-pair .a.pos, .sb2-pair .e.neg { color: #34d399; }
+  .sb2-pair .a.neg, .sb2-pair .e.pos { color: #fb7185; }
+  .sb2-gap { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12.5px; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .sb2-gap.neg { background: rgba(244,63,94,0.14); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .sb2-gap.pos { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+  .st-unit-chip { font-size: 11px; color: var(--muted); align-self: center; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -523,10 +596,6 @@
         <div class="brand-sub" id="topSub">858판 실전 데이터 기반</div>
       </div>
     </div>
-    <a class="home-btn" href="https://jjubem.github.io/ow2-archive/" title="주정팸 홈 (허브)" aria-label="주정팸 허브로 이동">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10v10h13V10"/></svg>
-      <span>주정팸</span>
-    </a>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()">
   </div>
   <div id="adminBar" style="display:none;max-width:980px;margin:9px auto 0;gap:8px;align-items:center;flex-wrap:wrap">
@@ -549,7 +618,7 @@
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
     <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
     <button class="mode-tab" data-m="masters" onclick="setViewTab('masters')">👑 영웅별 장인</button>
-    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 스탯</button>
+    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 심화 데이터</button>
   </div>
   <div class="filter-bar" id="tierFilterBar">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
@@ -600,6 +669,7 @@
 
 <script src="data.js"></script>
 <script src="stats20.js"></script>
+<script src="saber.js"></script>
 <script>
 const SEED = window.OW2_SEED;
 // 전적·영웅 표는 localStorage에서 다시 읽어 갈 수 있게 let으로 둔다 (archive.html에서 고치고 뒤로가기/탭 복귀해도 반영)
@@ -733,6 +803,7 @@ function jsq(s) {
 
 // ══ ? 도움말 — 중학생도 1초 만에 이해하는 쉬운 말 ══════════════════
 const Q_HELP = {
+  score: ["점수", "100점이 우리 팀 평균(54.9%). 높을수록 효자, 낮을수록 주의."],
   delta: ["평균 대비", "우리 팀 평균(54.9%)보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
   wr: ["승률", "나온 판 중 실제로 이긴 비율."],
   pr: ["픽률", "전체 판에서 이 영웅이 얼마나 자주 나왔어."],
@@ -816,8 +887,17 @@ window.psHome = function(){
 window.toggleDetail = function(){ showDetail = !showDetail; hideQPop(); render(); };
 window.toggleCalc = function(){ calcOpen = !calcOpen; render(); };
 window.toggleMasterCalc = function(){ masterCalcOpen = !masterCalcOpen; render(); };
+window.setMasterStatus = function(s){
+  if (s !== "전체" && masterStatusFilter === s) masterStatusFilter = "전체";
+  else masterStatusFilter = s;
+  hideQPop(); render();
+};
+window.setDeepTab = function(t){ deepTab = t === "saber" ? "saber" : "stats10"; hideQPop(); render(); };
+window.setStRate = function(r){ stRate = r === "game" ? "game" : "ten"; hideQPop(); render(); };
 
 let viewTab = "hero";
+let deepTab = "stats10";         // 심화 데이터 2단 스위치: "stats10"(20판 10분당) | "saber"(🧪 세이버)
+let masterStatusFilter = "전체";  // 영웅별 장인 상태 배지 필터
 let fRole = "전체";
 let fSeason = "all";
 let fPeriod = "all";   // "all" = 전체기간 · "recent" = 최근 2시즌
@@ -1379,7 +1459,7 @@ function k50NoteHtml(ms) {
   return `
     <div class="k50-note">
       <div class="k50-line">
-        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요.</span>
+        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요. 점수 <b>100.0</b> = 팀 평균.</span>
         <button type="button" class="k50-toggle" onclick="toggleCalc()" aria-expanded="${calcOpen ? "true" : "false"}">티어 기준·계산법 ${calcOpen ? "▴" : "▾"}</button>
       </div>
       ${calcOpen ? `<div class="k50-more">
@@ -1470,8 +1550,8 @@ function renderHeroDetail(heroName, ms, tableRows) {
         <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
         <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">승률${qBtn("wr")}</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">판수${qBtn("g")}</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
       <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
@@ -1596,8 +1676,8 @@ function renderMemberHeroDetail(key, ms, mhRows) {
         <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
         <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">승률${qBtn("wr")}</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">판수${qBtn("g")}</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
       <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
@@ -1716,14 +1796,16 @@ function buildMasterTable() {
 
 function masterRowHtml(r) {
   const c1 = r.cands[0];
+  const slim = r.status === "장인 공석" || r.status === "후보 없음";
   let winner = `<span class="met">10판 이상 후보 없음</span>`;
   if (c1) {
-    winner =
-      `<span class="m-badge ${BADGE_CLASS[c1.badge]}">${c1.badge}</span>` +
-      `<span class="who">${esc(c1.member)}</span>` +
-      `<span class="met">바닥 <b class="mc-p">${c1.P.toFixed(2)}</b>${qBtn("P")}</span>` +
-      `<span class="met">${c1.g}판 · ${c1.wr.toFixed(1)}%</span>` +
-      (c1.dormant && c1.badge === "장인" ? `<span class="m-honor">명예 장인(휴면) · ${c1.gap}판째</span>` : "");
+    winner = slim
+      ? `<span class="met">1위 <b>${esc(c1.member)}</b> · 바닥 <b>${c1.P.toFixed(2)}</b> · ${c1.g}판</span>`
+      : `<span class="m-badge ${BADGE_CLASS[c1.badge]}">${c1.badge}</span>` +
+        `<span class="who">${esc(c1.member)}</span>` +
+        `<span class="met">바닥 <b class="mc-p">${c1.P.toFixed(2)}</b>${qBtn("P")}</span>` +
+        `<span class="met">${c1.g}판 · ${c1.wr.toFixed(1)}%</span>` +
+        (c1.dormant && c1.badge === "장인" ? `<span class="m-honor">명예 장인(휴면) · ${c1.gap}판째</span>` : "");
   }
   const candsHtml = r.cands.map((c, i) => {
     const d = i === 0 ? null : r.ds.find(x => x.member === c.member);
@@ -1739,7 +1821,7 @@ function masterRowHtml(r) {
       </div>`;
   }).join("");
   return `
-    <div class="m-hero" data-hero="${esc(r.hero)}" data-status="${esc(r.status)}" data-role="${esc(r.role)}">
+    <div class="m-hero${slim ? " slim" : ""}" data-hero="${esc(r.hero)}" data-status="${esc(r.status)}" data-role="${esc(r.role)}">
       <div class="m-head" onclick="this.parentElement.classList.toggle('open')">
         <div class="m-ident">
           <span class="role-dot r-${r.role}"></span>
@@ -1749,15 +1831,20 @@ function masterRowHtml(r) {
         <div class="m-winner">${winner}</div>
         <div class="m-d">${r.D2 == null ? "" : `확신 ${r.D2.toFixed(1)}%${qBtn("D")}`}</div>
       </div>
-      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">확신(D) = 1등이 2등보다 진짜 잘할 확률이야. 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2명)</div></div>` : ""}
+      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">확신(D) = 1등이 2등보다 진짜 잘할 확률이야. 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2명)</div></div>`
+          : (slim ? `<div class="m-body"><div class="stat-note" style="padding-top:6px">이 영웅은 ${MASTER_MIN_G}판 이상 뽑은 멤버가 아직 없어서 장인 후보가 없어.</div></div>` : "")}
     </div>`;
 }
 
 function renderMastersView() {
   const data = buildMasterTable();
   const { rows, statusCounts, holders, mu, N, W, latestS } = data;
-  const statusChips = MASTER_STATUS_ORDER.filter(s => statusCounts[s]).map(s =>
-    `<span class="ms-chip ${MASTER_STATUS_CLASS[s]}">${s} <b>${statusCounts[s]}</b></span>`).join("");
+  const filterActive = masterStatusFilter !== "전체";
+  const visRows = filterActive ? rows.filter(r => r.status === masterStatusFilter) : rows;
+  const statusChips =
+    `<button type="button" class="ms-chip all${!filterActive ? " on" : ""}" onclick="setMasterStatus('전체')" aria-pressed="${!filterActive}">전체 <b>${rows.length}</b></button>` +
+    MASTER_STATUS_ORDER.filter(s => statusCounts[s]).map(s =>
+      `<button type="button" class="ms-chip ${MASTER_STATUS_CLASS[s]}${masterStatusFilter === s ? " on" : ""}" onclick="setMasterStatus('${s}')" aria-pressed="${masterStatusFilter === s}">${s} <b>${statusCounts[s]}</b></button>`).join("");
   const holderNames = Object.keys(holders).sort((a, b) =>
     (holders[b].active - holders[a].active) || (holders[b].dormant - holders[a].dormant) || a.localeCompare(b, "ko"));
   const holderText = holderNames.map(m => {
@@ -1767,13 +1854,13 @@ function renderMastersView() {
   const groupHead = { "돌격": "🛡️ 돌격", "공격": "⚔️ 공격", "지원": "💊 지원", "기타": "기타" };
   const groups = [];
   for (const role of [...ROLE_ORDER, "기타"]) {
-    const list = rows.filter(r => r.role === role);
+    const list = visRows.filter(r => r.role === role);
     if (!list.length) continue;
     groups.push(`
       <div class="panel" data-role-group="${role}">
         <div class="panel-head">
           <h2>${groupHead[role] || role} <span style="font-size:11px;color:var(--muted);font-weight:500">(${list.length}영웅 · 가나다순)</span></h2>
-          <span style="font-size:11px;color:var(--muted)">행을 누르면 후보 전체 펼침</span>
+          <span style="font-size:11px;color:var(--muted)">행 누르면 후보 펼침 · 배지 누르면 필터</span>
         </div>
         ${list.map(masterRowHtml).join("")}
       </div>`);
@@ -1798,6 +1885,7 @@ function renderMastersView() {
         <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
       </div>` : ""}
       <div class="chips" style="margin-top:9px" id="masterStatusSummary">${statusChips}</div>
+      ${filterActive ? `<div class="m-filter-note">🔎 <b>${esc(masterStatusFilter)}</b>만 보는 중 · ${visRows.length}영웅 · 같은 배지를 다시 누르거나 <b>전체</b>를 누르면 해제</div>` : `<div class="m-filter-note">배지를 누르면 그 상태 영웅만 골라 볼 수 있어.</div>`}
       <div class="stat-note" style="margin-top:7px">현역 장인 보유: <b style="color:var(--text)">${holderText}</b></div>
     </div>
     ${groups.join("")}`;
@@ -1807,14 +1895,18 @@ function renderMastersView() {
 // data.js(838판)와 분리된 별도 파일. 판이 늘면 work/ow2-stats/build_stats20.py로 stats20.js만 다시 만든다.
 const STATS_META = Object.assign({
   label: "", from: "", to: "", matches: 0, rows: 0, allies: 0, enemies: 0,
-  wins: 0, losses: 0, unit: "판당 평균"
+  wins: 0, losses: 0, unit: "10분당"
 }, window.OW2_STATS_META || {});
+const STATS_DUR = (window.OW2_STATS_DURATION && typeof window.OW2_STATS_DURATION === "object") ? window.OW2_STATS_DURATION : {};
 const STATS_ROWS = (Array.isArray(window.OW2_STATS_ROWS) ? window.OW2_STATS_ROWS : []).map(function(r){
   const o = Object.assign({}, r);
   o.role = roleLabel(r.role); // stats20.js 원본은 그대로 두고 화면 표기만 ROLE_LABEL로 통일
   o.k = Number(r.k) || 0; o.d = Number(r.d) || 0; o.a = Number(r.a) || 0;
   o.dmg = Number(r.dmg) || 0; o.heal = Number(r.heal) || 0; o.mit = Number(r.mit) || 0;
   o.kda = (o.k + o.a) / Math.max(1, o.d); // 죽음 0인 판은 ÷1 (각주에 명시)
+  const du = STATS_DUR[r.id] || null;
+  o.sec = du ? (Number(du.sec) || 0) : 0;
+  o.dur = du ? String(du.dur || "") : "";
   return o;
 });
 const STATS_ROLES = ["전체", "돌격", "공격", "지원"];
@@ -1826,7 +1918,7 @@ function statsMatchCount(){ return Number(STATS_META.matches) || new Set(STATS_R
 function statsRowCount(){ return Number(STATS_META.rows) || STATS_ROWS.length; }
 function statsAllyCount(){ return Number(STATS_META.allies) || STATS_ROWS.filter(r => r.side === "ally").length; }
 function statsEnemyCount(){ return Number(STATS_META.enemies) || STATS_ROWS.filter(r => r.side === "enemy").length; }
-function statsUnit(){ return STATS_META.unit || "판당 평균"; }
+function statsUnit(){ return stUnitLabel(); }
 function statsLabel(){
   const parts = [];
   const range = statsRangeText(); if (range) parts.push(range);
@@ -1834,8 +1926,9 @@ function statsLabel(){
   return parts.join(" · ") || (STATS_META.label || "스탯");
 }
 (function syncStatsTabLabel(){
+  // 4번째 탭 이름은 '📊 심화 데이터' 하나로 고정 — 안에 [20판 10분당] / [🧪 세이버] 2단 스위치
   const btn = document.querySelector('#modeTabs .mode-tab[data-m="stats"]');
-  if (btn) { const n = statsMatchCount(); btn.textContent = n ? "📊 스탯 (" + n + "판)" : "📊 스탯"; }
+  if (btn) btn.textContent = "📊 심화 데이터";
 })();
 const STAT_CMP = [
   { key: "k", label: "처치", digits: 1, higher: true },
@@ -1868,10 +1961,21 @@ const STAT_H_COLS = [
   { key: "mit", label: "경감", digits: 1 }
 ];
 let stRole = "전체";
+let stRate = "ten"; // "ten" = 10분당(기본) · "game" = 판당 평균
 let stHeroScope = "ally"; // ally | enemy | all
 let stMemberSort = { key: "", dir: -1 };
 let stHeroSort = { key: "g", dir: -1 };
 const stSbOpen = new Set();
+
+function stUnitLabel(){ return stRate === "ten" ? "10분당" : "판당 평균"; }
+function stTotalSec(){ return Object.keys(STATS_DUR).reduce((s, k) => s + (Number(STATS_DUR[k].sec) || 0), 0); }
+// 현재 기준(10분당 / 판당 평균)의 지표값. KDA·승률·판수는 비율/횟수라 환산하지 않는다.
+function stMetric(a, key){
+  if (!a) return 0;
+  if (key === "kda" || key === "wr" || key === "g" || key === "w") return Number(a[key]) || 0;
+  if (stRate === "ten" && a.ten) return Number(a.ten[key]) || 0;
+  return Number(a[key]) || 0;
+}
 
 function stFmt(v, digits){
   const n = Number(v);
@@ -1881,16 +1985,23 @@ function stInt(v){ return Math.round(Number(v) || 0).toLocaleString("en-US"); }
 function stTeamWin(r){ return r.side === "ally" ? r.result === "승" : r.result === "패"; }
 
 // 행 묶음의 판당 평균(=행 1개 = 선수 1명의 1판). KDA는 경기별 KDA의 평균.
+// ten = 같은 행들을 경기 시간 합(초)으로 시간가중한 10분당 값(기록 합 × 600 ÷ 시간 합)
 function stAgg(rows){
   const n = rows.length;
-  if (!n) return { g: 0, w: 0, k: 0, d: 0, a: 0, kda: 0, dmg: 0, heal: 0, mit: 0, wr: 0 };
-  let k = 0, d = 0, a = 0, dmg = 0, heal = 0, mit = 0, kda = 0, w = 0;
+  if (!n) return { g: 0, w: 0, k: 0, d: 0, a: 0, kda: 0, dmg: 0, heal: 0, mit: 0, wr: 0, ten: null };
+  let k = 0, d = 0, a = 0, dmg = 0, heal = 0, mit = 0, kda = 0, w = 0, sec = 0, secN = 0;
   for (const r of rows) {
     k += r.k; d += r.d; a += r.a; dmg += r.dmg; heal += r.heal; mit += r.mit;
     kda += r.kda;
+    if (r.sec > 0) { sec += r.sec; secN += 1; }
     if (stTeamWin(r)) w += 1;
   }
-  return { g: n, w: w, k: k / n, d: d / n, a: a / n, kda: kda / n, dmg: dmg / n, heal: heal / n, mit: mit / n, wr: w / n * 100 };
+  const out = { g: n, w: w, k: k / n, d: d / n, a: a / n, kda: kda / n, dmg: dmg / n, heal: heal / n, mit: mit / n, wr: w / n * 100, ten: null };
+  if (secN === n && sec > 0) {
+    const f = 600 / sec;
+    out.ten = { k: k * f, d: d * f, a: a * f, dmg: dmg * f, heal: heal * f, mit: mit * f };
+  }
+  return out;
 }
 
 window.setStRole = function(r){ stRole = r; render(); };
@@ -1917,7 +2028,7 @@ window.toggleSb = function(id){
 function renderStatsCompare(ally, enemy){
   const rowsHtml = STAT_CMP.map(m => {
     // 표에 보이는 반올림 값끼리 빼서 ‘보이는 숫자 - 격차’가 서로 어긋나지 않게 한다
-    const avTxt = stFmt(ally[m.key], m.digits), evTxt = stFmt(enemy[m.key], m.digits);
+    const avTxt = stFmt(stMetric(ally, m.key), m.digits), evTxt = stFmt(stMetric(enemy, m.key), m.digits);
     const av = Number(avTxt.replace(/,/g, "")), ev = Number(evTxt.replace(/,/g, ""));
     const d = av - ev;
     const mx = Math.max(Math.abs(av), Math.abs(ev), 1e-9);
@@ -1939,7 +2050,7 @@ function renderStatsCompare(ally, enemy){
   return `
     <div class="panel">
       <div class="panel-head">
-        <h2>⚔️ 우리 팀 vs 상대 팀 <span style="font-size:11px;color:var(--muted);font-weight:500">(${stRole} · 선수 1인 판당 평균)</span></h2>
+        <h2>⚔️ 우리 팀 vs 상대 팀 <span style="font-size:11px;color:var(--muted);font-weight:500">(${stRole} · 선수 1인 ${stUnitLabel()})</span></h2>
         <span style="font-size:11px;color:var(--muted)">우리 ${ally.g}행 · 상대 ${enemy.g}행</span>
       </div>
       <table class="cmp-table">
@@ -1947,7 +2058,8 @@ function renderStatsCompare(ally, enemy){
         <tbody>${rowsHtml}</tbody>
       </table>
       <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
-        격차 = 우리 − 상대(표에 보이는 값 기준) · <span style="color:#34d399;font-weight:700">초록 = 우리 우세</span> / <span style="color:#fb7185;font-weight:700">빨강 = 상대 우세</span>(죽음은 반전) · 막대는 큰 쪽이 100%
+        격차 = 우리 − 상대(표에 보이는 값 기준) · <span style="color:#34d399;font-weight:700">초록 = 우리 우세</span> / <span style="color:#fb7185;font-weight:700">빨강 = 상대 우세</span>(죽음은 반전) · 막대는 큰 쪽이 100%<br>
+        ${stRate === "ten" ? "10분당 = 기록 합 × 600 ÷ 경기 시간 합(초) · 짧은 판도 같은 시간 기준" : "판당 평균 = 20판 단순 평균"} · KDA는 비율이라 환산 없음
       </div>
     </div>`;
 }
@@ -1972,13 +2084,13 @@ function renderStatsMembers(allyF, enemyF){
   });
   const s = stMemberSort;
   if (s.key) {
-    memberRows.sort((a, b) => (a.agg[s.key] - b.agg[s.key]) * s.dir || b.agg.g - a.agg.g);
+    memberRows.sort((a, b) => (stMetric(a.agg, s.key) - stMetric(b.agg, s.key)) * s.dir || b.agg.g - a.agg.g);
   }
   const enemyAgg = stAgg(enemyF);
   const arrow = k => s.key === k ? (s.dir < 0 ? " ▼" : " ▲") : "";
   const cellVal = (a, c) => {
     if (!a.g) return c.digits === 2 ? "0.00" : c.digits === 1 ? "0.0" : "0";
-    return stFmt(a[c.key], c.digits);
+    return stFmt(stMetric(a, c.key), c.digits);
   };
   const rowHtml = x => `
     <tr>
@@ -2001,7 +2113,7 @@ function renderStatsMembers(allyF, enemyF){
   return `
     <div class="panel">
       <div class="panel-head">
-        <h2>👥 멤버별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(헤더 누르면 정렬 · ${stRole} · 판당 평균)</span></h2>
+        <h2>👥 멤버별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(헤더 누르면 정렬 · ${stRole} · ${stUnitLabel()})</span></h2>
         <span style="font-size:11px;color:var(--muted)">우리 ${memberRows.length}명 + 상대 평균</span>
       </div>
       <div class="st-scroll">
@@ -2035,7 +2147,7 @@ function renderStatsHeroes(roleRows){
   const s = stHeroSort;
   rows.sort((a, b) => {
     if (s.key === "g" && s.dir < 0) return b.g - a.g || b.kda - a.kda || a.hero.localeCompare(b.hero, "ko");
-    return (a[s.key] - b[s.key]) * s.dir || b.g - a.g || a.hero.localeCompare(b.hero, "ko");
+    return (stMetric(a, s.key) - stMetric(b, s.key)) * s.dir || b.g - a.g || a.hero.localeCompare(b.hero, "ko");
   });
   const arrow = k => s.key === k ? (s.dir < 0 ? " ▼" : " ▲") : "";
   const wrCls = v => v >= 58 ? "wr-hi" : v < 48 ? "wr-lo" : "wr-mid";
@@ -2046,7 +2158,7 @@ function renderStatsHeroes(roleRows){
   return `
     <div class="panel">
       <div class="panel-head">
-        <h2>🦸 영웅별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(최종영웅 · ${stRole} · 판당 평균)</span></h2>
+        <h2>🦸 영웅별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(최종영웅 · ${stRole} · ${stUnitLabel()})</span></h2>
         <div class="chips" id="stHeroScopeChips">
           ${scopes.map(([k, lbl]) => `<button class="chip ${stHeroScope === k ? 'active' : ''}" onclick="setStHeroScope('${k}')">${lbl}</button>`).join("")}
         </div>
@@ -2066,7 +2178,7 @@ function renderStatsHeroes(roleRows){
                 ${STAT_H_COLS.map(c => {
                   if (c.pct) return `<td class="r num ${wrCls(r.wr)}">${stFmt(r.wr, 1)}%</td>`;
                   const color = c.key === "kda" ? "color:var(--ps-cyan)" : c.key === "d" ? "color:#fda4af" : "";
-                  return `<td class="r num" style="${color}">${stFmt(r[c.key], c.digits)}</td>`;
+                  return `<td class="r num" style="${color}">${stFmt(stMetric(r, c.key), c.digits)}</td>`;
                 }).join("")}
               </tr>`).join("") || `<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:16px">기록 없음</td></tr>`}
           </tbody>
@@ -2119,13 +2231,15 @@ function renderStatsScoreboard(){
     const ally = rs.filter(r => r.side === "ally");
     const enemy = rs.filter(r => r.side === "enemy");
     const open = stSbOpen.has(id);
+    const du = STATS_DUR[id] || null;
+    const durTxt = du && du.dur ? du.dur : (top.dur || "");
     return `
       <div class="sb-item${open ? " open" : ""}" id="sb-${esc(id)}">
         <button class="sb-head" onclick="toggleSb('${jsq(id)}')" aria-expanded="${open ? "true" : "false"}">
           <span class="sb-id">${esc(id)}</span>
           <span class="tag-res ${top.result === "승" ? "win" : "lose"}">${esc(top.result)}</span>
           <span class="sb-map">${esc(top.map)}</span>
-          <span class="sb-meta">${esc(top.mode)} · ${esc(top.date)}</span>
+          <span class="sb-meta">${esc(top.mode)} · ⏱ ${esc(durTxt)} · ${esc(top.date)}</span>
           <span class="sb-caret">▼</span>
         </button>
         <div class="sb-body">
@@ -2137,10 +2251,13 @@ function renderStatsScoreboard(){
   return `
     <div class="panel">
       <div class="panel-head">
-        <h2>🗂️ 경기별 10명 스코어보드 <span style="font-size:11px;color:var(--muted);font-weight:500">(${statsFrom()} ~ ${statsTo()} · 행을 누르면 펼침)</span></h2>
+        <h2>🗂️ 경기별 10명 스코어보드 <span style="font-size:11px;color:var(--muted);font-weight:500">(${statsFrom()} ~ ${statsTo()} · ⏱ 경기 시간 · 행을 누르면 펼침)</span></h2>
         <span style="font-size:11px;color:var(--muted)">${ids.length}판 · ${statsRowCount()}행 (우리 ${statsAllyCount()} · 상대 ${statsEnemyCount()})</span>
       </div>
       <div id="sbList">${items}</div>
+      <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
+        스코어보드는 그 판의 실제 기록(원본)이라 10분당으로 바꾸지 않아 · 옆에 ⏱ 경기 시간(MM:SS)을 같이 보여 줘.
+      </div>
     </div>`;
 }
 
@@ -2160,6 +2277,7 @@ function renderStatsView(){
     seen.add(r.id); total += 1;
     if (r.result === "승") wins += 1;
   }
+  const totSec = stTotalSec();
   return `
     <div class="hero-header" style="padding:12px 14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2167,14 +2285,22 @@ function renderStatsView(){
           <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · STATS</div>
           <div style="font-size:19px;font-weight:800;margin-top:1px">📊 주정뱅이팀 ${statsMatchCount()}판 스탯</div>
         </div>
-        <span class="stats-badge" id="statsBadge">📅 ${esc(statsLabel())} · ${esc(statsUnit())}</span>
+        <span class="stats-badge" id="statsBadge">📅 ${esc(statsLabel())} · ${esc(stUnitLabel())}</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        <b style="color:var(--text)">판당 평균</b> 기준 · KDA = (처치+도움) ÷ 죽음 (<b style="color:var(--text)">죽음 0인 판은 ÷1</b>) · 선수 1인 · 1판 기준
+        <b style="color:var(--text)">${stUnitLabel()}</b> 기준 ·
+        ${stRate === "ten" ? `10분당 = 기록 × 600 ÷ 경기 시간(초) · 20판 모두 실측 시간(합 ${Math.floor(totSec / 60)}분 ${totSec % 60}초, m849 12:41 포함) · ` : "판당 평균 = 경기 하나에 나온 실제 평균 · "}
+        KDA = (처치+도움) ÷ 죽음 (<b style="color:var(--text)">죽음 0인 판은 ÷1</b>, 비율이라 환산 없음) · 선수 1인 기준
       </div>
       <div class="chips" style="margin-top:10px">
         ${STATS_ROLES.map(r => `<button class="chip ${stRole === r ? 'active' : ''}" onclick="setStRole('${r}')">${r}</button>`).join("")}
         <span style="font-size:11px;color:var(--muted);align-self:center;margin-left:2px">${total}판 ${wins}승 ${total - wins}패 (${(wins / total * 100).toFixed(1)}%)</span>
+      </div>
+      <div class="chips" style="margin-top:8px" id="stUnitChips">
+        <span class="st-unit-chip">표시 기준</span>
+        <button class="chip ${stRate === "ten" ? 'active' : ''}" onclick="setStRate('ten')">⏱ 10분당</button>
+        <button class="chip ${stRate === "game" ? 'active' : ''}" onclick="setStRate('game')">판당 평균</button>
+        <span class="st-unit-chip">${stRate === "ten" ? "짧은 판도 같은 시간으로 맞춰 비교" : "판 하나에 나온 그대로의 평균"}</span>
       </div>
     </div>
     ${renderStatsCompare(allyAgg, enemyAgg)}
@@ -2182,6 +2308,181 @@ function renderStatsView(){
     ${renderStatsHeroes(roleRows)}
     ${renderStatsScoreboard()}
   `;
+}
+
+// ══ 🧪 세이버 탭 (saber.js) — 세이버메트릭스 v2 4카드 ═══════════════════════
+const SABER_META = window.OW2_SABER_META || {};
+const SABER_HEROES = Array.isArray(window.OW2_SABER_HEROES) ? window.OW2_SABER_HEROES.slice() : [];
+const SABER_MEMBERS = Array.isArray(window.OW2_SABER_MEMBERS) ? window.OW2_SABER_MEMBERS.slice() : [];
+const SABER_MH_TOP = Array.isArray(window.OW2_SABER_MH_TOP) ? window.OW2_SABER_MH_TOP.slice() : [];
+const SABER_MH_BOT = Array.isArray(window.OW2_SABER_MH_BOT) ? window.OW2_SABER_MH_BOT.slice() : [];
+let saberQ = "";
+let saberAll = false;
+let saberAsymAll = false;
+
+function fmtSigned(v, d){
+  const n = Number(v) || 0;
+  return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(d);
+}
+function saberRapmTable(list){
+  if (!list.length) return `<div class="stat-note" style="padding:12px">검색 결과 없음</div>`;
+  return `<div class="sb2-scroll"><table class="sb2-tbl">
+    <thead><tr><th>영웅</th><th>RAPM</th><th>판수</th><th>평균 대비</th><th>Adj-WR+</th><th>OW-WAA</th></tr></thead>
+    <tbody>${list.map(x => `<tr>
+      <td><span class="sb2-rk">${x.r}</span> <b>${esc(x.h)}</b> <span class="sb2-role">${esc(roleLabel(x.role))}</span></td>
+      <td class="num ${deltaCls(x.rapm)}">${fmtSigned(x.rapm, 4)}</td>
+      <td class="num" style="color:var(--muted)">${x.n}</td>
+      <td class="num ${deltaCls(x.adj)}">${fmtSigned(x.adj, 2)}</td>
+      <td class="num">${Number(x.adjwr).toFixed(2)}%</td>
+      <td class="num ${deltaCls(x.waa)}">${fmtSigned(x.waa, 2)}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+}
+function saberRapmBodyHtml(){
+  if (saberQ) {
+    const q = saberQ.toLowerCase();
+    const list = SABER_HEROES.filter(x => x.h.toLowerCase().includes(q) || roleLabel(x.role).includes(saberQ));
+    return `<div class="sb2-sec">🔎 “${esc(saberQ)}” 검색 결과 ${list.length}영웅</div>` + saberRapmTable(list);
+  }
+  if (saberAll) return saberRapmTable(SABER_HEROES);
+  const top = SABER_HEROES.slice().sort((a, b) => b.rapm - a.rapm).slice(0, 5);
+  const bot = SABER_HEROES.slice().sort((a, b) => a.rapm - b.rapm).slice(0, 5);
+  const row = x => `<div class="sb2-row">
+      <span class="sb2-rk">${x.r}</span>
+      <span class="sb2-hero">${esc(x.h)}</span>
+      <span class="sb2-role">${esc(roleLabel(x.role))} · ${x.n}판</span>
+      <span class="sb2-val ${deltaCls(x.rapm)}">${fmtSigned(x.rapm, 4)}</span>
+    </div>`;
+  return `<div class="sb2-list">
+    <div class="sb2-sec">🔺 RAPM 상위 5 (체급 좋은 영웅)</div>
+    ${top.map(row).join("")}
+    <div class="sb2-sec" style="border-top:1px solid var(--border);padding-top:8px">🔻 RAPM 하위 5 (체급 낮은 영웅)</div>
+    ${bot.map(row).join("")}
+  </div>`;
+}
+function updateSaberRapm(){
+  const body = document.getElementById("saberRapmBody");
+  if (body) body.innerHTML = saberRapmBodyHtml();
+  const btn = document.getElementById("saberAllBtn");
+  if (btn) {
+    btn.style.display = saberQ ? "none" : "";
+    btn.textContent = saberAll ? "상·하위만 보기 ▴" : "전체 56영웅 표 보기 ▾";
+  }
+}
+window.saberSearch = function(v){ saberQ = String(v || "").trim(); updateSaberRapm(); };
+window.toggleSaberAll = function(){ saberAll = !saberAll; updateSaberRapm(); };
+
+function saberAsymHtml(){
+  const sorted = SABER_HEROES.slice().sort((a, b) => Math.abs(b.adj - b.ewaa) - Math.abs(a.adj - a.ewaa));
+  const list = saberAsymAll ? sorted : sorted.slice(0, 5);
+  return `<div class="sb2-list">${list.map((x, i) => {
+    const gap = x.adj - x.ewaa;
+    return `<div class="sb2-row" style="flex-wrap:wrap;gap:4px 6px">
+      <span class="sb2-rk">${i + 1}</span>
+      <span class="sb2-hero">${esc(x.h)}</span>
+      <span class="sb2-role">${esc(roleLabel(x.role))}</span>
+      <span class="sb2-pair"><span class="a ${x.adj >= 0 ? "pos" : "neg"}">우리 ${fmtSigned(x.adj, 2)}</span><span style="color:var(--muted);font-size:10px">vs</span><span class="e ${x.ewaa >= 0 ? "pos" : "neg"}">적 ${fmtSigned(x.ewaa, 2)}</span></span>
+      <span class="sb2-gap ${gap < 0 ? "neg" : "pos"}">격차 ${fmtSigned(gap, 2)}</span>
+    </div>`;
+  }).join("")}</div>`;
+}
+function updateSaberAsym(){
+  const el = document.getElementById("saberAsymBody");
+  if (el) el.innerHTML = saberAsymHtml();
+  const btn = document.getElementById("saberAsymBtn");
+  if (btn) btn.textContent = saberAsymAll ? "상위 5만 보기 ▴" : "전체 56영웅 보기 ▾";
+}
+window.toggleSaberAsym = function(){ saberAsymAll = !saberAsymAll; updateSaberAsym(); };
+
+function sbMhRow(x, i, good){
+  return `<div class="sb2-row" style="flex-wrap:wrap;gap:3px 6px">
+    <span class="sb2-rk">${i + 1}</span>
+    <span><b>${esc(x.mem)} ${esc(x.hero)}</b> <span class="sb2-role">${esc(roleLabel(x.role))} · ${x.n}판</span></span>
+    <span class="sb2-sub">승률 ${Number(x.wr).toFixed(1)}% (기대 ${Number(x.exp).toFixed(1)}%)</span>
+    <span class="sb2-val ${good ? "d-pos" : "d-neg"}">${fmtSigned(x.adj, 1)}%p</span>
+  </div>`;
+}
+
+function renderSaberView(){
+  if (!SABER_HEROES.length) {
+    return `<div class="panel"><div class="panel-head"><h2>🧪 세이버메트릭스</h2></div><div class="stat-note" style="padding:14px">saber.js 데이터를 읽지 못했어.</div></div>`;
+  }
+  return `
+    <div class="hero-header" style="padding:12px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · SABERMETRICS v2</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">🧪 주정뱅이팀 세이버메트릭스</div>
+        </div>
+        <span class="stats-badge" id="saberBadge">📅 ${esc(SABER_META.basis || "858판 · 작성 2026-12-22")}</span>
+      </div>
+      <div class="stat-note" style="margin-top:6px">${esc(SABER_META.model || "")}<br>출처: ${esc(SABER_META.source || "")}</div>
+    </div>
+
+    <div class="panel" id="saberRapmCard">
+      <div class="panel-head">
+        <h2>🌱 영웅 체급 순위 <span style="font-size:11px;color:var(--muted);font-weight:500">(대칭 RAPM · 56영웅 · 높을수록 우리가 뽑을 때 이득)</span></h2>
+        <button type="button" class="k50-toggle" id="saberAllBtn" onclick="toggleSaberAll()">${saberAll ? "상·하위만 보기 ▴" : "전체 56영웅 표 보기 ▾"}</button>
+      </div>
+      <div class="sb2-search">
+        <input id="saberSearchBox" type="search" placeholder="영웅·역할 검색 (예: 안란, 탱커)" value="${esc(saberQ)}" oninput="saberSearch(this.value)">
+      </div>
+      <div id="saberRapmBody">${saberRapmBodyHtml()}</div>
+      <div class="sb2-foot">RAPM = 우리 팀에 있으면 +1, 적에 있으면 −1로 놓고 858판을 로지스틱 회귀로 푼 '혼자서 만드는 승리 체급'(λ=30) · 평균 대비 = 그 영웅을 우리가 뽑은 판에서 기대 승률보다 더 이긴 정도(%p) · Adj-WR+ = 시간가중 보정 승률 · OW-WAA = 기대 승수(시간가중). 판수 적은 영웅은 흔들릴 수 있어.</div>
+    </div>
+
+    <div class="panel" id="saberAsymCard">
+      <div class="panel-head">
+        <h2>🧭 우리팀 vs 적팀 비대칭 WAA/100 <span style="font-size:11px;color:var(--muted);font-weight:500">(우리가 쓸 때 vs 적이 쓸 때 · 격차 순)</span></h2>
+        <button type="button" class="k50-toggle" id="saberAsymBtn" onclick="toggleSaberAsym()">${saberAsymAll ? "상위 5만 보기 ▴" : "전체 56영웅 보기 ▾"}</button>
+      </div>
+      <div id="saberAsymBody">${saberAsymHtml()}</div>
+      <div class="sb2-foot">우리팀 = 우리가 이 영웅을 뽑았을 때 기대 승률 대비 초과(%p) · 적팀 = 적이 뽑았을 때 <b>적이</b> 기대보다 더 이긴 정도(%p, 부호 반전) · 둘 다 시간가중 k=35 · 격차 = 우리팀 − 적팀 (음수면 적이 쓸 때 더 무서운 영웅)</div>
+    </div>
+
+    <div class="panel" id="saberSalaryCard">
+      <div class="panel-head">
+        <h2>💰 멤버 6인 효율 + 2027 스토브리그 가상 연봉표 <span class="sb2-fun">가상 연봉 · 재미용</span></h2>
+      </div>
+      <div class="sb2-scroll">
+        <table class="sb2-tbl sb2-salary">
+          <thead><tr><th>멤버</th><th>가상 연봉</th><th>Adj-WR+</th><th>출전율</th><th>OW-WAA</th></tr></thead>
+          <tbody>${SABER_MEMBERS.map(m => `<tr>
+            <td>${esc(m.name)}</td>
+            <td class="num sb2-sal">${m.salary}억</td>
+            <td class="num">${Number(m.adjwr).toFixed(2)}%</td>
+            <td class="num">${Number(m.eff).toFixed(1)}% <span class="sb2-sub">(${m.n}판)</span></td>
+            <td class="num ${deltaCls(m.waa)}">${fmtSigned(m.waa, 2)}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </div>
+      <div class="sb2-foot">
+        🎭 <b style="color:#fcd34d">가상 연봉은 재미로 만든 스토브리그 값(실제 연봉 아님!)</b> · 기준은 v2 시간가중 k=35, 팀 전체가 기준선보다 −1.18%p라 절대치보다 순위로 읽기.<br>
+        Adj-WR+ = 시간가중 보정 승률(기준선 54.9%) · 출전율 = 858판 중 출전 비율 · OW-WAA = 기대 승수(시간가중 초과 승수)
+      </div>
+    </div>
+
+    <div class="sb2-grid">
+      <div class="panel" id="saberMhTop">
+        <div class="panel-head"><h2>🔥 멤버×영웅 기대 초과 TOP 3 <span style="font-size:11px;color:var(--muted);font-weight:500">(n≥15 · 83개 중)</span></h2></div>
+        <div class="sb2-list">${SABER_MH_TOP.map((x, i) => sbMhRow(x, i, true)).join("")}</div>
+      </div>
+      <div class="panel" id="saberMhBot">
+        <div class="panel-head"><h2>🧊 멤버×영웅 기대 미달 BOTTOM 3 <span style="font-size:11px;color:var(--muted);font-weight:500">(n≥15)</span></h2></div>
+        <div class="sb2-list">${SABER_MH_BOT.map((x, i) => sbMhRow(x, i, false)).join("")}</div>
+      </div>
+    </div>
+    <div class="stat-note" style="padding:0 2px 10px">기대 초과/미달 = 그 멤버가 그 영웅을 뽑았을 때의 시간가중 기대 승률 대비 실제 초과분(%p) · 승률 vs 기대 승률은 단순 비율</div>
+  `;
+}
+
+function renderDeepView(){
+  const sw = `
+    <div class="deep-switch" role="tablist" aria-label="심화 데이터 선택">
+      <button type="button" class="deep-sw-btn${deepTab === "stats10" ? " active" : ""}" role="tab" aria-selected="${deepTab === "stats10"}" onclick="setDeepTab('stats10')">⏱ 20판 10분당</button>
+      <button type="button" class="deep-sw-btn${deepTab === "saber" ? " active" : ""}" role="tab" aria-selected="${deepTab === "saber"}" onclick="setDeepTab('saber')">🧪 세이버</button>
+    </div>`;
+  return sw + (deepTab === "saber" ? renderSaberView() : renderStatsView());
 }
 
 function setSort(k) {
@@ -2202,8 +2503,10 @@ function render() {
   const sBox = document.getElementById("searchBox");
   if (sBox) sBox.style.display = hideFilter ? "none" : "";
   if (isStats) {
-    document.getElementById("topSub").textContent = statsLabel() + " · " + statsUnit();
-    document.getElementById("mainView").innerHTML = renderStatsView();
+    document.getElementById("topSub").textContent = deepTab === "saber"
+      ? "세이버메트릭스 v2 · 858판"
+      : statsLabel() + " · " + stUnitLabel();
+    document.getElementById("mainView").innerHTML = renderDeepView();
     return;
   }
   if (isMasters) {
@@ -2266,13 +2569,14 @@ function render() {
               <tr>
                 <th class="c" style="width:42px">티어</th>
                 <th>멤버 · 영웅</th>
-                <th class="r" onclick="setSort('delta')">평균 대비${qBtn("delta")}${arrow('delta')}</th>
+                <th class="r" onclick="setSort('delta')">점수${qBtn("score")}${arrow('delta')}</th>
+                <th class="r det-col" onclick="setSort('delta')">평균 대비${arrow('delta')}</th>
                 <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
                 <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
                 <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
-                <th class="r" onclick="setSort('wr')">승률${qBtn("wr")}${arrow('wr')}</th>
-                <th class="r" onclick="setSort('pr')">픽률${qBtn("pr")}${arrow('pr')}</th>
-                <th class="r" onclick="setSort('g')">판수${qBtn("g")}${arrow('g')}</th>
+                <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
+                <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+                <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
               </tr>
             </thead>
             <tbody>
@@ -2280,7 +2584,8 @@ function render() {
                 <tr onclick="selectedMemberHero='${jsq(r.key)}';render()">
                   <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
                   <td><div class="mh-cell"><span class="mh-mem">${esc(r.memLabel)}</span><span class="mh-hero"><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></span></div></td>
-                  <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
+                  <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
+                  <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
                   <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
                   <td class="r num det-col">${r.P.toFixed(2)}</td>
                   <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
@@ -2317,13 +2622,14 @@ function render() {
             <tr>
               <th class="c" style="width:42px">티어</th>
               <th>영웅</th>
-              <th class="r" onclick="setSort('delta')">평균 대비${qBtn("delta")}${arrow('delta')}</th>
+              <th class="r" onclick="setSort('delta')">점수${qBtn("score")}${arrow('delta')}</th>
+              <th class="r det-col" onclick="setSort('delta')">평균 대비${arrow('delta')}</th>
               <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
               <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
               <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
-              <th class="r" onclick="setSort('wr')">승률${qBtn("wr")}${arrow('wr')}</th>
-              <th class="r" onclick="setSort('pr')">픽률${qBtn("pr")}${arrow('pr')}</th>
-              <th class="r" onclick="setSort('g')">판수${qBtn("g")}${arrow('g')}</th>
+              <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
+              <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+              <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
             </tr>
           </thead>
           <tbody>
@@ -2331,7 +2637,8 @@ function render() {
               <tr onclick="selectedHero='${jsq(r.hero)}';render()">
                 <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
                 <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></td>
-                <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
+                <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
+                <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
                 <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
                 <td class="r num det-col">${r.P.toFixed(2)}</td>
                 <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>

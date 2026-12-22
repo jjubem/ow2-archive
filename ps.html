@@ -2,6 +2,11 @@
 <html lang="ko" data-wide>
 <head>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OW2.PS · 고정팟 통계</title>
@@ -28,7 +33,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg); color: var(--text);
-    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     padding-bottom: calc(28px + env(safe-area-inset-bottom));
     -webkit-font-smoothing: antialiased;
   }
@@ -107,9 +112,9 @@
   .role-dot {
     display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex-shrink: 0;
   }
-  .r-탱커 { background: #38bdf8; }
-  .r-딜러 { background: #f87171; }
-  .r-힐러 { background: #34d399; }
+  .r-돌격 { background: #38bdf8; }
+  .r-공격 { background: #f87171; }
+  .r-지원 { background: #34d399; }
 
   .wr-hi { color: #38bdf8; font-weight: 800; }
   .wr-mid { color: #e2e8f0; }
@@ -253,15 +258,12 @@
   .sitenav a.cur { background: rgba(56,189,248,0.14); border-color: var(--ps-cyan); color: var(--ps-cyan); }
   .sitenav a:active { transform: scale(0.97); }
 
-  /* ── 📊 스탯 (20판) ── */
+  /* ── 📊 스탯 탭 ── */
   .mode-tabs { flex-wrap: wrap; }
   @media (max-width: 480px) {
     #modeTabs .mode-tab { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 12px; padding: 9px 4px; }
     #modeTabs .mode-tab[data-m="stats"] { flex: 1 1 100%; }
   }
-  .r-돌격 { background: #38bdf8; }
-  .r-공격 { background: #f87171; }
-  .r-지원 { background: #34d399; }
   .stats-badge {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
@@ -368,7 +370,7 @@
 </header>
 
 <div class="wrap">
-  <nav class="sitenav" aria-label="주정뱅이팀 앱 3종">
+  <nav class="sitenav" aria-label="주정뱅이팀 앱 4종">
     <a href="https://jjubem.github.io/ow2-archive/">🏠 허브</a>
     <a href="https://jjubem.github.io/ow2-archive/ps.html" class="cur" aria-current="page">📊 PS</a>
     <a href="https://jjubem.github.io/ow2-archive/archive.html">🏆 기록보관소</a>
@@ -378,7 +380,7 @@
   <div class="mode-tabs" id="modeTabs">
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
     <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
-    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 스탯 (20판)</button>
+    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 스탯</button>
   </div>
   <div class="filter-bar" id="tierFilterBar">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
@@ -475,19 +477,23 @@ function originalHeroName(name){
   for (const k in HERO_NAME_OVERRIDES) if (HERO_NAME_OVERRIDES[k] === n) return k;
   return n;
 }
+// 화면 표기 역할군은 돌격/공격/지원으로 통일한다. (data.js·archive.html 쪽 옛 표기도 여기서 안전하게 변환)
+const ROLE_LABEL = { "탱커": "돌격", "딜러": "공격", "힐러": "지원", "돌격": "돌격", "공격": "공격", "지원": "지원" };
+function roleLabel(r){ return ROLE_LABEL[r] || r; }
 let HERO_ROLE = buildHeroRole();
 function buildHeroRole(){
-  const out = Object.assign({}, SEED.heroes);
-  const ROLES = ["탱커", "딜러", "힐러"];
+  const out = {};
+  for (const [n, r] of Object.entries(SEED.heroes || {})) out[n] = roleLabel(r);
+  const ROLES = ["돌격", "공격", "지원"];
   try {
     const v = JSON.parse(localStorage.getItem("ow2_custom_heroes") || "null");
     if (Array.isArray(v)) {
       for (const x of v) {
-        if (typeof x === "string" && x.trim() && !out[x.trim()]) out[x.trim()] = "딜러";
-        else if (x && x.name && !out[x.name]) out[x.name] = ROLES.includes(x.role) ? x.role : "딜러";
+        if (typeof x === "string" && x.trim() && !out[x.trim()]) out[x.trim()] = "공격";
+        else if (x && x.name && !out[x.name]) { const rr = roleLabel(x.role); out[x.name] = ROLES.includes(rr) ? rr : "공격"; }
       }
     } else if (v && typeof v === "object") {
-      for (const [k, r] of Object.entries(v)) if (k && !out[k]) out[k] = ROLES.includes(r) ? r : "딜러";
+      for (const [k, r] of Object.entries(v)) if (k && !out[k]) { const rr = roleLabel(r); out[k] = ROLES.includes(rr) ? rr : "공격"; }
     }
   } catch(e) {}
   // 역할 변경은 있는 영웅에만 적용 (기본·직접 등록 둘 다)
@@ -496,11 +502,11 @@ function buildHeroRole(){
     const pairs = Array.isArray(ov)
       ? ov.filter(x => x && typeof x === "object" && x.name).map(x => [String(x.name).trim(), x.role])
       : (ov && typeof ov === "object" ? Object.entries(ov).map(([k, r]) => [String(k).trim(), r]) : []);
-    for (const [k, r] of pairs) if (k && out[k] !== undefined && ROLES.includes(r)) out[k] = r;
+    for (const [k, r] of pairs) if (k && out[k] !== undefined) { const rr = roleLabel(r); if (ROLES.includes(rr)) out[k] = rr; }
   } catch(e) {}
   // 마지막으로 이름 변경을 키에 적용 (역할 변경은 원래 이름 기준으로 이미 들어가 있다)
   const renamed = {};
-  for (const [n, r] of Object.entries(out)) renamed[resolveHeroName(n)] = r;
+  for (const [n, r] of Object.entries(out)) renamed[resolveHeroName(n)] = roleLabel(r);
   return renamed;
 }
 
@@ -568,48 +574,48 @@ const PARODY_ADS = [
   { tag: "AD", linkBar: "adStaticBar0", text: "📺 [공식] 주정뱅이 유튜브 채널 — 고정팟 하이라이트 & 게임 영상 보러가기!", cta: "채널 놀러가기", title: "🎬 주정뱅이 유튜브 공식 홍보관", body: "고정팟 레전드 한타부터 각종 게임 플레이까지! 지금 바로 구독 & 좋아요 누르고 다음 영상 알림 받아가세요.", review: "★★★★★ '이거 보고 구독 눌렀더니 에임이 좋아졌습니다' — 고정팟 일동", toast: "youtube.com/@jjubem 으로 이동합니다!" },
   { tag: "AD", linkBar: "adStaticBar1", text: "🤠 [특강] 주정뱅이의 캐서디 특강 — 오직 난사만 쏴재끼는 주크리 쇼츠 공개!", cta: "특강 보러가기", title: "🤠 주정뱅이의 캐서디(주크리) 특강", body: "섬광 던지고 난사→구르기→난사 12발을 쉴 새 없이 쏴재끼는 기적의 주크리 플레이를 쇼츠로 확인하세요.", review: "★★★★★ '이 특강 보고 나서 난사만 쏘는 재미에 빠졌습니다' — 수강생 일동", toast: "유튜브 쇼츠로 이동합니다!" },
   { tag: "AD", text: "🎰 [추천] 오늘 밤 빠대 1승 기도 룰렛! 멤버·영웅·맵 잭팟 뽑기", cta: "룰렛 돌리기", title: "🎰 오늘 밤 빠대 1승 기도 룰렛", body: "오늘 첫 판 누구로 무슨 맵이 걸릴까? 3칸 슬롯머신으로 오늘 밤 고정팟 운세를 바로 점쳐보세요!", review: "★★★★★ '잭팟 뜨고 바로 지브롤터 3연승 했습니다' — 주정뱅이", toast: "잭팟을 노려보세요!" },
-  { tag: "AD", text: "🔥 11연패 탈출 보장! 지브롤터 85% 승률의 비밀 — 남극메이 빙벽 과외", cta: "무료 수강", title: "🧊 남극메이 빙벽 마스터 클래스", body: "시즌 0 11연패의 밤을 끝내고 시즌 3 메이 승률 88.9%를 달성한 전설의 빙벽 각도! 적 탱커만 쏙 잘라 가두는 1:1 실전 코칭을 지금 만나보세요.", review: "★☆☆☆☆ '코치님이 빙벽으로 저까지 가두고 궁 찼다고 좋아하셨어요' — 익명의 아군", toast: "수강 실패: 어차피 빠대 5인팟이라 본인이 직접 하셔야 합니다 ㅋ" },
+  { tag: "AD", text: "🔥 11연패 탈출 보장! 지브롤터 85% 승률의 비밀 — 남극메이 빙벽 과외", cta: "무료 수강", title: "🧊 남극메이 빙벽 마스터 클래스", body: "시즌 0 11연패의 밤을 끝내고 시즌 3 메이 승률 88.9%를 달성한 전설의 빙벽 각도! 적 돌격만 쏙 잘라 가두는 1:1 실전 코칭을 지금 만나보세요.", review: "★☆☆☆☆ '코치님이 빙벽으로 저까지 가두고 궁 찼다고 좋아하셨어요' — 익명의 아군", toast: "수강 실패: 어차피 빠대 5인팟이라 본인이 직접 하셔야 합니다 ㅋ" },
   { tag: "AD", text: "💊 시즌4 키리코 0승 5패? 다음 시즌 4전 전승 부활! — 거북 정화방울 클리닉", cta: "상담하기", title: "🌸 거북 정화방울 리부트 클리닉", body: "시즌 4에서 0승 5패(-50%p)로 무너졌던 키리코가 단 한 시즌 만에 4전 전승 100%(+50%p)로 부활한 기적의 멘탈 케어 프로그램!", review: "★★★★★ '방울 던질 때마다 0.1초 전에 아군이 먼저 죽던 병이 나았어요!' — 수료생 A", toast: "예약 마감: 거북님이 방울 다 쓰셔서 쿨타임 중입니다" },
   { tag: "AD", text: "⚡ 시즌3 16연승 신화! 여니 오리사 6전 전승 세팅 그대로 복붙하기", cta: "세팅 보기", title: "🛡️ 여니 오리사 100% 무패 마우스 감도", body: "시즌 3 고정팟 역대 최장 기록인 16연승을 견인한 여니 오리사(6전 6승) & 시그마(4전 4승)의 비밀 감도·크로스헤어 패키지!", review: "★★☆☆☆ '세팅 그대로 따라 했는데 시즌 4에서 1승 4패 됐습니다' — 시즌4 여니", toast: "열람 불가: 오리사 100%는 손가락이 포함되지 않은 스펙입니다 ㅋ" },
-  { tag: "AD", text: "🐷 로드호그 0승 4패의 아픔, 주정뱅이 레킹볼(76.9%)로 치유하세요", cta: "환승하기", title: "🐹 주정뱅이 레킹볼 굴리기 환승 센터", body: "시즌 0 로드호그 0승 4패의 눈물을 닦고 통산 76.9% 승률의 햄스터로 환승한 실제 성공 사례! 갈고리 대신 밧줄을 잡으세요.", review: "★★★★☆ '적진 한가운데 들어가서 안 죽고 나오니까 힐러들이 울어요' — 뒷라인 일동", toast: "알림: 갈고리 대신 밧줄 타고 날아가시는 걸 추천합니다" },
-  { tag: "AD", text: "🎯 젠야타 부조화 한 방이면 탱커가 녹아요 — 여니·거북 공동 저서 『82.4%의 기적』", cta: "구독하기", title: "🔮 베스트셀러 『부조화 구슬 82.4%의 기적』", body: "시즌 1 팀 젠야타 승률 82.4%, 여니·거북 나란히 7승 1패(87.5%)를 기록한 전설의 딜포터 이론서! 힐은 초월로만 채웁니다.", review: "★☆☆☆☆ '시즌 5에 솜브라 나오고 나서 책 찢어버렸습니다 (1승 7패)' — 저자 여니", toast: "품절 안내: 솜브라 패치 이후 재고가 소진되었습니다 ㅠ" },
-  { tag: "AD", text: "💀 죽음의 꽃 피는 곳에 승리가 있다 — 거북 리퍼(90.0%) 원데이 클래스", cta: "신청하기", title: "👻 거북 리퍼 90.0% 암살 아카데미", body: "10판 중 9판을 쓸어버린 거북님의 그림자 밟기 동선 공개! 샷건 두 방이면 상대 탱커가 로비로 돌아갑니다.", review: "★☆☆☆☆ '강의 듣고 따라 했는데 1승 5패(16.7%) 찍었습니다' — 시즌5 남극", toast: "주의: 남극님이 잡으면 16.7%로 변질될 수 있습니다" },
+  { tag: "AD", text: "🐷 로드호그 0승 4패의 아픔, 주정뱅이 레킹볼(76.9%)로 치유하세요", cta: "환승하기", title: "🐹 주정뱅이 레킹볼 굴리기 환승 센터", body: "시즌 0 로드호그 0승 4패의 눈물을 닦고 통산 76.9% 승률의 햄스터로 환승한 실제 성공 사례! 갈고리 대신 밧줄을 잡으세요.", review: "★★★★☆ '적진 한가운데 들어가서 안 죽고 나오니까 지원들이 울어요' — 뒷라인 일동", toast: "알림: 갈고리 대신 밧줄 타고 날아가시는 걸 추천합니다" },
+  { tag: "AD", text: "🎯 젠야타 부조화 한 방이면 돌격이 녹아요 — 여니·거북 공동 저서 『82.4%의 기적』", cta: "구독하기", title: "🔮 베스트셀러 『부조화 구슬 82.4%의 기적』", body: "시즌 1 팀 젠야타 승률 82.4%, 여니·거북 나란히 7승 1패(87.5%)를 기록한 전설의 딜포터 이론서! 힐은 초월로만 채웁니다.", review: "★☆☆☆☆ '시즌 5에 솜브라 나오고 나서 책 찢어버렸습니다 (1승 7패)' — 저자 여니", toast: "품절 안내: 솜브라 패치 이후 재고가 소진되었습니다 ㅠ" },
+  { tag: "AD", text: "💀 죽음의 꽃 피는 곳에 승리가 있다 — 거북 리퍼(90.0%) 원데이 클래스", cta: "신청하기", title: "👻 거북 리퍼 90.0% 암살 아카데미", body: "10판 중 9판을 쓸어버린 거북님의 그림자 밟기 동선 공개! 샷건 두 방이면 상대 돌격이 로비로 돌아갑니다.", review: "★☆☆☆☆ '강의 듣고 따라 했는데 1승 5패(16.7%) 찍었습니다' — 시즌5 남극", toast: "주의: 남극님이 잡으면 16.7%로 변질될 수 있습니다" },
   { tag: "AD", text: "🚨 [긴급] 거북 주노 + 여니 캐서디 조합(25.0%) 보험 상품 출시!", cta: "가입하기", title: "📉 금지 조합 손실 보전 실손보험", body: "16판 동안 4승 12패(25.0%)라는 경이로운 기록을 남긴 전설의 듀오! 두 영웅이 동시에 픽창에 뜨는 순간 자동으로 위로금을 지급합니다.", review: "★★★★★ '이 보험 덕분에 멘탈은 지켰습니다. 승률은 못 지켰지만요.' — 고정팟 전원", toast: "가입 거절: 손해율이 너무 높아 보험사가 파산했습니다 ㅋ" },
   { tag: "AD", text: "🌸 남극 키리코 + 정성 벤쳐(83.3%) '승리 보증 수표' 무료 발급 중", cta: "발급받기", title: "💎 83.3% 황금 듀오 승리 보증서", body: "12판 10승 2패! 땅 파고 들어간 정성 벤쳐가 죽기 직전 남극 키리코가 순간이동 방울로 살려내는 예술 같은 호흡을 보증합니다.", review: "★★★★★ '땅속에서도 방울이 날아오네요' — 정성(벤쳐 장인)", toast: "발급 조건: 두 분이 같은 날 접속하셔야 효력이 발생합니다" },
   { tag: "AD", text: "🏖️ 부산·남극반도 걸리면 닷지하고 싶나요? 지브롤터(77.8%) 기우제 대행", cta: "기우제", title: "🗺️ 지브롤터 77.8% 맵 로테이션 기도단", body: "36판 28승 8패의 절대 꿀맵 지브롤터만 걸리게 해 드립니다! 부산(34.5%)·남극반도(33.3%) 저주 해지 부적 증정.", review: "★★★☆☆ '부적 샀더니 뉴퀸즈스트리트(25%)가 걸렸습니다. 환불 되나요?' — 주정뱅이", toast: "접수 완료: 다음 큐는 높은 확률로 뉴퀸즈스트리트입니다 ㅠ" },
   { tag: "AD", text: "🛡️ 정성 겐지 시즌0 80%의 추억을 팝니다 (현재 올타임 43.8%)", cta: "추억 구매", title: "🐉 시즌 0 정성 겐지 리즈 시절 복원 패키지", body: "초창기 4승 1패(80.0%)로 전장을 휩쓸던 그 시절 그 손맛! 수면총과 방해 스킬이 없던 아름다운 기억을 고화질로 소장하세요.", review: "★★☆☆☆ '용검 뽑자마자 적 아나 수면총 맞고 눈물 흘렸어요' — 정성", toast: "배송 지연: 용검이 적 아나 수면총에 맞고 잠들었습니다" },
   { tag: "AD", text: "👑 바움 시에라 시즌4 전승(100%) 기념! '소방수 출동' 정기 구독", cta: "호출하기", title: "🚒 고정팟 1등 소방수 바움 긴급 호출권", body: "팀이 삐걱거리던 시즌 4에서 홀로 57.1% 승률 & 시에라 4전 전승을 찍은 구원투수 바움님을 언제든 호출하세요!", review: "★★★★★ '바움님 오시면 이상하게 그날 막판 승률이 올라가요' — 팟 일동", toast: "대기 중: 바움님 퇴근 후 접속 시 자동 연결됩니다" },
   { tag: "AD", text: "📈 한 달 만에 디바 28%→87% 떡상! 주정뱅이 매트릭스 각도 연구소", cta: "논문 보기", title: "🤖 디바 승률 +58.9%p 수직 상승 논문집", body: "시즌 1 2승 5패(28.6%)에서 시즌 2 7승 1패(87.5%)로 환골탈태한 비결! 궁극기 먹방 타이밍과 부스터 박치기 정밀 분석.", review: "★★★★★ '이제 상대 자리야가 궁을 못 씁니다' — 주정뱅이", toast: "열람 권한 없음: 1급 기밀이라 디코에서만 구두 전수합니다" },
-  { tag: "AD", text: "✈️ 주정뱅이 라위(75.0%) '죽어가는 팀원 당겨오기' 긴급 구조 서비스", cta: "구조 요청", title: "🌺 생명의 손아귀 24시간 긴급 견인", body: "28판 21승 7패(75.0%)! 무리해서 들어간 딜러와 탱커를 0.3초 만에 안전한 연꽃 위까지 견인해 드립니다.", review: "★★★★☆ '살려주신 건 감사한데 왜 절벽 옆으로 당기셨어요?' — 익명의 탱커", toast: "출동 실패: 당겨왔는데 본인이 먼저 물리셨습니다 ㅋ" },
+  { tag: "AD", text: "✈️ 주정뱅이 라위(75.0%) '죽어가는 팀원 당겨오기' 긴급 구조 서비스", cta: "구조 요청", title: "🌺 생명의 손아귀 24시간 긴급 견인", body: "28판 21승 7패(75.0%)! 무리해서 들어간 공격과 돌격을 0.3초 만에 안전한 연꽃 위까지 견인해 드립니다.", review: "★★★★☆ '살려주신 건 감사한데 왜 절벽 옆으로 당기셨어요?' — 익명의 돌격", toast: "출동 실패: 당겨왔는데 본인이 먼저 물리셨습니다 ㅋ" },
   { tag: "AD", text: "🎮 '경쟁전 안 가는 빠대 고정팟' 전용 멘탈 케어 영양제 특가", cta: "장바구니", title: "🌙 '막판만 이기고 자자' 방지 수면 유도제", body: "연패 끊고 자려다가 새벽 2시까지 달리는 4~5인 빠대 고정팟을 위한 필수 영양제! 복용 시 패배 후에도 쿨하게 끄고 잡니다.", review: "★☆☆☆☆ '약 먹고도 3연승 하니까 잠이 다 깼어요' — 주정뱅이", toast: "결제 오류: 어차피 '막판만 이기고 자자' 하다가 3시간 더 하실 거잖아요" },
   { tag: "AD", text: "🔍 내 최애픽이 5티어로 떨어졌나요? PS 점수 이의신청 센터", cta: "항소하기", title: "⚖️ OW2.PS 티어 강등 재심 청구소", body: "분명 내 손엔 OP인데 표본이 적다고 5티어에 박혔나요? 지금 바로 이의신청을 접수하고 공정한 재평가를 받아보세요!", review: "★☆☆☆☆ '재심 결과: 판수 부족으로 기각되었습니다' — 시스템 관리자", toast: "기각: 판수를 더 채워 오시면 다시 계산해 드립니다!" },
   { tag: "AD", text: "🔧 주정뱅이 토르비욘(85.7%) '포탑이 본체' 자동 사냥 시스템", cta: "설치하기", title: "🔨 포탑 1인분 자동화 솔루션 v2.0", body: "14판 12승 2패! 나는 뒤에서 망치질만 하고 포탑이 겐지·트레이서를 다 잡아주는 꿈의 워라밸 영웅 토르비욘을 만나보세요.", review: "★★★★★ '포탑이 저보다 킬을 더 많이 먹습니다' — 주정뱅이", toast: "설치 불가: 상대 파라가 하늘에서 포탑을 부수고 있습니다" },
   { tag: "AD", text: "🐺 여니 안란(89판 64.0%) & 남극 키리코(76.9%) 최강 듀오 굿즈 예약", cta: "예약하기", title: "🔥 안란-키리코 황금 밸런스 피규어 세트", body: "13판 10승 3패(76.9%)! 고정팟 최다 89판 장인 여니 안란과 남극 키리코가 함께할 때만 발동하는 승리 버프를 책상 위에 두세요.", review: "★★★★★ '안란이 돌진하면 키리코가 날아오는 게 예술입니다' — 관전자", toast: "배송 안내: 빠른 대전 5인팟 대기열과 함께 발송됩니다" },
   { tag: "AD", text: "💜 적 팀에 라마트라(40.8%)가 보이면? 맞춤 대처법 PDF 무료 배포", cta: "다운로드", title: "👊 적 라마트라 네메시스 폼 회피 매뉴얼", body: "상대 승률 40.8%로 우리 팟의 최대 천적 1위에 등극한 라마트라! 방패 뚫는 주먹 앞에서 살아남는 101가지 방법을 공개합니다.", review: "★☆☆☆☆ '매뉴얼 읽는 사이에 주먹 4대 맞고 리스폰했습니다' — 뒷라인", toast: "파일 손상: 적 라마트라가 문서를 펀치로 부쉈습니다" },
-  { tag: "AD", text: "🌞 적 팀에 프레야(65.5%)·자리야(65.2%) 뜨면 축배를 드세요", cta: "파티 열기", title: "🥂 고정팟 공식 맛집 '프레야 & 자리야' 뷔페", body: "40판 이상 만난 상대 중 승률 65%를 넘기는 꿀맛 매치업! 상대 픽창에 프레야가 보이면 오늘 저녁은 승리입니다.", review: "★★★★★ '자리야 방벽? 다 녹이고 들어갑니다' — 딜러진 일동", toast: "알림: 다음 판 상대가 라마트라로 스왑했습니다 ㅠ" },
-  { tag: "AD", text: "⚔️ 3초 컷! 오늘 밤 첫 판 픽창 긴급 시뮬레이터 오픈", cta: "돌려보기", title: "⚡ 빠른 대전 픽창 3초 결단 테스트", body: "시간 없다! 픽창 3초 남기고 아무거나 눌러야 할 때 내 손이 향하는 영웅은? 지금 1클릭으로 확인해 보세요.", review: "★★★★★ '이거 보고 고른 영웅으로 바로 3연승 했습니다' — 익명의 딜러", toast: "선택 완료: 고민할 시간에 1인분 하시면 됩니다!" },
+  { tag: "AD", text: "🌞 적 팀에 프레야(65.5%)·자리야(65.2%) 뜨면 축배를 드세요", cta: "파티 열기", title: "🥂 고정팟 공식 맛집 '프레야 & 자리야' 뷔페", body: "40판 이상 만난 상대 중 승률 65%를 넘기는 꿀맛 매치업! 상대 픽창에 프레야가 보이면 오늘 저녁은 승리입니다.", review: "★★★★★ '자리야 방벽? 다 녹이고 들어갑니다' — 공격진 일동", toast: "알림: 다음 판 상대가 라마트라로 스왑했습니다 ㅠ" },
+  { tag: "AD", text: "⚔️ 3초 컷! 오늘 밤 첫 판 픽창 긴급 시뮬레이터 오픈", cta: "돌려보기", title: "⚡ 빠른 대전 픽창 3초 결단 테스트", body: "시간 없다! 픽창 3초 남기고 아무거나 눌러야 할 때 내 손이 향하는 영웅은? 지금 1클릭으로 확인해 보세요.", review: "★★★★★ '이거 보고 고른 영웅으로 바로 3연승 했습니다' — 익명의 공격", toast: "선택 완료: 고민할 시간에 1인분 하시면 됩니다!" },
   { tag: "AD", text: "🎭 적 팀에 모이라·자리야 보이면? 1초 만에 파훼법 확인하기", cta: "확인하기", title: "🧪 상대 조합 카운터 1초 진단기", body: "우리 팟 기준 상대 자리야 승률 65.2%, 시그마/디바 63.0%! 반대로 라마트라(40.8%) 뜨면 경계 경보 발령!", review: "★★★★★ '이거 보고 스왑했더니 바로 역전했습니다!' — 고정팟 전원", toast: "진단 완료: 지금 당장 카운터 탭을 확인해 보세요!" },
   { tag: "AD", text: "💤 '딱 막판만 하고 자자' — 오늘의 막판 승률은 몇 %?", cta: "점쳐보기", title: "🎱 오늘 밤 막판 승리 기원 룰렛", body: "막판이라고 외친 뒤 5연패까지 이어지는 마법! 오늘은 과연 1판 만에 깔끔하게 이기고 잘 수 있을까요?", review: "★★★★★ '이거 돌리고 바로 1승 챙겨서 12시에 잤습니다' — 팟 일동", toast: "결과: 오늘 막판은 무조건 이깁니다 (아마도요 ㅋ)" },
-  { tag: "AD", text: "👼 [속보] 거북이 메르시 vs 바움 메르시, 둘 다 3승 0패(100%) 동률!", cta: "비교하기", title: "👼 천상의 빨대 대결: 거북 vs 바움", body: "누가 더 달달하게 공버프를 꽂아주는가! 똑같이 3전 전승 100%를 기록한 두 메르시 장인의 숨 막히는 공중전!", review: "★★★★☆ '둘 다 수호천사 탈 때마다 제가 더 신나요' — 딜러 A", toast: "판정 보류: 표본이 3판씩이라 둘 다 5T에 수감 중입니다 ㅋ" },
-  { tag: "AD", text: "🏜️ 할리우드(66.7%)·도라도(65.4%) 호위맵 전문 가이드 투어 모집", cta: "예약하기", title: "🎬 수비 승률 57.6%의 비밀, 화물 주차장", body: "공격(55.0%)보다 수비(57.6%)가 더 강한 우리 팟! 2층 고지대 점거하고 화물 1미터도 안 내주는 철벽 수비 투어에 참여하세요.", review: "★★★★★ '도라도 1거점 다리 밑에서 4분 버틸 때가 제일 짜릿해요' — 탱커", toast: "모집 마감: 오늘도 쟁탈전 부산만 3연속 걸렸습니다" },
-  { tag: "AD", text: "❄️ 시즌 3 남극 주노(20.0%) 암흑기를 딛고 일어선 감동 실화", cta: "열람하기", title: "🚀 궤도 광선 재활 프로젝트", body: "1승 4패의 시련을 견디고 결국 팀의 핵심 힐러로 자리 잡은 남극님의 눈물겨운 성장기! 포기하지 않으면 티어는 오릅니다.", review: "★★★★☆ '하이퍼 링만 잘 깔아줘도 팀원들이 좋아합니다' — 남극", toast: "응원 완료: 다음 판 남극님의 궁극기가 제때 들어갑니다!" },
+  { tag: "AD", text: "👼 [속보] 거북이 메르시 vs 바움 메르시, 둘 다 3승 0패(100%) 동률!", cta: "비교하기", title: "👼 천상의 빨대 대결: 거북 vs 바움", body: "누가 더 달달하게 공버프를 꽂아주는가! 똑같이 3전 전승 100%를 기록한 두 메르시 장인의 숨 막히는 공중전!", review: "★★★★☆ '둘 다 수호천사 탈 때마다 제가 더 신나요' — 공격 A", toast: "판정 보류: 표본이 3판씩이라 둘 다 5T에 수감 중입니다 ㅋ" },
+  { tag: "AD", text: "🏜️ 할리우드(66.7%)·도라도(65.4%) 호위맵 전문 가이드 투어 모집", cta: "예약하기", title: "🎬 수비 승률 57.6%의 비밀, 화물 주차장", body: "공격(55.0%)보다 수비(57.6%)가 더 강한 우리 팟! 2층 고지대 점거하고 화물 1미터도 안 내주는 철벽 수비 투어에 참여하세요.", review: "★★★★★ '도라도 1거점 다리 밑에서 4분 버틸 때가 제일 짜릿해요' — 돌격", toast: "모집 마감: 오늘도 쟁탈전 부산만 3연속 걸렸습니다" },
+  { tag: "AD", text: "❄️ 시즌 3 남극 주노(20.0%) 암흑기를 딛고 일어선 감동 실화", cta: "열람하기", title: "🚀 궤도 광선 재활 프로젝트", body: "1승 4패의 시련을 견디고 결국 팀의 핵심 지원으로 자리 잡은 남극님의 눈물겨운 성장기! 포기하지 않으면 티어는 오릅니다.", review: "★★★★☆ '하이퍼 링만 잘 깔아줘도 팀원들이 좋아합니다' — 남극", toast: "응원 완료: 다음 판 남극님의 궁극기가 제때 들어갑니다!" },
   { tag: "AD", text: "🎲 4인팟(54.7%) vs 5인팟(55.1%) — 한 명 더 모으면 0.4%p 강해집니다", cta: "초대하기", title: "👥 풀파티 소집 자동 매크로(가짜)", body: "4명이서 돌릴 때보다 5명이 모였을 때 승률이 0.4%p 상승! 지금 당장 디코에 남아 있는 1명을 끌고 오세요.", review: "★★★★★ '5인팟 모이니까 상대가 더 빡센 5인팟이 나왔어요' — 팟 일동", toast: "소집 실패: 마지막 1명이 GTA 6 하러 갔습니다 ㅋ" },
-  { tag: "AD", text: "🔫 여니 시그마(75.0%) '방벽은 거들 뿐' 중력 붕괴 스페셜", cta: "시청하기", title: "🪨 중력이 부른다! 여니 시그마 하이라이트", body: "20판 15승 5패! 바위 던져서 파라 떨어뜨리고 구체 튕겨서 뒷라인 터뜨리는 정통 탱커의 품격을 감상하세요.", review: "★★★★★ '방벽 회수 타이밍이 기가 막힙니다' — 아군 힐러", toast: "재생 실패: 너무 오래된 하이라이트라 838판 아카이브에 묻혔습니다" },
-  { tag: "AD", text: "🦊 정성 벤쳐(48판 70.8%) '땅굴 파기' 부동산 급매물 안내", cta: "매물 보기", title: "⛏️ 전장 지하 1층 급매 — 드릴 돌진 역세권", body: "고정팟 최상위권 48판 70.8%! 웬만한 딜러들이 부러워하는 지표면 아래 1인용 벙커를 지금 바로 분양받으세요.", review: "★★★★★ '땅속에 있으면 적 궁극기가 안 맞아서 좋아요' — 정성", toast: "분양 완료: 땅 위로 나오자마자 캐서디 섬광 맞으셨습니다" },
-  { tag: "AD", text: "🏹 남극 한조·위도우보다 무서운 건? 남극 메이(71.4%) 우클릭", cta: "체험하기", title: "❄️ 고드름 저격수 양성 과정", body: "스나이퍼가 아니어도 저격은 가능하다! 35판 25승 10패, 멀리서 날아오는 고드름 한 발에 적 딜러가 삭제됩니다.", review: "★☆☆☆☆ '저 멀리서 고드름 맞고 죽었는데 킬캠 보니 그냥 쏘신 거였어요' — 적 위도우", toast: "수강 거절: 운도 실력입니다 (남극님피셜)" },
+  { tag: "AD", text: "🔫 여니 시그마(75.0%) '방벽은 거들 뿐' 중력 붕괴 스페셜", cta: "시청하기", title: "🪨 중력이 부른다! 여니 시그마 하이라이트", body: "20판 15승 5패! 바위 던져서 파라 떨어뜨리고 구체 튕겨서 뒷라인 터뜨리는 정통 돌격의 품격을 감상하세요.", review: "★★★★★ '방벽 회수 타이밍이 기가 막힙니다' — 아군 지원", toast: "재생 실패: 너무 오래된 하이라이트라 838판 아카이브에 묻혔습니다" },
+  { tag: "AD", text: "🦊 정성 벤쳐(48판 70.8%) '땅굴 파기' 부동산 급매물 안내", cta: "매물 보기", title: "⛏️ 전장 지하 1층 급매 — 드릴 돌진 역세권", body: "고정팟 최상위권 48판 70.8%! 웬만한 공격 역할이 부러워하는 지표면 아래 1인용 벙커를 지금 바로 분양받으세요.", review: "★★★★★ '땅속에 있으면 적 궁극기가 안 맞아서 좋아요' — 정성", toast: "분양 완료: 땅 위로 나오자마자 캐서디 섬광 맞으셨습니다" },
+  { tag: "AD", text: "🏹 남극 한조·위도우보다 무서운 건? 남극 메이(71.4%) 우클릭", cta: "체험하기", title: "❄️ 고드름 저격수 양성 과정", body: "스나이퍼가 아니어도 저격은 가능하다! 35판 25승 10패, 멀리서 날아오는 고드름 한 발에 적 공격이 삭제됩니다.", review: "★☆☆☆☆ '저 멀리서 고드름 맞고 죽었는데 킬캠 보니 그냥 쏘신 거였어요' — 적 위도우", toast: "수강 거절: 운도 실력입니다 (남극님피셜)" },
   { tag: "AD", text: "🌿 바움 루시우·아나보다 빛나는 건? 시즌 5 캣(신캐) 적응기!", cta: "구경하기", title: "🐱 신캐 메타 선점! 시즌 5 캣 집중 해부", body: "미즈키·안란·엠레·도미나에 이은 5번째 신캐 캣! 6판 미만 저표본이지만 벌써부터 심상치 않은 손맛을 보여줍니다.", review: "★★★★☆ '신캐 나올 때마다 일단 픽부터 박고 보는 게 국룰이죠' — 팟 일동", toast: "업데이트 예정: 판수가 쌓이면 OW2.PS 티어가 자동으로 올라갑니다!" },
   { tag: "AD", text: "🔥 오늘 디코 대기열 100% 채우기 — '한 판만 더' 5인팟 소집령", cta: "소집하기", title: "📣 긴급 5인 풀파티 소환 주문", body: "4명이서 돌리다가 1명 더 들어오면 승률이 55.1%로 상승합니다! 지금 안 들어온 마지막 멤버를 태그해 보세요.", review: "★☆☆☆☆ '소환했는데 마이크 끄고 잠수 타셨습니다' — 팟 일동", toast: "소환 실패: 지금 디코 음소거 상태입니다 ㅋ" },
   { tag: "AD", text: "💣 라인·호그·볼 돌진파 vs 포킹파 — 오늘 우리 팟 스타일은?", cta: "측정하기", title: "🧭 고정팟 팀 컬러 긴급 진단", body: "무지성 돌진으로 적 뒷라인을 부술 것인가, 고지대에서 침착하게 녹일 것인가! 1초 만에 오늘의 컨셉을 정해 드립니다.", review: "★★★★★ '돌진 조합 골랐다가 30초 만에 거점 먹었습니다' — 주정뱅이", toast: "진단 완료: 오늘 컨셉은 '일단 박고 보기'입니다!" },
   { tag: "AD", text: "🔥 주정뱅이 시에라(72.4%) 29판 21승! '내가 바로 OP' 선언", cta: "인정하기", title: "⚔️ 29판 72.4% — 반박 불가 OP 티어 인증서", body: "표본도 충분하고 승률도 72% 돌파! 멤버×영웅 티어표 상단에 당당히 빛나는 주정뱅이 시에라의 위엄을 확인하세요.", review: "★★★★★ '이건 진짜 판수 조작이 아니라 실력입니다' — OW2.PS 알고리즘", toast: "인증 완료: 오늘도 시에라 픽하시면 팀원들이 안심합니다!" },
   { tag: "AD", text: "💣 거북 정크랫(60%+) '아무튼 맞으면 킬' 탄도학 연구소", cta: "강의 듣기", title: "🧨 벽 튕기기 3쿠션 수류탄 각도기", body: "적이 보지 않는 골목에서 날아오는 의문의 유탄 두 발! 에임이 필요 없는 과학적 폭격 솔루션을 경험해 보세요.", review: "★☆☆☆☆ '죽고 나서 리플레이 보니 천장 맞고 내 머리 위로 떨어졌어요' — 적 아나", toast: "강의 취소: 각도 계산 없이 감으로 쏘시는 거라고 합니다 ㅋ" },
-  { tag: "AD", text: "🩺 남극 아나(60%+) '힐밴 한 방이면 게임 끝' 수류탄 특강", cta: "수강하기", title: "🧪 생체 수류탄 100% 명중(아군 등 제외)", body: "적 탱커에게 보라색 힐밴이 꽂히는 순간 우리 팟의 돌진이 시작됩니다! 단, 아군 로드호그가 앞에서 막지 않을 때만 유효합니다.", review: "★★★☆☆ '수류탄 던질 때마다 탱커 뒷통수에 깨져요' — 아군 아나 일동", toast: "주의: 아군 등짝은 방탄입니다" },
-  { tag: "AD", text: "⚡ 정성 트레이서 & 솜브라 '적 뒷라인 혈압 상승기' 임대", cta: "대여하기", title: "😈 적 힐러 멘탈 분쇄기 24시간 렌탈", body: "힐러가 앞을 보지 못하게 만드는 뒷라인 교란 전문가! 킬을 못 내도 적 힐러 두 명이 나만 쫓아다니면 1인분 완료입니다.", review: "★☆☆☆☆ '제발 우리 아나 좀 그만 괴롭히세요' — 적 팀 일동", toast: "대여 완료: 지금 적 메르시가 채팅으로 하소연 중입니다" },
+  { tag: "AD", text: "🩺 남극 아나(60%+) '힐밴 한 방이면 게임 끝' 수류탄 특강", cta: "수강하기", title: "🧪 생체 수류탄 100% 명중(아군 등 제외)", body: "적 돌격에게 보라색 힐밴이 꽂히는 순간 우리 팟의 돌진이 시작됩니다! 단, 아군 로드호그가 앞에서 막지 않을 때만 유효합니다.", review: "★★★☆☆ '수류탄 던질 때마다 돌격 뒷통수에 깨져요' — 아군 아나 일동", toast: "주의: 아군 등짝은 방탄입니다" },
+  { tag: "AD", text: "⚡ 정성 트레이서 & 솜브라 '적 뒷라인 혈압 상승기' 임대", cta: "대여하기", title: "😈 적 지원 멘탈 분쇄기 24시간 렌탈", body: "지원이 앞을 보지 못하게 만드는 뒷라인 교란 전문가! 킬을 못 내도 적 지원 두 명이 나만 쫓아다니면 1인분 완료입니다.", review: "★☆☆☆☆ '제발 우리 아나 좀 그만 괴롭히세요' — 적 팀 일동", toast: "대여 완료: 지금 적 메르시가 채팅으로 하소연 중입니다" },
   { tag: "AD", text: "🏰 왕의 길(King's Row) 걸리면 자동 웃음꽃 피는 고정팟 모임", cta: "입장하기", title: "👑 오버워치 역사상 최고의 맵 왕의 길 팬클럽", body: "라인하르트·자리야·아나·루시우가 좁은 골목에서 부딪히는 그 낭만! 왕의 길만 하루 종일 돌리고 싶은 분들을 모십니다.", review: "★★★★★ '다른 맵 다 빼고 왕의 길만 10판 하고 싶어요' — 전원 일치", toast: "입장 실패: 실제 매칭은 뉴퀸즈스트리트·수라바사 연속 당첨입니다" },
   { tag: "AD", text: "📊 838판 엑셀 기록자 주정뱅이님께 바치는 '노가다 훈장'", cta: "수여하기", title: "🏅 838경기 전적 수기 입력 명예의 전당", body: "시즌 0부터 시즌 5까지 838판의 맵·승패·멤버·적 영웅까지 전부 엑셀에 기록한 집념! 이제 OW2.PS가 평생 보관해 드립니다.", review: "★★★★★ '이 데이터 없으면 우리 팟 기억 다 날아갔을 거예요' — 멤버 전원", toast: "훈장 수여 완료: 앞으로도 1,000판까지 가봅시다!" },
   { tag: "AD", text: "🛡️ 바움 라인하르트 '방패 들지 마, 망치 휘둘러' 협회", cta: "가입하기", title: "🔨 낭만 100% 돌진 라인하르트 팬클럽", body: "방패 내구도 1600? 폼으로 들고 있는 겁니다! 대지분쇄 차는 순간 5명 다 눕혀버리는 상남자 탱킹을 응원합니다.", review: "★★★★☆ '돌진 쓰실 때마다 심장이 쫄깃합니다' — 키리코(방울 대기중)", toast: "가입 완료: 지금 바움님이 적진 깊숙이 돌진 중입니다!" },
   { tag: "AD", text: "🌧️ '연패 중인데 한 판만 더?' — 위험 경보 알람 서비스", cta: "설정하기", title: "🚨 3연패 이상 시 강제 컴퓨터 종료(희망사항)", body: "시즌 0의 11연패 악몽을 두 번 다시 겪지 않기 위한 긴급 브레이크! 3연패 순간 '오늘은 여기까지' 팝업을 띄워 드립니다.", review: "★☆☆☆☆ '알람 끄고 4연패 박았습니다' — 테스트 유저", toast: "경고: 연패 끊을 때까지 못 자는 병에는 약이 없습니다" },
   { tag: "AD", text: "🎯 여니 캐서디 vs 여니 안란 — 당신의 선택은?", cta: "투표하기", title: "🤠 극과 극 성적표 비교 체험관", body: "89판 64.0%의 부동의 에이스 안란과, 특정 조합에서 25.0%를 찍는 미스터리 캐서디! 같은 사람 손에서 나오는 두 세계를 비교하세요.", review: "★★★★★ '캐서디 석양 켤 때마다 팀원들이 먼저 숨어요' — 고정팟", toast: "투표 완료: 압도적으로 안란이 1위를 차지했습니다!" },
-  { tag: "AD", text: "🐢 거북님 '오늘 무슨 영웅 할까?' 룰렛 — 리퍼 나오면 당첨!", cta: "돌리기", title: "🎰 거북 전용 OP 픽 추천 룰렛", body: "90% 리퍼를 뽑을 것인가, 87.5% 젠야타를 뽑을 것인가! 룰렛을 돌리는 순간 오늘 밤 고정팟 승률이 +15%p 수직 상승합니다.", review: "★★★★★ '룰렛이 리퍼를 가리키자 적 탱커가 나갔습니다' — 관전자", toast: "당첨! 오늘 밤 거북님 추천 픽: 💀 리퍼 (90.0%)" },
+  { tag: "AD", text: "🐢 거북님 '오늘 무슨 영웅 할까?' 룰렛 — 리퍼 나오면 당첨!", cta: "돌리기", title: "🎰 거북 전용 OP 픽 추천 룰렛", body: "90% 리퍼를 뽑을 것인가, 87.5% 젠야타를 뽑을 것인가! 룰렛을 돌리는 순간 오늘 밤 고정팟 승률이 +15%p 수직 상승합니다.", review: "★★★★★ '룰렛이 리퍼를 가리키자 적 돌격이 나갔습니다' — 관전자", toast: "당첨! 오늘 밤 거북님 추천 픽: 💀 리퍼 (90.0%)" },
   { tag: "AD", text: "🥤 '빠대인데 뭐 어때' vs '이건 진짜 이겼어야 했는데' 토론장", cta: "참여하기", title: "🗣️ 디코 통화방 새벽 1시 명장면 다시듣기", body: "'즐겜하자'고 해놓고 한타 지면 제일 진지해지는 6인 고정팟의 이중성! 오늘 밤도 마이크 볼륨을 높여 보세요.", review: "★★★★★ '이게 빠대 고정팟의 참맛이죠 ㅋㅋ' — 6인 전원", toast: "입장 완료: 이미 '다음 판 빡겜 가자' 선언이 나왔습니다" },
   { tag: "AD", text: "💎 OW2.PS 프리미엄(무료) — 광고 제거 기능은 절대 없습니다", cta: "결제하기", title: "💳 OW2.PS 광고 제거권 (₩999,900)", body: "이 쓸데없이 고퀄리티인 패러디 광고를 영구히 지우고 싶으신가요? 아쉽게도 제작자가 재밌어서 삭제 버튼을 안 만들었습니다.", review: "★★★★★ '광고 보려고 티어표 들어오는 사람 여기 있습니다' — 주정뱅이", toast: "결제 실패: 어차피 공짜 앱이고 광고도 10초마다 계속 바뀝니다 ㅋ" },
   { tag: "AD", text: "🏆 다음 1,000판 돌파 기념 이벤트! 1,000번째 판 주인공은 누구?", cta: "예약하기", title: "🎉 838판 → 1,000판 카운트다운", body: "앞으로 단 162판! 대망의 1,000번째 판에서는 과연 어떤 영웅 조합과 맵이 나올지 지금부터 예언해 보세요.", review: "★★★★★ '1,000판째도 분명 지브롤터에 안란+키리코일 듯' — AI 분석가", toast: "예약 완료: 엑셀 파일만 주시면 1,000판 데이터도 바로 반영해 드릴게요!" }
@@ -683,7 +689,7 @@ function startTimingGame(idx) {
       <button class="back-btn" onclick="closeAdModal()">✕</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="font-size:15px;font-weight:800">🧊 적 탱커만 쏙 가두기!</div>
+      <div style="font-size:15px;font-weight:800">🧊 적 돌격만 쏙 가두기!</div>
       <div class="num" id="mgRound" style="color:var(--ps-cyan)">1 / 3 · 0성공</div>
     </div>
     <div style="font-size:11.5px;color:var(--muted)">초록 구간에 파란 바가 들어올 때 3번 연속 누르세요</div>
@@ -785,7 +791,7 @@ function startReaperGame(idx) {
     if (timeLeft <= 0) {
       stopMiniGame();
       cells.forEach(c => { c.className = "mg-cell"; c.textContent = ""; });
-      const rank = score >= 5 ? "OP 티어 (거북 리퍼 90.0%급!)" : score >= 3 ? "2티어 (준수한 빠대 딜러)" : "5티어 (남극 리퍼 16.7% 당첨 ㅋ)";
+      const rank = score >= 5 ? "OP 티어 (거북 리퍼 90.0%급!)" : score >= 3 ? "2티어 (준수한 빠대 공격)" : "5티어 (남극 리퍼 16.7% 당첨 ㅋ)";
       document.getElementById("mgRes").innerHTML = `🏁 종료! <b>${score}킬</b> → <span style="color:#38bdf8">${rank}</span>`;
     }
   }, 1000);
@@ -903,6 +909,15 @@ function recentSeasonNums() {
   if (!nums.length) return [];
   const max10 = Math.round(nums[nums.length - 1] * 10);
   return nums.filter(n => Math.round(n * 10) > max10 - 20);
+}
+// 상세 화면 부제: 현재 선택된 시즌 필터(전체 시즌 / 최근 2시즌 / 특정 시즌)를 그대로 표시
+function seasonSubtitle(){
+  if (fSeason !== "all") return "시즌 " + fSeason;
+  if (fPeriod === "recent") {
+    const r = recentSeasonNums();
+    return r.length ? `최근 2.0시즌 (${r[0]} ~ ${r[r.length - 1]})` : "최근 2.0시즌";
+  }
+  return "전체 시즌";
 }
 
 function getFilteredMatches() {
@@ -1042,7 +1057,7 @@ function renderHeroDetail(heroName, ms, tableRows) {
           <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
           <div>
             <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${row.hero}</div>
-            <div style="font-size:12px;color:var(--muted)">${row.role} · ${fSeason === "all" ? "전체 시즌" : "시즌 " + fSeason}</div>
+            <div style="font-size:12px;color:var(--muted)">${row.role} · ${seasonSubtitle()}</div>
           </div>
         </div>
         <button class="back-btn" onclick="selectedHero=null;render()">← 티어표로</button>
@@ -1200,7 +1215,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
           <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
           <div>
             <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${esc(row.memLabel)} · ${esc(row.hero)}</div>
-            <div style="font-size:12px;color:var(--muted)">${row.role} · ${fSeason === "all" ? "전체 시즌" : "시즌 " + fSeason}</div>
+            <div style="font-size:12px;color:var(--muted)">${row.role} · ${seasonSubtitle()}</div>
           </div>
         </div>
         <button class="back-btn" onclick="selectedMemberHero=null;render()">← 멤버×영웅 티어표로</button>
@@ -1233,20 +1248,40 @@ function renderMemberHeroDetail(key, ms, mhRows) {
   `;
 }
 
-// ══ 📊 스탯 (20판) — m839~m858 · 200행 (stats20.js) ═══════════════════════════
+// ══ 📊 스탯 탭 (stats20.js) ═══════════════════════════════════════════════
 // data.js(838판)와 분리된 별도 파일. 판이 늘면 work/ow2-stats/build_stats20.py로 stats20.js만 다시 만든다.
 const STATS_META = Object.assign({
-  label: "m839~m858 · 20판", from: "m839", to: "m858", matches: 20, rows: 200,
-  wins: 11, losses: 9, unit: "판당 평균"
+  label: "", from: "", to: "", matches: 0, rows: 0, allies: 0, enemies: 0,
+  wins: 0, losses: 0, unit: "판당 평균"
 }, window.OW2_STATS_META || {});
 const STATS_ROWS = (Array.isArray(window.OW2_STATS_ROWS) ? window.OW2_STATS_ROWS : []).map(function(r){
   const o = Object.assign({}, r);
+  o.role = roleLabel(r.role); // stats20.js 원본은 그대로 두고 화면 표기만 ROLE_LABEL로 통일
   o.k = Number(r.k) || 0; o.d = Number(r.d) || 0; o.a = Number(r.a) || 0;
   o.dmg = Number(r.dmg) || 0; o.heal = Number(r.heal) || 0; o.mit = Number(r.mit) || 0;
   o.kda = (o.k + o.a) / Math.max(1, o.d); // 죽음 0인 판은 ÷1 (각주에 명시)
   return o;
 });
 const STATS_ROLES = ["전체", "돌격", "공격", "지원"];
+// 스코어보드·배지·헤더 문구는 window.OW2_STATS_META 필드에서 동적으로 만든다.
+function statsFrom(){ return STATS_META.from || (STATS_ROWS[0] && STATS_ROWS[0].id) || ""; }
+function statsTo(){ return STATS_META.to || (STATS_ROWS.length ? STATS_ROWS[STATS_ROWS.length - 1].id : ""); }
+function statsRangeText(){ const a = statsFrom(), b = statsTo(); return a && b ? a + "~" + b : ""; }
+function statsMatchCount(){ return Number(STATS_META.matches) || new Set(STATS_ROWS.map(r => r.id)).size; }
+function statsRowCount(){ return Number(STATS_META.rows) || STATS_ROWS.length; }
+function statsAllyCount(){ return Number(STATS_META.allies) || STATS_ROWS.filter(r => r.side === "ally").length; }
+function statsEnemyCount(){ return Number(STATS_META.enemies) || STATS_ROWS.filter(r => r.side === "enemy").length; }
+function statsUnit(){ return STATS_META.unit || "판당 평균"; }
+function statsLabel(){
+  const parts = [];
+  const range = statsRangeText(); if (range) parts.push(range);
+  const m = statsMatchCount(); if (m) parts.push(m + "판");
+  return parts.join(" · ") || (STATS_META.label || "스탯");
+}
+(function syncStatsTabLabel(){
+  const btn = document.querySelector('#modeTabs .mode-tab[data-m="stats"]');
+  if (btn) { const n = statsMatchCount(); btn.textContent = n ? "📊 스탯 (" + n + "판)" : "📊 스탯"; }
+})();
 const STAT_CMP = [
   { key: "k", label: "처치", digits: 1, higher: true },
   { key: "d", label: "죽음", digits: 1, higher: false },
@@ -1547,8 +1582,8 @@ function renderStatsScoreboard(){
   return `
     <div class="panel">
       <div class="panel-head">
-        <h2>🗂️ 경기별 10명 스코어보드 <span style="font-size:11px;color:var(--muted);font-weight:500">(m839 ~ m858 · 행을 누르면 펼침)</span></h2>
-        <span style="font-size:11px;color:var(--muted)">${ids.length}판 · 200행</span>
+        <h2>🗂️ 경기별 10명 스코어보드 <span style="font-size:11px;color:var(--muted);font-weight:500">(${statsFrom()} ~ ${statsTo()} · 행을 누르면 펼침)</span></h2>
+        <span style="font-size:11px;color:var(--muted)">${ids.length}판 · ${statsRowCount()}행 (우리 ${statsAllyCount()} · 상대 ${statsEnemyCount()})</span>
       </div>
       <div id="sbList">${items}</div>
     </div>`;
@@ -1556,7 +1591,7 @@ function renderStatsScoreboard(){
 
 function renderStatsView(){
   if (!STATS_ROWS.length) {
-    return `<div class="panel"><div class="panel-head"><h2>📊 스탯 (20판)</h2></div><div class="stat-note" style="padding:14px">stats20.js 데이터를 읽지 못했어.</div></div>`;
+    return `<div class="panel"><div class="panel-head"><h2>📊 스탯 (${statsMatchCount()}판)</h2></div><div class="stat-note" style="padding:14px">stats20.js 데이터를 읽지 못했어.</div></div>`;
   }
   const roleRows = STATS_ROWS.filter(r => stRole === "전체" || r.role === stRole);
   const allyF = roleRows.filter(r => r.side === "ally");
@@ -1575,9 +1610,9 @@ function renderStatsView(){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
           <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · STATS</div>
-          <div style="font-size:19px;font-weight:800;margin-top:1px">📊 주정뱅이팀 20판 스탯</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">📊 주정뱅이팀 ${statsMatchCount()}판 스탯</div>
         </div>
-        <span class="stats-badge" id="statsBadge">📅 ${esc(STATS_META.label || "m839~m858 · 20판")} · ${esc(STATS_META.unit || "판당 평균")}</span>
+        <span class="stats-badge" id="statsBadge">📅 ${esc(statsLabel())} · ${esc(statsUnit())}</span>
       </div>
       <div class="stat-note" style="margin-top:8px">
         경기 시간 컬럼이 없어 <b style="color:var(--text)">판당 평균</b> 기준이야 (10분당 환산 불가). KDA = (처치+도움) ÷ max(1, 죽음) — <b style="color:var(--text)">죽음 0인 판은 ÷1</b> 처리. 평균은 선수 1인 · 1판 기준.
@@ -1609,7 +1644,7 @@ function render() {
   const sBox = document.getElementById("searchBox");
   if (sBox) sBox.style.display = isStats ? "none" : "";
   if (isStats) {
-    document.getElementById("topSub").textContent = (STATS_META.label || "m839~m858 · 20판") + " · " + (STATS_META.unit || "판당 평균");
+    document.getElementById("topSub").textContent = statsLabel() + " · " + statsUnit();
     document.getElementById("mainView").innerHTML = renderStatsView();
     return;
   }
@@ -1625,7 +1660,7 @@ function render() {
       ? (recent.length ? `최근 2.0시즌 · ${recent[0]} ~ ${recent[recent.length - 1]}` : "최근 2.0시즌 · 기록 없음")
       : "전체 " + allSeasonNums().length + "시즌"}</span>`;
 
-  document.getElementById("roleChips").innerHTML = ["전체", "탱커", "딜러", "힐러"].map(r =>
+  document.getElementById("roleChips").innerHTML = ["전체", "돌격", "공격", "지원"].map(r =>
     `<button class="chip ${fRole===r?'active':''}" onclick="fRole='${r}';render()">${r}</button>`
   ).join("");
 
@@ -1831,7 +1866,7 @@ window.ow2SubmitPin = async function(){
   const inp = document.getElementById("ow2PinInput");
   const msg = document.getElementById("ow2PinMsg");
   const pin = (inp ? inp.value : "").trim();
-  if (!pin) { if (msg) { msg.style.color = "var(--loss)"; msg.textContent = "PIN을 넣어 줘."; } return; }
+  if (!pin) { if (msg) { msg.style.color = "var(--bad)"; msg.textContent = "PIN을 넣어 줘."; } return; }
   if (msg) { msg.style.color = "var(--muted)"; msg.textContent = "확인 중... (서버가 자는 중이면 조금 걸려)"; }
   try {
     if (await ow2CheckPin(pin)) {
@@ -1842,11 +1877,11 @@ window.ow2SubmitPin = async function(){
       ow2SetMsg("관리자 모드 열림");
       ow2Pull(true);
     } else if (msg) {
-      msg.style.color = "var(--loss)";
+      msg.style.color = "var(--bad)";
       msg.textContent = "PIN이 틀렸어. 다시 넣어 봐.";
     }
   } catch (e) {
-    if (msg) { msg.style.color = "var(--loss)"; msg.textContent = "서버에 연결하지 못했어. 잠시 뒤 다시 시도해 줘."; }
+    if (msg) { msg.style.color = "var(--bad)"; msg.textContent = "서버에 연결하지 못했어. 잠시 뒤 다시 시도해 줘."; }
   }
 };
 

@@ -39,22 +39,41 @@
   }
   .topbar {
     background: #0f1523; border-bottom: 1px solid var(--border);
-    padding: 12px 14px; position: sticky; top: 0; z-index: 40;
+    padding: 10px 14px; position: sticky; top: 0; z-index: 40;
   }
   .topbar-inner {
     max-width: 980px; margin: 0 auto;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px;
   }
   .brand {
-    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; justify-self: start;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
   }
   .logo-badge {
     background: linear-gradient(135deg, #2563eb, #06b6d4);
     color: #fff; font-family: "Barlow Condensed", sans-serif; font-weight: 800;
-    font-size: 16px; letter-spacing: 0.6px; padding: 4px 8px; border-radius: 7px;
+    font-size: 16px; letter-spacing: 0.6px; padding: 4px 8px; border-radius: 7px; flex-shrink: 0;
   }
-  .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
+  .brand-text { min-width: 0; }
+  .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.3px; white-space: nowrap; }
+  .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-btn {
+    justify-self: center; display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 99px; text-decoration: none; white-space: nowrap;
+    background: rgba(56,189,248,0.14); border: 1px solid var(--ps-cyan); color: var(--ps-cyan);
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.25;
+    touch-action: manipulation;
+  }
+  .home-btn svg { width: 13px; height: 13px; flex: 0 0 auto; display: block; }
+  .home-btn:active { opacity: 0.7; }
+  #searchBox { justify-self: end; width: 130px; max-width: 100%; min-width: 0; }
+  @media (max-width: 640px) {
+    .brand-title, .brand-sub { display: none; }
+    .topbar { padding: 9px 12px; }
+    .home-btn { padding: 5px 9px; font-size: 11.5px; }
+    .home-btn svg { width: 12px; height: 12px; }
+    #searchBox { width: 100%; padding: 6px 8px; }
+  }
   .wrap { max-width: 980px; margin: 0 auto; padding: 12px 12px 0; }
 
   .filter-bar {
@@ -132,7 +151,7 @@
     background: rgba(11,15,25,0.65); border: 1px solid var(--border);
     border-radius: 9px; padding: 9px 10px;
   }
-  .kpi .k { font-size: 11px; color: var(--muted); }
+  .kpi .k { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
   .kpi .v { font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 800; margin-top: 2px; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -244,19 +263,21 @@
     from { transform: translateY(-2px); opacity: 0.75; }
     to { transform: translateY(2px); opacity: 1; }
   }
-  /* ── 3종 공통 내비 ── */
+  /* ── 4페이지 공통 내비 (허브 · OW2.PS · 기록보관소 · 나무위키) ── */
   .sitenav {
-    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-    margin: 0 0 10px; padding: 0 0 2px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    margin: 0 0 10px;
   }
-  .sitenav::-webkit-scrollbar { display: none; }
   .sitenav a {
-    flex: 0 0 auto; padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px 2px; border-radius: 99px; font-size: 12px; font-weight: 700;
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    text-decoration: none; white-space: nowrap;
+    text-decoration: none; white-space: nowrap; min-width: 0; touch-action: manipulation;
+    letter-spacing: -0.1px; line-height: 1.3;
   }
-  .sitenav a.cur { background: rgba(56,189,248,0.14); border-color: var(--ps-cyan); color: var(--ps-cyan); }
+  .sitenav a.cur { background: rgba(56,189,248,0.14); border-color: var(--ps-cyan); color: var(--ps-cyan); font-weight: 800; }
   .sitenav a:active { transform: scale(0.97); }
+  @media (max-width: 400px) { .sitenav { gap: 4px; } .sitenav a { font-size: 11.5px; } }
 
   /* ── 📊 스탯 탭 ── */
   .mode-tabs { flex-wrap: wrap; }
@@ -267,9 +288,22 @@
   /* ── k=50 베타-이항 통일안 · 영웅별 장인 ── */
   .k50-note {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 12px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.65; color: var(--muted);
+    padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.65; color: var(--muted);
   }
   .k50-note b { color: var(--text); }
+  .k50-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap;
+  }
+  .k50-sum { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.5; }
+  .k50-sum b { color: var(--ps-cyan); }
+  .k50-toggle {
+    flex-shrink: 0; margin-left: auto; padding: 4px 9px; border-radius: 8px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--ps-cyan);
+    font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .k50-toggle:active { transform: scale(0.97); }
+  .k50-more { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); line-height: 1.65; }
   .k50-formula { color: #cbd5e1; }
   .k50-cuts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
   .k50-cuts .cut {
@@ -283,12 +317,37 @@
   .kpi .v small { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 2px; }
   .kpi-grid.k6 { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 560px) { .kpi-grid.k6 { grid-template-columns: repeat(2, 1fr); } }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* 상세 데이터 토글: 기본 표는 미니멀 6열, 켜면 m·P·q 열이 펼쳐진다 */
+  .ps-table .det-col { display: none; }
+  .ps-table.show-detail .det-col { display: table-cell; }
+  .ps-table.v3 th { padding: 8px 6px; }
+  .ps-table.v3 td { padding: 8px 6px; }
+  .ps-table.v3 .tier-pill { min-width: 30px; padding: 2px 5px; font-size: 10.5px; }
+  .ps-table.v3 .num { font-size: 13.5px; }
+  .detail-toggle {
+    padding: 5px 10px; border-radius: 8px; background: var(--surface-2);
+    border: 1px solid rgba(56,189,248,0.45); color: var(--ps-cyan);
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .detail-toggle:active { transform: scale(0.97); }
+  .mh-cell { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+  .mh-mem { color: var(--muted); font-size: 10.5px; }
+  .mh-hero { display: inline-flex; align-items: center; }
+  /* 상세 열을 편 상태에서는 이름이 세로로 찌그러지지 않게 한 줄 유지 + 표 안에서만 가로 스크롤 */
+  .ps-table.show-detail { width: max-content; min-width: 100%; }
+  .ps-table.show-detail td { white-space: nowrap; }
   @media (max-width: 480px) {
-    .ps-table.k50 { font-size: 11.5px; }
-    .ps-table.k50 th { padding: 8px 4px; font-size: 10.5px; }
-    .ps-table.k50 td { padding: 8px 4px; }
-    .ps-table.k50 .num { font-size: 13px; }
-    .ps-table.k50 .k50-opt { display: none; }
+    .ps-table.k50 { font-size: 11px; }
+    .ps-table.k50 th { padding: 8px 2px; font-size: 10px; }
+    .ps-table.k50 td { padding: 8px 2px; }
+    .ps-table.k50 .num { font-size: 12.5px; }
+    .ps-table.v3 .tier-pill { min-width: 26px; padding: 2px 4px; font-size: 9.5px; }
+    .ps-table.v3 td b { font-size: 11.5px; }
+    .ps-table.v3 th, .ps-table.v3 td { padding-left: 2px; padding-right: 2px; }
+    .ps-table.v3 .q-btn { width: 16px; height: 16px; font-size: 9.5px; margin-left: 1px; }
+    .mh-cell { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.25; }
   }
   .m-badge {
     display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
@@ -427,19 +486,48 @@
   .sb-total { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 3px; padding: 6px 10px; background: #101624; border-top: 1px solid var(--border); font-size: 9.5px; font-weight: 800; color: var(--muted); }
   .sb-total .sb-p-stats span { background: transparent; border: none; padding: 1px 0; }
   .sb-total .sb-p-stats b { color: var(--text); font-size: 12.5px; }
+
+  /* ── ? 도움말 버튼 · 팝오버 ── */
+  .q-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; margin-left: 3px; padding: 0; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid rgba(148,163,184,0.35); color: var(--muted);
+    font-family: inherit; font-size: 10.5px; font-weight: 800; line-height: 1; cursor: pointer;
+    vertical-align: middle; flex-shrink: 0; touch-action: manipulation;
+  }
+  .q-btn:active { background: rgba(56,189,248,0.2); color: var(--ps-cyan); }
+  .q-pop {
+    position: fixed; z-index: 220; display: none; width: max-content;
+    max-width: min(270px, calc(100vw - 20px));
+    background: #1a2438; border: 1px solid rgba(56,189,248,0.5); border-radius: 12px;
+    padding: 10px 28px 10px 12px; box-shadow: 0 14px 34px rgba(0,0,0,0.55);
+    color: var(--text); font-size: 12.5px; line-height: 1.5; font-weight: 500;
+  }
+  .q-pop.open { display: block; }
+  .q-pop .q-title { font-size: 11px; font-weight: 800; color: var(--ps-cyan); margin-bottom: 3px; }
+  .q-pop .q-x {
+    position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 7px;
+    background: transparent; border: none; color: var(--muted); font-size: 16px; font-weight: 700;
+    line-height: 1; cursor: pointer; touch-action: manipulation;
+  }
+  .q-pop .q-x:active { background: var(--surface-hover); color: var(--text); }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand" id="brandTap" onclick="selectedHero=null;render()" style="touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer" title="로고를 2초 안에 5번 탭하면 관리자 모드">
+    <div class="brand" id="brandTap" role="button" tabindex="0" onclick="psHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();psHome()}" title="OW2.PS 첫 화면으로 (로고를 2초 안에 5번 탭하면 관리자 모드)">
       <span class="logo-badge">OW2.PS</span>
-      <div>
+      <div class="brand-text">
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
         <div class="brand-sub" id="topSub">858판 실전 데이터 기반</div>
       </div>
     </div>
-    <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()" style="width:130px">
+    <a class="home-btn" href="https://jjubem.github.io/ow2-archive/" title="주정팸 홈 (허브)" aria-label="주정팸 허브로 이동">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10v10h13V10"/></svg>
+      <span>주정팸</span>
+    </a>
+    <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()">
   </div>
   <div id="adminBar" style="display:none;max-width:980px;margin:9px auto 0;gap:8px;align-items:center;flex-wrap:wrap">
     <span style="font-size:11px;font-weight:800;color:var(--ps-cyan)">🔓 관리자</span>
@@ -450,11 +538,11 @@
 </header>
 
 <div class="wrap">
-  <nav class="sitenav" aria-label="주정뱅이팀 앱 4종">
-    <a href="https://jjubem.github.io/ow2-archive/">🏠 허브</a>
-    <a href="https://jjubem.github.io/ow2-archive/ps.html" class="cur" aria-current="page">📊 PS</a>
-    <a href="https://jjubem.github.io/ow2-archive/archive.html">🏆 기록보관소</a>
-    <a href="https://jjubem.github.io/ow2-archive/namuwiki.html">📖 나무위키</a>
+  <nav class="sitenav" aria-label="주정팸 앱 4종">
+    <a href="https://jjubem.github.io/ow2-archive/">허브</a>
+    <a href="https://jjubem.github.io/ow2-archive/ps.html" class="cur" aria-current="page">OW2.PS</a>
+    <a href="https://jjubem.github.io/ow2-archive/archive.html">기록보관소</a>
+    <a href="https://jjubem.github.io/ow2-archive/namuwiki.html">나무위키</a>
   </nav>
   <div class="parody-ad" id="parodyAd" onclick="nextParodyAd()"></div>
   <div class="mode-tabs" id="modeTabs">
@@ -489,6 +577,11 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="q-pop" id="qPop" role="dialog" aria-hidden="true">
+  <button type="button" class="q-x" aria-label="닫기">×</button>
+  <div class="q-title" id="qPopTitle"></div>
+  <div class="q-text" id="qPopText"></div>
+</div>
 
 <div id="ow2PinBack" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:120;align-items:center;justify-content:center;padding:14px" onclick="if(event.target===this)ow2ClosePin()">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;width:100%;max-width:420px">
@@ -638,6 +731,92 @@ function jsq(s) {
   return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
+// ══ ? 도움말 — 중학생도 1초 만에 이해하는 쉬운 말 ══════════════════
+const Q_HELP = {
+  delta: ["평균 대비", "우리 팀 평균(54.9%)보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
+  wr: ["승률", "나온 판 중 실제로 이긴 비율."],
+  pr: ["픽률", "전체 판에서 이 영웅이 얼마나 자주 나왔어."],
+  g: ["판수", "데이터 쌓인 횟수. 적으면 운빨이 클 수 있음."],
+  m: ["예상 승률", "판수 적을 때 거품을 빼고 추정한 진짜 승률."],
+  P: ["바닥 승률", "운이 좀 나빠도 최소 이만큼은 뽑아 주는 점수."],
+  q: ["평균 이상 확률", "이 영웅 진짜 실력이 팀 평균보다 높을 확률."],
+  D: ["1위 확신", "1등이 2등보다 진짜 잘할 확률."]
+};
+function qBtn(k) {
+  const label = (Q_HELP[k] || ["설명"])[0];
+  return `<button type="button" class="q-btn" data-q="${k}" aria-label="${label} 설명 보기">?</button>`;
+}
+let qPopAnchor = null;
+function hideQPop() {
+  const pop = document.getElementById("qPop");
+  if (pop) { pop.classList.remove("open"); pop.setAttribute("aria-hidden", "true"); }
+  qPopAnchor = null;
+}
+function positionQPop() {
+  const pop = document.getElementById("qPop");
+  if (!pop || !qPopAnchor || !pop.classList.contains("open")) return;
+  if (!document.body.contains(qPopAnchor)) { hideQPop(); return; }
+  const r = qPopAnchor.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  if (r.bottom < 0 || r.top > vh) { hideQPop(); return; }
+  const pr = pop.getBoundingClientRect();
+  let left = r.left + r.width / 2 - pr.width / 2;
+  left = Math.max(8, Math.min(left, vw - pr.width - 8));
+  let top = r.bottom + 8;
+  if (top + pr.height > vh - 8) top = Math.max(8, r.top - pr.height - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function showQPop(btn) {
+  const pop = document.getElementById("qPop");
+  if (!pop) return;
+  if (qPopAnchor === btn && pop.classList.contains("open")) { hideQPop(); return; }
+  const h = Q_HELP[btn.dataset.q];
+  if (!h) return;
+  document.getElementById("qPopTitle").textContent = h[0];
+  document.getElementById("qPopText").textContent = h[1];
+  pop.classList.add("open");
+  pop.setAttribute("aria-hidden", "false");
+  qPopAnchor = btn;
+  positionQPop();
+}
+// ? 버튼은 표 헤더(th의 정렬)·행(상세 진입)보다 먼저 가로챈다 (캡처 단계)
+document.addEventListener("click", function(e){
+  const t = e.target;
+  if (!t || !t.closest) return;
+  const qb = t.closest(".q-btn");
+  if (qb) { e.preventDefault(); e.stopPropagation(); showQPop(qb); return; }
+  const pop = document.getElementById("qPop");
+  if (pop && pop.classList.contains("open")) {
+    if (t.closest("#qPop")) {
+      if (t.closest(".q-x")) { e.preventDefault(); hideQPop(); }
+      e.stopPropagation();
+      return;
+    }
+    hideQPop();
+  }
+}, true);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") hideQPop(); });
+window.addEventListener("scroll", function(){ if (qPopAnchor) positionQPop(); }, true);
+window.addEventListener("resize", function(){ if (qPopAnchor) positionQPop(); });
+
+// 좌측 OW2.PS 배너 = 첫 화면(영웅별 티어 탭, 맨 위)으로
+window.psHome = function(){
+  viewTab = "hero";
+  selectedHero = null;
+  selectedMemberHero = null;
+  fRole = "전체"; fSeason = "all"; fPeriod = "all"; fMember = "all"; searchQ = "";
+  const sb = document.getElementById("searchBox");
+  if (sb) sb.value = "";
+  hideQPop();
+  render();
+  window.scrollTo(0, 0);
+};
+window.toggleDetail = function(){ showDetail = !showDetail; hideQPop(); render(); };
+window.toggleCalc = function(){ calcOpen = !calcOpen; render(); };
+window.toggleMasterCalc = function(){ masterCalcOpen = !masterCalcOpen; render(); };
+
 let viewTab = "hero";
 let fRole = "전체";
 let fSeason = "all";
@@ -648,6 +827,9 @@ let sortKey = "delta";
 let sortDir = -1;
 let selectedHero = null;
 let selectedMemberHero = null;
+let showDetail = false;     // 상세 데이터 보기(예상 승률·바닥 승률·평균 이상 확률 열)
+let calcOpen = false;       // 티어 기준·계산법 펼침
+let masterCalcOpen = false; // 장인 기준·계산법 펼침
 let adIdx = Math.random() < 0.5 ? 0 : 1;
 let adStep = 0;
 
@@ -975,6 +1157,7 @@ window.setViewTab = function(t) {
   viewTab = t;
   selectedHero = null;
   selectedMemberHero = null;
+  hideQPop();
   render();
 };
 
@@ -1195,16 +1378,22 @@ function k50NoteHtml(ms) {
   const mu = n ? w / n : BB_MU_FALLBACK;
   return `
     <div class="k50-note">
-      <b>k=50 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>k = 50</b> 고정<br>
-      <span class="k50-formula">α = 50μ + 승 · β = 50(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
-      <div class="k50-cuts">
-        <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0</span>
-        <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0</span>
-        <span class="cut"><span class="tier-pill t-2">2티어</span> 0.0 ≤ Δ &lt; +3.0</span>
-        <span class="cut"><span class="tier-pill t-3">3티어</span> −3.0 ≤ Δ &lt; 0.0</span>
-        <span class="cut"><span class="tier-pill t-4">4티어</span> −6.0 ≤ Δ &lt; −3.0</span>
-        <span class="cut"><span class="tier-pill t-5">5티어</span> Δ &lt; −6.0</span>
+      <div class="k50-line">
+        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요.</span>
+        <button type="button" class="k50-toggle" onclick="toggleCalc()" aria-expanded="${calcOpen ? "true" : "false"}">티어 기준·계산법 ${calcOpen ? "▴" : "▾"}</button>
       </div>
+      ${calcOpen ? `<div class="k50-more">
+        <b>k=50 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>k = 50</b> 고정<br>
+        <span class="k50-formula">α = 50μ + 승 · β = 50(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
+        <div class="k50-cuts">
+          <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0</span>
+          <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0</span>
+          <span class="cut"><span class="tier-pill t-2">2티어</span> 0.0 ≤ Δ &lt; +3.0</span>
+          <span class="cut"><span class="tier-pill t-3">3티어</span> −3.0 ≤ Δ &lt; 0.0</span>
+          <span class="cut"><span class="tier-pill t-4">4티어</span> −6.0 ≤ Δ &lt; −3.0</span>
+          <span class="cut"><span class="tier-pill t-5">5티어</span> Δ &lt; −6.0</span>
+        </div>
+      </div>` : ""}
     </div>`;
 }
 
@@ -1277,12 +1466,12 @@ function renderHeroDetail(heroName, ms, tableRows) {
         <button class="back-btn" onclick="selectedHero=null;render()">← 티어표로</button>
       </div>
       <div class="kpi-grid k6">
-        <div class="kpi"><div class="k">Δ (m − μ)</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
-        <div class="kpi"><div class="k">사후평균 m</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">80% 하한 P</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">μ 초과 확률 q</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
+        <div class="kpi"><div class="k">평균 대비${qBtn("delta")}</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
+        <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">승률${qBtn("wr")}</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">판수${qBtn("g")}</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
       <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
@@ -1403,12 +1592,12 @@ function renderMemberHeroDetail(key, ms, mhRows) {
         <button class="back-btn" onclick="selectedMemberHero=null;render()">← 멤버×영웅 티어표로</button>
       </div>
       <div class="kpi-grid k6">
-        <div class="kpi"><div class="k">Δ (m − μ)</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
-        <div class="kpi"><div class="k">사후평균 m</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">80% 하한 P</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">μ 초과 확률 q</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
+        <div class="kpi"><div class="k">평균 대비${qBtn("delta")}</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
+        <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">승률${qBtn("wr")}</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">판수${qBtn("g")}</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
       <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
@@ -1532,7 +1721,7 @@ function masterRowHtml(r) {
     winner =
       `<span class="m-badge ${BADGE_CLASS[c1.badge]}">${c1.badge}</span>` +
       `<span class="who">${esc(c1.member)}</span>` +
-      `<span class="met">P <b class="mc-p">${c1.P.toFixed(2)}</b></span>` +
+      `<span class="met">바닥 <b class="mc-p">${c1.P.toFixed(2)}</b>${qBtn("P")}</span>` +
       `<span class="met">${c1.g}판 · ${c1.wr.toFixed(1)}%</span>` +
       (c1.dormant && c1.badge === "장인" ? `<span class="m-honor">명예 장인(휴면) · ${c1.gap}판째</span>` : "");
   }
@@ -1543,9 +1732,10 @@ function masterRowHtml(r) {
         <span class="mc-rank">${i + 1}</span>
         <span class="m-badge ${BADGE_CLASS[c.badge]}">${c.badge}</span>
         <span class="mc-who">${esc(c.member)}${(c.dormant && c.badge === "장인") ? ` <span class="m-honor">명예 장인(휴면)</span>` : ""}</span>
-        <span class="mc-met">P <b>${c.P.toFixed(2)}</b> · m ${c.m.toFixed(1)}% · Δ ${fmtDelta(c.delta)} · q ${c.q.toFixed(1)}%</span>
+        <span class="mc-met">바닥 <b>${c.P.toFixed(2)}</b>${qBtn("P")} · 예상 ${c.m.toFixed(1)}%</span>
+        <span class="mc-met">평균 대비 ${fmtDelta(c.delta)} · 평균 이상 ${c.q.toFixed(1)}%</span>
         <span class="mc-met">${c.g}판 ${c.w}승 · ${c.wr.toFixed(1)}%</span>
-        <span class="mc-d">${i === 0 ? "1위" : (d ? "D " + d.D.toFixed(1) + "%" : "")}</span>
+        <span class="mc-d">${i === 0 ? "1위" : (d ? `확신 ${d.D.toFixed(1)}%${qBtn("D")}` : "")}</span>
       </div>`;
   }).join("");
   return `
@@ -1557,9 +1747,9 @@ function masterRowHtml(r) {
           <span class="ms-pill ${MASTER_STATUS_CLASS[r.status] || "none"}">${esc(r.status)}</span>
         </div>
         <div class="m-winner">${winner}</div>
-        <div class="m-d">${r.D2 == null ? "" : "D " + r.D2.toFixed(1) + "%"}</div>
+        <div class="m-d">${r.D2 == null ? "" : `확신 ${r.D2.toFixed(1)}%${qBtn("D")}`}</div>
       </div>
-      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">D = 1위 대비 우위 확률 P(p₁ &gt; pₖ) · 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2인)</div></div>` : ""}
+      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">확신(D) = 1등이 2등보다 진짜 잘할 확률이야. 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2명)</div></div>` : ""}
     </div>`;
 }
 
@@ -1597,12 +1787,16 @@ function renderMastersView() {
         </div>
         <span class="stats-badge" id="mastersBadge">📅 전체 ${N}판 · 후보 ${MASTER_MIN_G}판+ · ${rows.length}영웅</span>
       </div>
-      <div class="stat-note" style="margin-top:8px">
-        <b style="color:var(--text)">k=50 베타-이항 통일안</b> · μ = 전체 팀 승률 <b style="color:var(--text)">${(mu * 100).toFixed(3)}%</b> (${W}/${N}) · α = 50μ + 승, β = 50(1−μ) + 패<br>
-        P = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90 · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
-        D = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
-        <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
+      <div class="k50-line" style="margin-top:8px">
+        <span class="k50-sum">전체 <b>${N}판</b> 기준, 10판 이상 뛴 멤버 중 <b>바닥 승률</b>이 제일 높은 사람이 그 영웅의 장인이에요.</span>
+        <button type="button" class="k50-toggle" id="masterCalcToggle" onclick="toggleMasterCalc()" aria-expanded="${masterCalcOpen ? "true" : "false"}">장인 기준·계산법 ${masterCalcOpen ? "▴" : "▾"}</button>
       </div>
+      ${masterCalcOpen ? `<div class="stat-note k50-more" id="masterCalcBox">
+        <b style="color:var(--text)">k=50 베타-이항 통일안</b> · μ = 전체 팀 승률 <b style="color:var(--text)">${(mu * 100).toFixed(3)}%</b> (${W}/${N}) · α = 50μ + 승, β = 50(1−μ) + 패<br>
+        <b style="color:var(--text)">바닥 승률(P)</b> = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90 · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
+        <b style="color:var(--text)">확신(D)</b> = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
+        <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
+      </div>` : ""}
       <div class="chips" style="margin-top:9px" id="masterStatusSummary">${statusChips}</div>
       <div class="stat-note" style="margin-top:7px">현역 장인 보유: <b style="color:var(--text)">${holderText}</b></div>
     </div>
@@ -1753,7 +1947,7 @@ function renderStatsCompare(ally, enemy){
         <tbody>${rowsHtml}</tbody>
       </table>
       <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
-        격차 = 우리 팀 − 상대 팀(표에 보이는 반올림 값 기준) · <span style="color:#34d399;font-weight:700">초록 = 우리 우세</span> / <span style="color:#fb7185;font-weight:700">빨강 = 상대 우세</span>. 죽음은 적을수록 좋아서 색을 반전했어. 막대는 두 팀 중 큰 쪽을 100%로 본 상대 길이야.
+        격차 = 우리 − 상대(표에 보이는 값 기준) · <span style="color:#34d399;font-weight:700">초록 = 우리 우세</span> / <span style="color:#fb7185;font-weight:700">빨강 = 상대 우세</span>(죽음은 반전) · 막대는 큰 쪽이 100%
       </div>
     </div>`;
 }
@@ -1825,7 +2019,7 @@ function renderStatsMembers(allyF, enemyF){
         </table>
       </div>
       <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
-        구분 기준 자동 집계(기록 있는 멤버만) · 게스트(x)는 용병 슬롯 · 맨 아래 <b style="color:#fda4af">상대 평균</b>은 기준선 행이라 정렬에서 고정. 죽음 0인 판은 KDA ÷1 처리.
+        기록 있는 멤버만 · 게스트(x)는 용병 · 맨 아래 <b style="color:#fda4af">상대 평균</b>은 기준선(정렬 고정) · 죽음 0판 KDA ÷1
       </div>
     </div>`;
 }
@@ -1879,7 +2073,7 @@ function renderStatsHeroes(roleRows){
         </table>
       </div>
       <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
-        ${rows.length}개 영웅 · ${scopeNote} 판수가 적은 영웅은 한 판에 크게 흔들리니 표본(판수)을 같이 봐.
+        ${rows.length}개 영웅 · ${scopeNote} 판수 적은 영웅은 한 판에 크게 흔들려.
       </div>
     </div>`;
 }
@@ -1975,8 +2169,8 @@ function renderStatsView(){
         </div>
         <span class="stats-badge" id="statsBadge">📅 ${esc(statsLabel())} · ${esc(statsUnit())}</span>
       </div>
-      <div class="stat-note" style="margin-top:8px">
-        경기 시간 컬럼이 없어 <b style="color:var(--text)">판당 평균</b> 기준이야 (10분당 환산 불가). KDA = (처치+도움) ÷ max(1, 죽음) — <b style="color:var(--text)">죽음 0인 판은 ÷1</b> 처리. 평균은 선수 1인 · 1판 기준.
+      <div class="stat-note" style="margin-top:6px">
+        <b style="color:var(--text)">판당 평균</b> 기준 · KDA = (처치+도움) ÷ 죽음 (<b style="color:var(--text)">죽음 0인 판은 ÷1</b>) · 선수 1인 · 1판 기준
       </div>
       <div class="chips" style="margin-top:10px">
         ${STATS_ROLES.map(r => `<button class="chip ${stRole === r ? 'active' : ''}" onclick="setStRole('${r}')">${r}</button>`).join("")}
@@ -1998,6 +2192,7 @@ function setSort(k) {
 
 function render() {
   renderAd();
+  if (qPopAnchor && !document.body.contains(qPopAnchor)) hideQPop();
   document.querySelectorAll("#modeTabs .mode-tab").forEach(b => b.classList.toggle("active", b.dataset.m === viewTab));
   const isStats = viewTab === "stats";
   const isMasters = viewTab === "masters";
@@ -2012,7 +2207,7 @@ function render() {
     return;
   }
   if (isMasters) {
-    document.getElementById("topSub").textContent = `전체 ${MATCHES.length}판 · k=50 베타-이항`;
+    document.getElementById("topSub").textContent = `전체 ${MATCHES.length}판`;
     document.getElementById("mainView").innerHTML = renderMastersView();
     return;
   }
@@ -2062,38 +2257,36 @@ function render() {
       ${k50NoteHtml(ms)}
       <div class="panel">
         <div class="panel-head">
-          <h2>👤 멤버 × 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(누구 + 무슨 영웅 · 행 누르면 상세)</span></h2>
-          <span style="font-size:11px;color:var(--muted)">${mhRows.length}개 조합</span>
+          <h2>👤 멤버 × 영웅 티어 <span style="font-size:11px;color:var(--muted);font-weight:500">행 누르면 상세</span></h2>
+          <button type="button" class="detail-toggle" id="detailToggle" onclick="toggleDetail()" aria-expanded="${showDetail ? "true" : "false"}">${showDetail ? "상세 데이터 접기 ▴" : "상세 데이터 보기 ▾"}</button>
         </div>
-        <div style="overflow-x:auto">
-          <table class="ps-table k50">
+        <div class="table-wrap">
+          <table class="ps-table k50 v3${showDetail ? " show-detail" : ""}">
             <thead>
               <tr>
-                <th class="c k50-opt" style="width:34px">#</th>
-                <th class="c" style="width:46px">티어</th>
+                <th class="c" style="width:42px">티어</th>
                 <th>멤버 · 영웅</th>
-                <th class="r" onclick="setSort('delta')">Δ${arrow('delta')}</th>
-                <th class="r k50-opt" onclick="setSort('m')">m${arrow('m')}</th>
-                <th class="r" onclick="setSort('P')">P${arrow('P')}</th>
-                <th class="r k50-opt" onclick="setSort('q')">q${arrow('q')}</th>
-                <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
-                <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
-                <th class="r k50-opt" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+                <th class="r" onclick="setSort('delta')">평균 대비${qBtn("delta")}${arrow('delta')}</th>
+                <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
+                <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
+                <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
+                <th class="r" onclick="setSort('wr')">승률${qBtn("wr")}${arrow('wr')}</th>
+                <th class="r" onclick="setSort('pr')">픽률${qBtn("pr")}${arrow('pr')}</th>
+                <th class="r" onclick="setSort('g')">판수${qBtn("g")}${arrow('g')}</th>
               </tr>
             </thead>
             <tbody>
-              ${mhRows.map((r, i) => `
+              ${mhRows.map(r => `
                 <tr onclick="selectedMemberHero='${jsq(r.key)}';render()">
-                  <td class="c num k50-opt" style="color:var(--muted)">${i + 1}</td>
                   <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
-                  <td><span class="role-dot r-${r.role}"></span><span style="color:var(--muted);font-size:11.5px;margin-right:4px;white-space:nowrap">${esc(r.memLabel)}</span><b style="white-space:nowrap">${esc(r.hero)}</b></td>
+                  <td><div class="mh-cell"><span class="mh-mem">${esc(r.memLabel)}</span><span class="mh-hero"><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></span></div></td>
                   <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
-                  <td class="r num k50-opt" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
-                  <td class="r num">${r.P.toFixed(2)}</td>
-                  <td class="r num k50-opt" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
+                  <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
+                  <td class="r num det-col">${r.P.toFixed(2)}</td>
+                  <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                   <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
+                  <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                   <td class="r num">${r.g}</td>
-                  <td class="r num k50-opt" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -2115,38 +2308,36 @@ function render() {
     ${k50NoteHtml(ms)}
     <div class="panel">
       <div class="panel-head">
-        <h2>📊 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(행 누르면 상세 매치업)</span></h2>
-        <span style="font-size:11px;color:var(--muted)">${rows.length}개 영웅</span>
+        <h2>🦸 영웅 티어 <span style="font-size:11px;color:var(--muted);font-weight:500">행 누르면 상세</span></h2>
+        <button type="button" class="detail-toggle" id="detailToggle" onclick="toggleDetail()" aria-expanded="${showDetail ? "true" : "false"}">${showDetail ? "상세 데이터 접기 ▴" : "상세 데이터 보기 ▾"}</button>
       </div>
-      <div style="overflow-x:auto">
-        <table class="ps-table k50">
+      <div class="table-wrap">
+        <table class="ps-table k50 v3${showDetail ? " show-detail" : ""}">
           <thead>
             <tr>
-              <th class="c k50-opt" style="width:34px">#</th>
-              <th class="c" style="width:46px">티어</th>
+              <th class="c" style="width:42px">티어</th>
               <th>영웅</th>
-              <th class="r" onclick="setSort('delta')">Δ${arrow('delta')}</th>
-              <th class="r k50-opt" onclick="setSort('m')">m${arrow('m')}</th>
-              <th class="r" onclick="setSort('P')">P${arrow('P')}</th>
-              <th class="r k50-opt" onclick="setSort('q')">q${arrow('q')}</th>
-              <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
-              <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
-              <th class="r k50-opt" onclick="setSort('pr')">픽률${arrow('pr')}</th>
+              <th class="r" onclick="setSort('delta')">평균 대비${qBtn("delta")}${arrow('delta')}</th>
+              <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
+              <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
+              <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
+              <th class="r" onclick="setSort('wr')">승률${qBtn("wr")}${arrow('wr')}</th>
+              <th class="r" onclick="setSort('pr')">픽률${qBtn("pr")}${arrow('pr')}</th>
+              <th class="r" onclick="setSort('g')">판수${qBtn("g")}${arrow('g')}</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map((r, i) => `
+            ${rows.map(r => `
               <tr onclick="selectedHero='${jsq(r.hero)}';render()">
-                <td class="c num k50-opt" style="color:var(--muted)">${i + 1}</td>
                 <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
                 <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></td>
                 <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
-                <td class="r num k50-opt" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
-                <td class="r num">${r.P.toFixed(2)}</td>
-                <td class="r num k50-opt" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
+                <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
+                <td class="r num det-col">${r.P.toFixed(2)}</td>
+                <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                 <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
+                <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                 <td class="r num">${r.g}</td>
-                <td class="r num k50-opt" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
               </tr>
             `).join("")}
           </tbody>

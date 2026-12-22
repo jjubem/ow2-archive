@@ -39,7 +39,8 @@ a:active{opacity:.7}
   padding:7px 12px; padding-top:calc(7px + env(safe-area-inset-top));
   background:var(--surface); border-bottom:1px solid var(--line);
 }
-.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;letter-spacing:-.3px;color:var(--text);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;letter-spacing:-.3px;color:var(--text);white-space:nowrap;text-decoration:none;cursor:pointer}
+.brand:active{opacity:.7}
 .brand .leaf{font-size:15px}
 .brand .pdb{font-size:9px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 3px;line-height:13px;letter-spacing:0}
 .topbar .sp{flex:1;min-width:0}
@@ -427,11 +428,44 @@ html[data-theme="dark"] .tone-healer{--lb-bg:#17633e;--cell-bg:#14201a;--cell-bg
   .master-g{font-size:9.5px;padding:0 3px}
   .master-fold .fold-head{padding:6px 6px}
 }
+
+/* ── 3부 영웅별 장인 그룹 헤더 (돌격 → 공격 → 지원 · 가나다순) ── */
+.master-group-head{display:flex;align-items:center;gap:5px;padding:4px 8px;background:var(--table-head);border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft);line-height:1.5}
+.master-group:first-child .master-group-head{border-top:0}
+.master-role-tag{display:inline-block;color:#fff;font-size:10.5px;font-weight:800;line-height:16px;padding:0 5px;letter-spacing:-.1px;text-shadow:0 1px 0 rgba(0,0,0,.18);white-space:nowrap}
+.master-role-tag.t{background:#2461a8} .master-role-tag.d{background:#b03535} .master-role-tag.h{background:#1e7d4f}
+.master-group-cnt{font-size:11.5px;font-weight:800;color:var(--text-2);letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:430px){ .master-group-head{padding:4px 6px} }
+
+/* ── 나무위키식 가짜 쿠팡 패러디 광고 카드 (라이트/다크 공용 변수) ── */
+.p-ad{display:block;margin:14px 0 16px;border:1px solid var(--line);border-radius:2px;background:var(--surface);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;box-shadow:none}
+.p-ad:active{opacity:.86}
+.p-ad:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.p-ad-in{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 7px 8px 9px}
+.p-ad-thumb{display:block;width:54px;height:54px;border:1px solid var(--line-soft);border-radius:2px;overflow:hidden;background:var(--surface-2)}
+.p-ad-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.p-ad-copy{display:block;min-width:0}
+.p-ad-top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;line-height:1.3}
+.p-ad-badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.2px;line-height:14px;padding:0 4px;border:1px solid #c98600;color:#8a5a00;background:#fff3d6;border-radius:2px;white-space:nowrap}
+html[data-theme="dark"] .p-ad-badge{background:#3a2f16;color:#ffd27a;border-color:#7a5f1e}
+.p-ad-tag{display:inline-block;font-size:9.5px;font-weight:700;line-height:14px;padding:0 4px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-soft);border-radius:2px;white-space:nowrap}
+.p-ad-title{display:block;font-size:13px;font-weight:800;letter-spacing:-.3px;line-height:1.4;color:var(--text);margin-top:2px;overflow-wrap:anywhere}
+.p-ad-desc{display:block;font-size:11px;font-weight:600;line-height:1.45;color:var(--text-2);margin-top:1px;overflow-wrap:anywhere;word-break:keep-all}
+.p-ad-bottom{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:2px}
+.p-ad-price{font-size:12px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.p-ad-cta{display:inline-flex;align-items:center;justify-content:center;align-self:stretch;border:1px solid var(--line);border-left:2px solid var(--accent);background:var(--surface-2);color:var(--accent);font-size:10.5px;font-weight:800;letter-spacing:-.2px;line-height:1.25;padding:0 6px;white-space:nowrap;text-align:center}
+@media(max-width:380px){
+  .p-ad-in{grid-template-columns:48px minmax(0,1fr) auto;gap:6px;padding:7px 6px}
+  .p-ad-thumb{width:48px;height:48px}
+  .p-ad-title{font-size:12.5px}
+  .p-ad-desc{font-size:10.5px}
+  .p-ad-cta{font-size:10px;padding:0 4px}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="leaf">🌳</span>나무위키<span class="pdb">패러디</span></div>
+  <a class="brand" href="https://jjubem.github.io/ow2-archive/"><span class="leaf">🌳</span>나무위키<span class="pdb">패러디</span></a>
   <div class="sp"></div>
   <button class="icon-btn" id="btnFind" aria-label="문서 내 검색">🔍</button>
   <button class="icon-btn" id="btnTheme" aria-label="테마 전환">🌙</button>
@@ -501,6 +535,14 @@ const pct = (w,g) => g ? Math.round(w/g*1000)/10 : 0;
 const num = n => n.toLocaleString('ko-KR');
 const heroRole = h => HEROES[h] || '기타';
 const roleCls = r => r === '힐러' ? 'h' : r === '탱커' ? 't' : 'd';
+/* ── 역할군 공식 표기 (오버워치 2 한국어판 기준) ─────────────────────
+   내부 데이터 키는 탱커/딜러/힐러 그대로 두고, 화면에 보이는 분류 라벨만
+   돌격 / 공격 / 지원으로 통일한다. 정렬 표준은 탱→딜→힐 대신
+   돌격 → 공격 → 지원, 각 그룹 안은 가나다순(localeCompare('ko')). ── */
+const ROLE_ORDER = { 탱커: 0, 딜러: 1, 힐러: 2 };
+const ROLE_OFFICIAL = { 탱커: '돌격', 딜러: '공격', 힐러: '지원' };
+const roleLabel = r => ROLE_OFFICIAL[r] || r;
+const cmpKo = (a, b) => String(a).localeCompare(String(b), 'ko');
 
 /* ── 9종 세부 역할군 (2026-12-15 2.5편 확정안) ─────────────────────
    탱 4(다이브·러쉬·포킹·변칙) · 딜 2(메인·서브) · 힐 3(메인·플렉스·서브)
@@ -661,7 +703,7 @@ function computeStats(){
       if (!m.has(r)) m.set(r,{g:0,w:0});
       const o = m.get(r); o.g++; o.w += mh.w===1?1:0;
     }
-    return rowsFrom(m).sort((a,b)=>b.g-a.g);
+    return rowsFrom(m).sort((a,b)=> ROLE_ORDER[a.name] - ROLE_ORDER[b.name]);
   })();
 
   // 듀오
@@ -769,9 +811,10 @@ const SUB = (() => {
       const o = suppPair.get(k); o.g++; o.w += m.w;
     }
   }
+  /* 정렬 표준: 돌격(탱커) → 공격(딜러) → 지원(힐러), 각 그룹 안은 가나다순 */
   const rows = agg => SUBROLE_LIST
     .map(s => ({sub:s, group:SUBROLE_GROUP[s], g:agg[s].g, w:agg[s].w, l:agg[s].g-agg[s].w, wr:pct(agg[s].w, agg[s].g)}))
-    .sort((a,b)=> b.g-a.g || b.wr-a.wr);
+    .sort((a,b)=> ROLE_ORDER[a.group] - ROLE_ORDER[b.group] || cmpKo(a.sub, b.sub));
 
   // 막판에 이기고 끄기 — 하루의 마지막 경기 (원본 입력 순서 그대로)
   const dayMap = new Map();
@@ -990,10 +1033,12 @@ const HERO_MASTERS = (() => {
     const runnerUp = !!second && (first.score - second.score) <= 6.0;   /* 1↔2위 티어 점수 6.0점 이내만 2위 표시 */
     rows.push({hero:h, role:heroRole(h), first, second, runnerUp});
   }
-  rows.sort((a,b)=> a.hero < b.hero ? -1 : a.hero > b.hero ? 1 : 0);
+  /* 정렬 통일: 돌격 → 공격 → 지원, 각 그룹 안은 가나다순 */
+  rows.sort((a,b)=> (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || cmpKo(a.hero, b.hero));
   const counts = MEMBERS.map(m => ({id:m.id, label:m.label, n: rows.filter(r => r.first.id === m.id).length}));
   const top = [...counts].sort((a,b)=> b.n - a.n)[0];
-  const excluded = Object.keys(HEROES).filter(h => !rows.some(r => r.hero === h)).sort();
+  const excluded = Object.keys(HEROES).filter(h => !rows.some(r => r.hero === h))
+    .sort((a,b)=> (ROLE_ORDER[heroRole(a)] - ROLE_ORDER[heroRole(b)]) || cmpKo(a, b));
   return {rows, counts, top, excluded};
 })();
 
@@ -1062,7 +1107,7 @@ const hasJong = w => {
   return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 !== 0 : false;
 };
 const josaTail = (w, withJong, withoutJong) => hasJong(w) ? withJong : withoutJong;
-const roleTag = r => `<span class="role ${roleCls(r)}">${r}</span>`;
+const roleTag = r => `<span class="role ${roleCls(r)}">${roleLabel(r)}</span>`;
 const memberByName = n => S.members.find(m => m.label === n);
 
 /* 문서 링크: 존재하면 파란 링크, 없으면 회색 */
@@ -1076,6 +1121,32 @@ function wl(name){
 function table(head, rows){
   return `<div class="tw"><table class="w"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
+
+const PARODY_ADS = {
+  reinhardt: {hero:'라인하르트', img:'data:image/webp;base64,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', title:'방패 아직도 안 바꾸셨나요?', desc:'62판째 쓰는 라인 유저 필수템 · 17판 1위 비결은 안 팜', tag:'로켓아님', price:'0원 (품절)'},
+  ana: {hero:'아나', img:'data:image/webp;base64,UklGRugNAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSMYEAAABDAVpGzCdf93XQURMAK0soLDQgSjc7elc216K0if0JNlj2zOdbXWe2jYqeyp7qqlc2raNzrZtHOwkz4ckR4mICaDcRpIgSdJfilNzbyvc7JGRkVXZK0BETADClWieYRlBk9EJCrmqsIE6CrxWWInckGiabWwMqDkTKjcU1jNlFK3+UxcyZwIVPtDGgZqnhRI5SjCMmrHUnAqVIylO2HhYndFQyBxINMqijQZT7oHKgcIiakZUszNUkECxhzRxuapkUIKeNIxqygFQIQqbmOYb7jD2fjEpfBI1vtPmm1tTToTyJRhHzchq+6a89CmstWmeAXfZbM5F6GWaIHiB9iZq86mOR6DChzCAt+AiHv/zSLQx1gYAlQOApOEaIP97FAZQ0w+kAkkCLErC/hIDeBIsYRqUSsuqLFVZVLjGncL2HFQmTlYQuIKJQHKdJqTaBHBpSS2pqoQbnFX+QeuBeuqpSgAFaJQm9TxVuQNdEi1NSD1VlZVeOiWVtaryHRFcCXpR05u/O1YFpyEBkspniQ7GM/XwLAlJAAUPSRLWz5CNwsqAbMLec1JJLojqkjhM7eKpp9JCFl8lIclX7AQKP6Rx1VMVCKH1JWXJJ9RAoSsNndSTLQRI3lKS8EncJVjM1JWqDSSQ+GVCPggDgWPUrtoABILfknCDQIlXpqGyACEB/JqECxRaauzSBBIAvyfhNXcJRrG6DFi8kYSXetcqPpMqFsA7ST4TOMuaJAEC3krykUDp90zDUhVI8F7CNxKtNBklrBv4TsInCQZRO0hV16cqM94hH61g+gFIGPCOhC8kjlJPqsLqQMJuDCx0vCdQ9D5NQyorIag2+Ca4xbW+qfmbtqOqWQfyAqiw9MkHEh3pHWTjwhm4XpNgGLUnu8RTRq+CX8xh6gCqqoF/iMQW6oAnCb/wIQBco8lBSBgPgYrvfaaeWiBH/JBEa0sbM4Wh1Mwz8FrOEixjGlJJwKQFBF6Q2E/twE3QTBsE3nsmoG7S5AI6K8x7eaPiB1oX5nmSIGFWWkA8lmihfVpVjcIfdlzECwrdaOlLKgCq9WfgtagizHp4QEyxwb9/NxcvnHUJ0ay4wN9a4CYEOWljaR12xB4qSnkvq4AMBEo8o3GgSYh7KHy4TmECiU1M/7cCOCJVyE3CUYJR1D7BMRDitYD0MpCom0lLZTkm4F16BiEuUPN1cpfrAgwSzGaae3oRDfuBRN0M2g8uTqOdA4WWGdYqvwZ5S+IINRV+LRsXBwo9aBhBqNoITqS6Rh0dp4XQn5oRhFR2Y1D4njUFj7ViCyOrHaBhBFTCAjh/QUMnP9XuPNW0DuH3WseAoZt/AK1HDIJfYHCObCxJ+Q0y4QQBVRr6+3DPDLFhaTt+hxmC6oj9VQDCAjhCFTomAW6SvQIDFnoVOWy4gFP3oAq6oByKeCOAIhAE92DLdqQIIt/RKkBA3OPKUHUigO9BAwRQgQAqbFqGMmNRha8IbXICIo16Btgpr2wJfQirW0BgUeQdaVU+gAQI+wWVodqAMhdFUEGAM0jC4YYDVj0CBBcBhBGQENp0btkKKoAA6kxAxorQEJKwBmTAcaMNslVaGxUREUUlEMgKqB0gLm5WV8DBXEBa6V0BkrBuQAQB7NwAVlA4IPwIAABQJQCdASpgAGAAPpVEm0olo6IhpzQM2LASiWIAv2v7UyqgYEcHfbz+YDzptN43nq0CGouq37bhTdX+Z32zSBsvp/e6zV76AH6W/4Hq36Ffrv2CP149Ln2RfuH7Jv7bs/Rrf3lxU8QxAw3tb/9Hp54LK+e5j+vcJqTYZnyj8f2Ir4NhCSuyAZqd1hGFK6iLabKl/KGP2YSVhwCvTTXZXWPZmNMdrDiV07iXn5gni4KKqK5LZJM0aPe5Gfl5LrChjiB7MA6HZuzEwm/xSmaPW6IlQT8lF44hVR3y78JsRmPbpF9BarDs3qbokHvWuAViuSjNRf//R4Qve4s1oYCMM5H/j7Pl+YpzXwXB00k8/4cqphrWpd33PLFFM1fsAvZAURSuaT7TsEnzesRXu3DQQBgMDUWQAP7/Gln/zqzn9OnvwHHGHcB6/az6UjNQjupcRgASyCvVCSshXn4SE+zaVQ8SgcIHOMlhal/cw3dQ6H0LCYRsMIYU7MMonwc4wV8nkLPyAJxk25X/fALjAeuEDKg4NrXMLPfgMRfn37/QxWffoWP/+CjaNTzJXqf1xIkK8fcM8tozQ8Mu9j++TxWHoZApJTU4hCNFyeToBoDZdZgNgteiQBFRCJz+zgNtQ7d6xQBtAHpfd8mqtgYZFp4RCmGdAJRHVfeN4xJ4Hkl2CShyB9u1KFYCOwijgVIF7KlhdzbO+dRgzRQHmYUaCxXZgEFENYYXLv2ITla72vyk2ge/hZ8OeuITOFhYYpAJLyLd+HBBu8Ta7QBoLkUMWd6JtqeQ6lmrgCs9UuJmoGr++eMzcKT0PMc0F2aE6MbWvMJy+krv/nAcSHjWNFrmsqjL7+vwkEzND/wIo45cjXNgaA+jPCIaUvIcQCyzDRdC+kzEqDQH0JtNdmwq20JVTMyNbzufeNju9g1znu+W8XzfuphPqSTiei1Xzvu3rhWx70I6iAD6Bv1+/U8j5jPb0DHVTLM6z7Am3VpjT6duwcSFraoDHLiYsCLqKVltOgc3aCY2a5zkxxdhKzhur9lTRpqy+Dh2QgyWx3mO5JQPMfEF1eITgWB8+X55FRGZcxHqy7n6DynvD3OiJc4nyNg9Du0jqlW0nQ27RiwwymDoe8msjwnhjc5QH0kx7FKvPVxqBJBnWmJKD5MY6r3Bsk+TtCugafQnYrFLFwhFY8+qlT2APnjKdwLvGvVm7xYVcW1Y7i8BhZ49sz2sWX/NlOZYKhq771hTX68K/rLFVSbjQEaa7/1T+bXaeDlkWyI3CqTQlzv7Vu6NPGTCoUYV+Cjos6mONp3Qn3ZdIjtXMhs53stu9b43l5KhiscjLS+Xhecu5p9LTFC3bRLSG8J+euhskL2yL1RCSaGYetss9lh8vGj18uLs88oLEM8sMMPPFhvJV5374qN+bnOfvimVZtf7jQ6ARvPesLnq9eqbrErtdUjTixdWHjoCmqUYlbb3ERAweZrS21OzZiZy7YP4zLKsZLINhNTm79INMdnep29ytZdlq8jVIP2gGi294kJaDEz8XQ8n90g9yWJ3Nz6xp915PE51+9Kld0xLMjLTRfKrujMEovgk4c7hdiJpo6cVRxCl13JmFt1Hvj6n9yljWpDS3PPtBxfi3N+2v50MZeKYNNr00gVikU4VPqaqViX+0CZ5A2frEHKGW8hh3R+FYXERjLyrLGdWfuzHVifYfLmNMJv8NyWeMDTBDmOESySFUmQkPYwL+Hu4eD2Ew8tEAygTuEtBr59RVaTxPGuHWyGOS89qv/bekrNb4SDB9Asjqq9bqZIzkAPsNrSPo7k04hZkomNxXe3v95NJSPUenSJYd3WJDvHaZSyPwj5Smh+4lhLHP+ypRBdg/6InmmhKv65dVMjzJnaKtxHUnGmtTj+hhD7nDlshV5BTg3ImvYcfgy7TduDbGSPW2as19mx5lKRMOWFTMd4My+yxSP9C8KEqbmuY2xnK39RdO2b2vHpwuupkzV56/jgwG69ol+48HqlyNSid0XtEuipDQD0uEd05EukNZoyzaMizl0JxMWFST0aO9dP78Ni97SzhixBurIhpnXGbo7iFY3IP5lJWT13TlkcXbUq1Oa2u/EE10PSIUGWucx6FV13YWqWnrUbiqF1n7HwQjN9J4X3qiENx5a/avWfgnCr3VT0ElKszcjHqd0HSr9JV8cTbMNxIUS5VfFcqSwpuAbUNZPVZSYpfIuY4gzw+mN6vFODw1AB56twtl7JfKQs/Xq4tOrXN3psbBYXP5gcDdujDvTHvzW8P6vm8yvaCsa5t9gnk6p4h0T1fj+jAff8tE2qW3OMDnh/LTvTNY4TpqP5toVRQxGiI53DlLxWniBew573xhF5OCFRyWZxS7oyS5z7QAaPdYna44gOkP2d0Jrx5Dkhpk0oTxmkM03lL7pL+hRctJlXRRRe1wJREbk9D++1T7BZ76gPjyOSMlGGpstIv+ZqP+1dK0JkFIqiteyOvs74rWjS4yPHodQ7w9JpcAGbNOUDDkG0eKVlXnvZqlYOh+5kkZeIumNPhNhykFuu2SOj8VC7DxfEBM86IHs+ixp4bRp6oBvdWxgcIuBo4qn+OdCLmgxfmMnBXVS2u66Btobo0jpQNC4Rqs2+sYuURCzMd2TBSaSGyI1/qxl4+rHtGsYYkrJnXM6NEfyeYoKARB833sxSUiugPS5B9H58OoUKXmQJklksZukDPTq3oGlJ8Psr5pCn54EHdOeAdzN1v21vhw28vR9c8x9IikOQVxaWpfAb2PZJ0yLzH7ZwaEQH1OOpX3VhF74FxZ/XTUh98z+uxPbQdmVMfxD9U63WuJ2NArWi1y4eJAwLEjTgYB7E3mphSFDrm5skZZ9b831rgY1hBBb1GOIpNwHh9J0kCydeLG+2dyxDUiBDANTyivTNFwesan9LANwU4nEsdYgDbtZnUW1KP1MYZhS4eY/STPfdfBMImrH/EXYSBWOn9hzuyAcOhQgyAUsNiG63Ip7n1guHn/WHCJveKFPDbU4a9RaKOnVSMR3HmEvXjb09S48Qg66V9Y+qfev4BzZ5/1bETy8sjI0sSjlVnMiAAAA==', title:'수면총 명중률 100% 보장 강의', desc:'강사: 주정뱅이 (통산 승률 18.2%) · 수료 후 환불 불가', tag:'무료배송?', price:'18,200원'},
+  orisa: {hero:'오리사', img:'data:image/webp;base64,UklGRjgKAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSMYAAAABgGptmwLlm53ViEPjBiy7XQzNIWuCC6GSHRqRTPJIc5iZ/8V1+kbEBOjjohquMf612c2CVHT62aI695Px/7e65Ao/UtT4Fcb/T9wtFFT8nvOaCERyGOGwV959wxW1iCXyaIG7Scl/yXmtEo1sRthoVvELrqhlgpFRi5wMq1D4pKhVgpHXQJiV/EdaIhi5TbDZoaJ7t04kwxY4HZe8JBJ5jthaTUWnRK6TcdwneTIeeFquKGckOOrPGhaJeYNE9i17df/XgwpWUDggTAkAALAlAJ0BKmAAYAA+lTiXSCWjIiEzlowAsBKJbAC/qCtTbJ3sz+R37cwFvL0U7bvzH+dl6UP8N6gH+S6kfeYPKZwK7fNi46Aw0bh+rDwFmf8NNNnNZ8pGoX0wwqjDPBCMXw+Kimnyx0wrteZ69YAzRIqN2bTP+DfU4uE5DniXjr0476odLSiAKzMW9d588EhtVUM0LkOhpH16fm4gbKZD+AWyXnZzrdSpeDpi/wuJZhdw4nxRbQI5qn+kD2DemOLm7Me/2w9T84UvRvFcmcbq8zm6X8zjruP58v0/96OL76d/DW2uUitQGP8w9ms9aYrZbVdVJ/gCZetVSrp3FamVnpcpnX/t//1YqCunnhRDYkPwv4V8Es7CB/xAbrsdYTQg3atVjOqzhBUOgff1+T4d3SmErSPkbzgA/sk2H9lT1i45AGuI1Yz0eYJ7salQfGKba4qZS8CfPhNjwUNPujR6tfg3PHWNqdGL4eOKuHCtoC9n/+7p9tZe5Qv7PfcQD/YdvB3wcir86/w9vxHnJfwh/QMzKVxVAMGQi+BJmWSUQQWtACU8Z2iweYfx8efduCR9fm9Sfw5qWVfMfF6EJjLY/b4c1zRGOHCFb8zJShYWPVC/h2aAQntrKWecwHqGYuWXwxXzKAjrwQjQBcF/WyjkMQ08r+C3ImtrBnap3LMsXcMNKv+mCnBhHSz/eHuWkSC55L1X8yflGnqOTT4ji54c75TOvVKsB5z2Ig7iIotWViobAqefF0uOCc7KXlNE6lmsnus3+qsoG1pinhxD2HQBHjz4isDa1HXbBPd8qt/qMuro9OFg9K67MUWjcRx1hZ5FDoA7tWsy4Up9qtT9oV+YAF63SlN5LPYn1MpT2Oy7dj7chXwbZycugHY+2Ez9MrcfppTj0HA3eeXtPXFQxZtddR+KLA6Y93y+7A/LAE9WmahL9wWGbicRHVz91Wxo3sR8C9mvnS2UUAiWzSgGloegb3NgkEe3GJVPtkeg1TO340KvL5a/LODEPE7mEi+VAv4GSraRbmt0I9aFrJE/I6ctcUp4t6uYHq+/KQjLRY0B4MAONIoinNjcF+MnfcZGO1v6bjMKOsIUeLDDqUA7KZXsrwUH4OgX1pAJdMQ4A6FpWKDXYLp+fV8PtLaFB80RtSstJ5pXyYVE+Ef8Viu4IKc80GyFk5Zgdbnkmn6tDLlmESy+13GgMw9P2SPg5uehDnoBKoh+Do+trLuSiu76srLoyLjA6T9ds7+I/osVazlV0mciJmzy6kc7WUUEgPagDfAWCTpLUBbZTjpCc5FAybOrN2m7P8rxGdMOXgZO37hHxtPVeIIJ67qwqmCvc+ir0Sf6OV4ZeVCr6dKtD2CCakbhwB6W88ST2FkSJLQNRn56UE/AUkp2kBLh1yezj1ZGa2rPKlwKYndhQ8UJyyXjPXXI+LlnFNPeR0+KuPL9uFYlTi+WEFXIFG1psa5r0x1XjOdsI2O8JofgcyPIFzA3isO7S6FaXgvAESV567l+AVvafNzXc5EPqbxY5MaEDDutf6fWi8gtN/w4QfKUL6efwCx87cpu331e5wyKHi9cOaanRwNztR5exbqrGjdk48tGfWZVl9+ziSv21r/MFf6j1yjBF2akObIfaDZvrPmfhL65CpxZMtO9mK80Xuos+jNUj6CIKvc+fhVPdvlhTAWmQf6fbAU5dvZU4HAknrKigyQBef4YEyZ+huuRBBgIcy/Q7LtL/SFA4kdYr5YZdCkqczD/b34S1n0IN+01CBPem5JsDrv5DGXYUwDb+R9Dmc6J6OnLiqRm2k7JRolU3wbMCbR8s7ZEgNEsL9EpX192+ghiLVtov19rl8mGasQAQwAWbsL3wI18tcfZkJg735qZfK2fYqOfEYM7nZZuOSoQ0yRqaYwJrUaBsLvx8t8JpHsMoWL0eHH7w1JLoVGu6IF5n8I/Mvj91Hph98eKh/Z9kAMZbQAyeY+yrsLnLpkCGetI4RePN1+syYzKwHMAgtdzDjFgWn+gbcrsE0Z2L4jlt3Xq2AZpNDUrrrqK9ENVg1nXRfAAIxY13YxBq1dnMrZw6eLLo+8wS8+2xcDbq/Qen0H5sWu1NCuq15n8iMPmVOOqhBIqvr/EogWTLha6fBoYdm4UcPDtlIA/8z+wvVee2oeQS4Vf7A+41tFepUyPnXhHtz5DOyfFYZsDtz5TirbQC3XcR+noENHRS272dyjumYWjgb7Pd7JP7BPuzd4yo/0AtDvG2htMN9fUGz9GmmITBNONtwwlEuMSMfQX62bixOCOscYE4o9YRrtDf71wpKd/zvRnaonqlOFqHheCpiCDYsWV2Zm2zwCdrddojz9Awk4tySsw8I96yMLs55Vln7JeS8H4cXvTSNYiqkElf1jWl5c4RM/ib//dA+tPSUeEvvTP230bC/VNbsTZLTcs2y+bnOFABe/fWJkP6Z7TvcLOB7bTwISkPVCcmoqzxhgPPVoSBNkbglLqxKZ20pxY80zvpAZvhwHcQ+BAS52CAajtE0EOu/5V6iNsnJ0WNYvYqgiltsrLqRrb9ZnTdLuE0GqUafejrucUJ715Dza9TmGpK7R77FWWH7ccDxn0gMYIUmfluNvkQb01LyqFH1iOfu8Tzw7AThVOq95XqkIETTNE54PrumfIxxYupqHHROvO+jE8pZJ/F1x93XsSbcI2YTJ+ljQmYVOEO2Ge6nRvnggiqije6mxD279vRKDG9Lfgkx/UkSwVFVX861ovJdn5EN0lOu6133ww48SniWjCOt+WcO4eA+OqHBsWyEAU0xiHQ8/rDi9T1MTAsmTProCgXWDUr5DHd0ql/5xzlyxV2GstCA5ieN7MF0wyqLNihIB/VCGwh5QBLovbewSo9WiJbP/MOTx2cpxznpny9QOE4J1Jl2zV3FwFIo/Y/5/nbVaZ2AlINIAr/Ej8kuCBUBXRFwutce4o0nlLAL8DPYDoqlbWxb1T4J41BoP5HsuGiZ2GDtVTcgAkMWHtM122AY+3rZzEJeXUd1Hm/FMLQLPW5ibHLemQGyqutV00LtubRt83OAPFrapVeIqqukYX8Ul3Ku4XWF8/P6blfZcahDahAfmqxRhCV/r7li/DZ1v+Cnj0pPv9mtYz6JtonNX4a9n7nN/cI7b6qX7UZ3fjIvixLYnTiphHOSUZlxHg8cZEf00hAAA=', title:'1연패 직후 모탱 차단 부적', desc:'재고 없음 · 블리자드 문의 요망 (반타작 보장 안 함)', tag:'절찬 품절', price:'25,000원'},
+  venture: {hero:'벤처', img:'data:image/webp;base64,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', title:'정성 직영 24시 땅굴 긴급출동', desc:'픽창에 뜨는 순간 상대 심리적 1패 적립 · 출장비 무료', tag:'최저가 아님', price:'71,200원'},
+};
+/* 나무위키 본문에 끼어드는 쿠팡/파워링크 배너 감성의 B급 패러디 광고.
+   초상화는 96x96 WebP data URI로 임베드(외부 핫링크 없음, 4장 원본 12.8KB / URI 17.2KB).
+   클릭해도 어디로도 가지 않고 하단 토스트만 2초간 뜬다. */
+function parodyAd(key){
+  const a = PARODY_ADS[key]; if (!a) return '';
+  return `<aside class="p-ad" data-parody-ad="${key}" role="button" tabindex="0" aria-label="패러디 광고: ${a.title}">
+  <div class="p-ad-in">
+    <span class="p-ad-thumb"><img src="${a.img}" alt="${a.hero} 영웅 초상화" width="54" height="54"></span>
+    <span class="p-ad-copy">
+      <span class="p-ad-top"><span class="p-ad-badge">AD · 패러디</span><span class="p-ad-tag">${a.tag}</span></span>
+      <span class="p-ad-title">${a.title}</span>
+      <span class="p-ad-desc">${a.desc}</span>
+      <span class="p-ad-bottom"><span class="p-ad-price">${a.price}</span></span>
+    </span>
+    <span class="p-ad-cta">[보러가기 &gt;]</span>
+  </div>
+</aside>`;
+}
+
 
 /* 공식 MVP 틀 — 나무위키 각진 틀(상단 색 바 + 라벨 셀/내용 셀 행). 메인 8.1과 어워드 1부가 같은 함수를 쓴다. */
 function mvpCards(){
@@ -1091,9 +1162,9 @@ function mvpCards(){
   </div>
   <div class="mvp-tl role">
     <div class="mvp-tl-head"><span class="mvp-tl-t">2026년 종목별 MVP</span></div>
-    ${row('tank', '탱커', `${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 <b>58.3%</b> · 보정 <b>+1.65%p</b>', '보정 1위 여니 169판 57.4% · +2.02%p', '공동수상')}
-    ${row('dealer', '딜러', wl('정성'), '99판 <b>60.6%</b> · 보정 <b>+5.90%p</b>', '보정 2위 거북 +2.00%p · 단순 승률 2위 여니 55.5%')}
-    ${row('healer', '힐러', wl('거북'), '429판 <b>55.9%</b> · 보정 <b>+2.53%p</b>', '2위 바움 57판 57.9% · 보정 +1.45%p')}
+    ${row('tank', '돌격', `${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 <b>58.3%</b> · 보정 <b>+1.65%p</b>', '보정 1위 여니 169판 57.4% · +2.02%p', '공동수상')}
+    ${row('dealer', '공격', wl('정성'), '99판 <b>60.6%</b> · 보정 <b>+5.90%p</b>', '보정 2위 거북 +2.00%p · 단순 승률 2위 여니 55.5%')}
+    ${row('healer', '지원', wl('거북'), '429판 <b>55.9%</b> · 보정 <b>+2.53%p</b>', '2위 바움 57판 57.9% · 보정 +1.45%p')}
   </div>
 </div>`;
 }
@@ -1316,11 +1387,11 @@ function buildGroup(){
   <p>가장 까다로운 상대는 ${S.hardEnemies[0].name}(${S.hardEnemies[0].g}판 ${S.hardEnemies[0].wr}%). ${S.hardEnemies[1].name}${josaTail(S.hardEnemies[1].name,'은','는')} ${S.hardEnemies[1].g}판 ${S.hardEnemies[1].wr}%로 표본도 많고 승률도 낮다. 이 정도면 천적이라고 불러도 된다.</p>
   <p class="small">가장 자주 만난 상대는 ${S.enemies.slice(0,3).map(e=>`${e.name}(${e.g}판)`).join(', ')}. 메타가 바뀐 흔적이 원본 데이터에 그대로 남아 있다.</p>
   <h3 class="sub" id="sec-5-6"><span class="num">5.6.</span>역할별 밸런스</h3>
-  ${table(['역할','출전 슬롯','전적','승률'], S.roles.map(r=>`<tr><td>${roleTag(r.name)} ${r.name}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
+  ${table(['역할','출전 슬롯','전적','승률'], S.roles.map(r=>`<tr><td>${roleTag(r.name)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
   <p>세 역할의 승률 차이는 ${Math.round((Math.max(...S.roles.map(r=>r.wr))-Math.min(...S.roles.map(r=>r.wr)))*10)/10}%p다. 어느 역할이 문제라고 지목하기 어렵다. 이게 좋은 건지 나쁜 건지는 ${num(S.total)}판을 뛰어본 사람만 안다.</p>
   <h3 class="sub" id="sec-5-7"><span class="num">5.7.</span>세부 역할군 9종</h3>
   <p>탱커·딜러·힐러 셋으로만 나누면 안 보이는 게 있다. 같은 힐러라도 아나와 젠야타는 하는 일이 다르고, 같은 딜러라도 캐서디와 토르비욘은 나오는 순간이 다르다. 2026-12-15 유튜브 「주정뱅이팀 838판」 2.5편에서 정한 9종 분류로 858판을 다시 쪼개면 이렇게 된다${fn(`2.5편 확정안 그대로. 탱커 4종(다이브·러쉬·포킹·변칙) · 딜러 2종(메인·서브) · 힐러 3종(메인·플렉스·서브). 파티원 픽만 셈했고 이름 없는 용병 픽은 뺐다.`)}.</p>
-  ${table(['세부 역할군','광역','판','전적','승률'], SUB.team.map(r=>`<tr><td><b>${r.sub}</b></td><td class="n small">${r.group}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
+  ${table(['세부 역할군','광역','판','전적','승률'], SUB.team.map(r=>`<tr data-role="${r.group}"><td><b>${r.sub}</b></td><td class="n small">${roleLabel(r.group)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
   <p>가장 잘 풀린 자리는 <b>서브딜 ${SUB.team.find(r=>r.sub==='서브딜').wr}%</b>(${SUB.team.find(r=>r.sub==='서브딜').g}판)다. 서브힐 ${SUB.team.find(r=>r.sub==='서브힐').wr}%(${SUB.team.find(r=>r.sub==='서브힐').g}판)이 바로 뒤를 잇고, 탱커 세 종이 55~57%대에 몰려 있다. 반대로 가장 많이 꺼낸 자리 셋 중 둘인 <b>플렉스힐 ${SUB.team.find(r=>r.sub==='플렉스힐').g}판 ${SUB.team.find(r=>r.sub==='플렉스힐').wr}%</b>, <b>메인딜 ${SUB.team.find(r=>r.sub==='메인딜').g}판 ${SUB.team.find(r=>r.sub==='메인딜').wr}%</b>는 팀 평균(${S.wr}%)에도 못 미친다. 남은 한 자리인 서브딜이 그걸 메우고 있다${fn(`변칙탱(로드호그)은 ${SUB.team.find(r=>r.sub==='변칙탱').g}판 ${SUB.team.find(r=>r.sub==='변칙탱').wr}%로 9종 중 최하지만, 표본이 ${SUB.team.find(r=>r.sub==='변칙탱').g}판이라 이 숫자로 로드호그를 평가하긴 어렵다.`)}.</p>
   <p class="small">분류가 헷갈리는 둘만 못 박아 둔다. <b>딜브라는 서브딜</b>(리메이크 전 딜러 시절의 픽이다) · <b>솜브라는 서브힐</b>(리메이크 후 힐러다). 같은 이름처럼 보이지만 지금 데이터에서는 서로 다른 역할군이고, 둘을 합쳐서 “브라”라고 부르면 표가 틀어진다. 아나·우양·키리코는 플렉스힐, 로드호그는 변칙탱으로 고정이다. 이 각주를 빼먹으면 토론 문서가 100줄 늘어난다</p>`;
 
@@ -1365,6 +1436,7 @@ function buildGroup(){
   <p>4인 출전 ${mc4.g}판 ${mc4.wr}%, 5인 출전 ${mc5.g}판 ${mc5.wr}%. 인원이 많다고 승률이 오르지도, 적다고 떨어지지도 않는다. 조합 문제라는 결론이 나오지만 조합을 기록하지 않았으므로 여기서 멈춘다.</p>
   <h3 class="sub" id="sec-7-4"><span class="num">7.4.</span>아나 점유율</h3>
   <p>아나는 ${ana.g}판으로 전체 출전 슬롯 ${num(S.slots)}개의 <b>${ana.share}%</b>를 차지한다. 10판에 한 번은 아나가 나온다는 뜻이다. 그런데 아나의 승률은 ${ana.wr}%로, 전체 승률 ${S.wr}%보다 낮다. 가장 많이 쓰는 영웅이 가장 효율이 낮다는 것은 흔한 일이지만, 문서에 적어두면 얘기가 달라진다.</p>
+  ${parodyAd('ana')}
   <h3 class="sub" id="sec-7-5"><span class="num">7.5.</span>시즌 3.5 사태</h3>
   <p>S3에서 ${bestSeason.wr}%를 찍은 다음 시즌에 ${worstSeason.wr}%가 나왔다. 두 시즌의 간격은 길지 않다. 원인은 기록되지 않았다. 짐작은 8번 여담에서 한다</p>
   <h3 class="sub" id="sec-7-6"><span class="num">7.6.</span>토르비욘은 수비 전용 조커</h3>
@@ -1510,7 +1582,7 @@ ${table(['항목','실버 출발 (1,700)','골드 출발 (2,100)','차이'], [
   const sec11 = `<h2 class="sec" id="sec-11"><span class="num">11.</span>각주</h2>
   <ol class="fnlist">${F.map((t,i)=>`<li id="fn-${i+1}">${t}</li>`).join('')}</ol>`;
 
-  const html = ib + tocHTML(TOC) + sec1 + sec2 + sec3 + sec4 + sec5 + sec6 + sec7 + sec8 + sec9 + sec10 + sec11;
+  const html = ib + tocHTML(TOC) + sec1 + sec2 + sec3 + sec4 + sec5 + parodyAd('reinhardt') + sec6 + sec7 + parodyAd('orisa') + sec8 + sec9 + sec10 + sec11;
   return {
     name:'주정뱅이팀',
     title:'주정뱅이팀',
@@ -1746,7 +1818,7 @@ function buildMember(mem){
   <p>${ex.roleNote}</p>
   <p>${ex.pickNote}</p>
   <h3 class="sub" id="m2-1"><span class="num">2.1.</span>세부 역할군 9종</h3>
-  ${table(['세부 역할군','광역','판','전적','승률'], subRows.map(r=>`<tr><td><b>${r.sub}</b></td><td class="n small">${r.group}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
+  ${table(['세부 역할군','광역','판','전적','승률'], subRows.map(r=>`<tr data-role="${r.group}"><td><b>${r.sub}</b></td><td class="n small">${roleLabel(r.group)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
   <p>가장 많이 잡은 자리는 <b>${subMain.sub}</b> ${subMain.g}판(${subMain.wr}%)이다. 20판 넘는 자리만 보면 가장 잘 풀린 건 <b>${subTop.sub} ${subTop.wr}%</b>(${subTop.g}판), 가장 안 풀린 건 <b>${subLow.sub} ${subLow.wr}%</b>(${subLow.g}판)다${fn(`9종 분류는 2.5편 확정안 그대로다. 딜브라 = 서브딜(과거 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러) · 아나·우양·키리코 = 플렉스힐 · 로드호그 = 변칙탱.`)}.</p>`;
 
   const sec3 = `<h2 class="sec" id="m3"><span class="num">3.</span>특이사항</h2>
@@ -1874,7 +1946,7 @@ function buildGuestHub(){
 
   const memRow = (agg, label) => {
     const r = rank9(label);
-    return `<tr><td>${wl(label)}</td><td class="n">${agg.g}판</td><td class="n">${agg.w}승 ${agg.l}패</td><td class="n ${wrCls(agg.wr)}">${agg.wr}%</td><td class="n">${agg.dayCount}일</td><td class="n small wrap">${agg.roles.map(x=>`${x.name} ${x.share}%`).join(' · ')}</td></tr>`;
+    return `<tr><td>${wl(label)}</td><td class="n">${agg.g}판</td><td class="n">${agg.w}승 ${agg.l}패</td><td class="n ${wrCls(agg.wr)}">${agg.wr}%</td><td class="n">${agg.dayCount}일</td><td class="n small wrap">${agg.roles.map(x=>`${roleLabel(x.name)} ${x.share}%`).join(' · ')}</td></tr>`;
   };
   const sec2 = `<h2 class="sec" id="g2"><span class="num">2.</span>이름 있는 용병</h2>
   <p>원본 엑셀 21열에 이름이 적힌 판이다. ${A.g}판 중 <b>${N.g}판(${Math.round(N.g/A.g*1000)/10}%)</b>. 이름이 있어도 영웅은 13열(1인)에 적히고, 14열(2인)은 그 판에 함께 들어온 다른 용병의 픽이다${fn('그래서 이 문서의 인물별 영웅 집계는 13열만 센다. 루미큐브의 47판 중 12판에는 14열 픽이 있는데, 그것은 루미큐브가 아니라 그 판에 같이 온 다른 용병의 영웅이다. 전체 용병 집계(4장)는 13·14열을 모두 센다.')}. 아래 표의 역할 비중도 13열만 센 값이다.</p>
@@ -2049,7 +2121,7 @@ function buildGuestPerson(name){
     ${row('최고 영웅', `${bw.best.h} ${bw.best.g}판 ${bw.best.wr}%`)}
     ${row('아쉬운 영웅', `${bw.worst.h} ${bw.worst.g}판 ${bw.worst.wr}%`)}
     ${row('영웅 풀', `${agg.distinct}종`)}
-    ${row('역할 비중', agg.roles.map(x=>`${x.name} ${x.share}%`).join(' · '))}
+    ${row('역할 비중', agg.roles.map(x=>`${roleLabel(x.name)} ${x.share}%`).join(' · '))}
     </tbody></table>`;
 
   const sec1 = `<h2 class="sec" id="e1"><span class="num">1.</span>개요</h2>
@@ -2109,9 +2181,9 @@ function buildAwards(){
     {n:'2', t:'공식 연도별 MVP', id:'a2'},
     {n:'2.1', t:'2025년 종합 MVP', id:'a2-1', sub:true},
     {n:'2.2', t:'2026년 종합 MVP', id:'a2-2', sub:true},
-    {n:'2.3', t:'2026년 탱커 MVP', id:'a2-3', sub:true},
-    {n:'2.4', t:'2026년 딜러 MVP', id:'a2-4', sub:true},
-    {n:'2.5', t:'2026년 힐러 MVP', id:'a2-5', sub:true},
+    {n:'2.3', t:'2026년 돌격 MVP', id:'a2-3', sub:true},
+    {n:'2.4', t:'2026년 공격 MVP', id:'a2-4', sub:true},
+    {n:'2.5', t:'2026년 지원 MVP', id:'a2-5', sub:true},
     {n:'2.6', t:'선정 기준', id:'a2-6', sub:true},
     {n:'3', t:'명예의 전당', id:'a3'},
     {n:'3.1', t:'철밥통 힐러상', id:'a3-1', sub:true},
@@ -2153,16 +2225,16 @@ function buildAwards(){
   ${card('2026년 종합 MVP', wl('거북'), '707판 55.3% · 보정 +3.61%p', '2위 여니 668판 55.2% · 보정 +1.22%p', 'gold')}
   <p>단순 승률은 거북 55.3%, 여니 55.2%로 <b>0.1%p 차</b>였다. 보정 후에는 <b>거북 +3.61%p</b>, 여니 <b>+1.22%p</b>로 차이가 <b>2.39%p</b>까지 벌어졌다. 740판을 뛴 2026년 팀에서 707판에 출전해 팀 평균(55.0%)을 넘겼다. 1·2위 차가 0.1%p에서 2.39%p로 커졌다${fn('단순 승률 기준 1·2위 차이는 0.1%p였다. 858판 보정 기준에서는 2.39%p 차다.')}</p>
 
-  <h3 class="sub" id="a2-3"><span class="num">2.3.</span>2026년 탱커 MVP — 공동수상 ${wl('남극')} · ${wl('여니')}</h3>
-  ${card('2026년 탱커 MVP (공동)', `${wl('남극')} · ${wl('여니')}`, '남극 175판 58.3% (보정 +1.65%p) · 여니 169판 57.4% (보정 +2.02%p)', '단순 승률 1위 남극 · 보정 1위 여니', 'tank')}
+  <h3 class="sub" id="a2-3"><span class="num">2.3.</span>2026년 돌격 MVP — 공동수상 ${wl('남극')} · ${wl('여니')}</h3>
+  ${card('2026년 돌격 MVP (공동)', `${wl('남극')} · ${wl('여니')}`, '남극 175판 58.3% (보정 +1.65%p) · 여니 169판 57.4% (보정 +2.02%p)', '단순 승률 1위 남극 · 보정 1위 여니', 'tank')}
   <p>단순 승률 1위는 <b>남극(175판 58.3%)</b>, 보정 1위는 <b>여니(169판 57.4%, +2.02%p)</b>다. 남극의 보정은 +1.65%p로 0.37%p 차. 어느 한쪽만 주면 논쟁이 길어질 표본이라 둘 다 받았다. ~~공동수상은 둘 다 화를 안 낼 수 있는 유일한 해법이다~~</p>
 
-  <h3 class="sub" id="a2-4"><span class="num">2.4.</span>2026년 딜러 MVP — ${wl('정성')}</h3>
-  ${card('2026년 딜러 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p', '2위 거북 보정 +2.00%p · 단순 승률 2위 여니 55.5%', 'dealer')}
+  <h3 class="sub" id="a2-4"><span class="num">2.4.</span>2026년 공격 MVP — ${wl('정성')}</h3>
+  ${card('2026년 공격 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p', '2위 거북 보정 +2.00%p · 단순 승률 2위 여니 55.5%', 'dealer')}
   <p>99판 60.6%로 <b>여섯 중 유일한 60%대</b>다. 단순 승률 2위 여니(283판 55.5%)와 5.1%p 차, 보정 2위 거북(+2.00%p)과는 3.90%p 차다. 2026년 탱커로는 67판 46.3%로 6명 중 최하위였던 사람이 딜러로 오면 이렇게 된다. 탱커 기록은 차마 상으로 못 줬다</p>
 
-  <h3 class="sub" id="a2-5"><span class="num">2.5.</span>2026년 힐러 MVP — ${wl('거북')}</h3>
-  ${card('2026년 힐러 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p', '2위 바움 57판 57.9% · 보정 +1.45%p', 'healer')}
+  <h3 class="sub" id="a2-5"><span class="num">2.5.</span>2026년 지원 MVP — ${wl('거북')}</h3>
+  ${card('2026년 지원 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p', '2위 바움 57판 57.9% · 보정 +1.45%p', 'healer')}
   <p>단순 승률 1위는 바움(57판 57.9%)이었다. 다만 57판은 표본이 적어 보정에서 팀 평균 쪽으로 당겨졌고, 429판을 뛴 거북(+2.53%p)이 바움(+1.45%p)을 앞섰다. 힐러 429판은 팀 내 최다. 판수빨을 빼도 이기고, 빼지 않아도 이긴다</p>
 
   <h3 class="sub" id="a2-6"><span class="num">2.6.</span>선정 기준</h3>
@@ -2188,6 +2260,12 @@ function buildAwards(){
 
   /* 4. 영웅별 장인 (37영웅) */
   const MA = HERO_MASTERS;
+  /* 정렬 표준: 돌격 → 공격 → 지원, 각 그룹 안은 가나다순 (HERO_MASTERS.rows 정렬과 동일) */
+  const MA_GROUPS = [
+    {key:'탱커', label:ROLE_OFFICIAL['탱커'], rows: MA.rows.filter(r => r.role === '탱커')},
+    {key:'딜러', label:ROLE_OFFICIAL['딜러'], rows: MA.rows.filter(r => r.role === '딜러')},
+    {key:'힐러', label:ROLE_OFFICIAL['힐러'], rows: MA.rows.filter(r => r.role === '힐러')}
+  ];
   const gCls = g => g === 'S+' ? 'splus' : g === 'S' ? 's' : g === 'A+' ? 'aplus' : 'a';
   const gTag = g => `<span class="master-g mg-${gCls(g)}">${g}</span>`;
   const mHolder = p => `${wl(p.label)}<span class="master-stats">${p.g}판 ${f1(p.wr)}% <b>${p.score.toFixed(1)}</b></span>${gTag(p.grade)}`;
@@ -2200,11 +2278,12 @@ function buildAwards(){
   </div>
   <p class="small">이 상은 ~~원래 계획에 없던 상이다~~ ${num(S.total)}판 통산에서 영웅별 장인 1위를 가장 많이 가져간 사람에게 준다. 이번 수상자는 ${wl(MA.top.label)}(${MA.top.n}개). 당사자가 상 좀 달라고 조르길래 급하게 만들어 줬고, ~~공식 MVP 보드에 이름 없어서 졸랐다는 의혹이 있다~~ 상 이름과 기준은 아직 검수 전이라 다음 개편 때 다시 손볼 예정이다.</p>
   <div class="fold master-fold closed" id="a4-fold">
-    <div class="fold-head"><b>영웅별 장인 ${MA.rows.length}영웅<span class="mf-sub">가나다순</span></b><button type="button" data-fold="a4-fold" data-fold-keep="1">[ 펼치기 · 접기 ]</button></div>
-    <div class="fold-body"><div class="master-list">${MA.rows.map(r=>`<div class="master-row${r.runnerUp ? '' : ' solo'}">
+    <div class="fold-head"><b>영웅별 장인 ${MA.rows.length}영웅<span class="mf-sub">돌격 → 공격 → 지원 · 가나다순</span></b><button type="button" data-fold="a4-fold" data-fold-keep="1">[ 펼치기 · 접기 ]</button></div>
+    <div class="fold-body"><div class="master-list">${MA_GROUPS.map(grp=>`<div class="master-group" data-role="${grp.key}">
+      <div class="master-group-head"><span class="master-role-tag ${roleCls(grp.key)}">${grp.label}</span><span class="master-group-cnt">· ${grp.rows.length}명</span></div>${grp.rows.map(r=>`<div class="master-row${r.runnerUp ? '' : ' solo'}">
       <div class="master-l1"><span class="master-hero">${esc(r.hero)}</span>${mHolder(r.first)}</div>${r.runnerUp ? `
       <div class="master-l2"><span class="master-r2">2위</span>${mHolder(r.second)}</div>` : ''}
-    </div>`).join('')}</div></div>
+    </div>`).join('')}</div>`).join('')}</div></div>
   </div>
   <p class="small master-foot"><b>기준:</b> ${num(S.total)}판 통산 · 10판 이상 · 승률 51.0% 이상 · 기록보관소 티어 A(85.0점) 이상<br>2위는 1위와 티어 점수 차이가 6.0점 이내인 ${MA.rows.filter(r=>r.runnerUp).length}영웅만 함께 적었다. 차이가 그보다 크거나 2위 후보가 없으면 1위만 표시한다.<br><b>제외 ${MA.excluded.length}명:</b> <span class="mf-list">${MA.excluded.join('·')}</span></p>`;
 
@@ -2217,7 +2296,7 @@ function buildAwards(){
     cat:`<b>분류:</b> ${wl('주정뱅이팀')} · ${wl('오버워치 2')} · ${wl('어워드')} · ${wl('통계 문서')}`,
     redirect:`<span class="q">「주정뱅이팀 어워드」, 「어워드」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       ${wl('주정뱅이팀')}의 공식 연도별 MVP와 팀원 사기용 명예의 전당, 영웅별 장인 37영웅을 모은 서브 문서입니다.`,
-    html: ib + tocHTML(TOC) + sec1 + sec2 + sec3 + secMaster + sec5,
+    html: ib + tocHTML(TOC) + sec1 + sec2 + sec3 + parodyAd('venture') + secMaster + sec5,
     fns:F, toc:TOC,
     docmove:`<b>관련 문서</b>${wl('주정뱅이팀')} · ${S.members.map(m=>wl(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')}`
   };
@@ -2345,9 +2424,9 @@ $('#btnTheme').addEventListener('click', () => {
 });
 
 let toastTimer = null;
-function toast(msg){
+function toast(msg, ms){
   const el = $('#toast'); el.textContent = msg; el.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), 1800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), ms || 1800);
 }
 
 /* 탭 */
@@ -2385,6 +2464,18 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-tab-link]');
   if (a){ e.preventDefault(); setTab(a.dataset.tabLink); }
+});
+
+/* 패러디 광고 — 진짜 링크·결제로 가지 않고 하단 토스트만 2초간 */
+const AD_TOAST_MSG = '진짜 광고 아닙니다 ㅋㅋ (주정뱅이팀 공식 뇌절)';
+document.addEventListener('click', e => {
+  const ad = e.target.closest('[data-parody-ad]');
+  if (ad){ e.preventDefault(); toast(AD_TOAST_MSG, 2000); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const ad = e.target.closest && e.target.closest('[data-parody-ad]');
+  if (ad){ e.preventDefault(); toast(AD_TOAST_MSG, 2000); }
 });
 
 /* 목차 */

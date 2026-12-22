@@ -262,8 +262,88 @@
   .mode-tabs { flex-wrap: wrap; }
   @media (max-width: 480px) {
     #modeTabs .mode-tab { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 12px; padding: 9px 4px; }
-    #modeTabs .mode-tab[data-m="stats"] { flex: 1 1 100%; }
   }
+
+  /* ── k=50 베타-이항 통일안 · 영웅별 장인 ── */
+  .k50-note {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.65; color: var(--muted);
+  }
+  .k50-note b { color: var(--text); }
+  .k50-formula { color: #cbd5e1; }
+  .k50-cuts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .k50-cuts .cut {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 800; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--muted); white-space: nowrap;
+  }
+  .d-pos { color: #34d399; }
+  .d-neg { color: #fb7185; }
+  .d-zero { color: var(--muted); }
+  .kpi .v small { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .kpi-grid.k6 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 560px) { .kpi-grid.k6 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) {
+    .ps-table.k50 { font-size: 11.5px; }
+    .ps-table.k50 th { padding: 8px 4px; font-size: 10.5px; }
+    .ps-table.k50 td { padding: 8px 4px; }
+    .ps-table.k50 .num { font-size: 13px; }
+    .ps-table.k50 .k50-opt { display: none; }
+  }
+  .m-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+    white-space: nowrap; border: 1px solid transparent;
+  }
+  .m-badge.master { background: linear-gradient(135deg, #b45309, #f59e0b); color: #1c1300; border-color: #fbbf24; }
+  .m-badge.likely { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+  .m-badge.temp { background: rgba(148,163,184,0.12); color: #94a3b8; border-color: var(--border); }
+  .m-honor {
+    display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
+    background: rgba(167,139,250,0.16); color: #c4b5fd; border: 1px dashed rgba(167,139,250,0.6); white-space: nowrap;
+  }
+  .ms-pill {
+    display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+    white-space: nowrap; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  }
+  .ms-pill.solo, .ms-chip.solo { background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(180,83,9,0.28)); color: #fcd34d; border-color: #f59e0b; }
+  .ms-pill.co, .ms-chip.co { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.55); }
+  .ms-pill.strong, .ms-chip.strong { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+  .ms-pill.lead, .ms-chip.lead { background: rgba(59,130,246,0.14); color: #93c5fd; border-color: rgba(59,130,246,0.4); }
+  .ms-pill.race, .ms-chip.race { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+  .ms-pill.tri, .ms-chip.tri, .ms-pill.chaos, .ms-chip.chaos { background: rgba(244,63,94,0.14); color: #fda4af; border-color: rgba(244,63,94,0.4); }
+  .ms-pill.vacant, .ms-chip.vacant { background: rgba(148,163,184,0.08); color: #94a3b8; border-color: var(--border); }
+  .ms-pill.none, .ms-chip.none { background: transparent; color: #64748b; border-color: rgba(148,163,184,0.2); }
+  .ms-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 7px;
+    font-size: 10.5px; font-weight: 800; border: 1px solid var(--border); white-space: nowrap;
+  }
+  .ms-chip b { font-family: "Barlow Condensed", sans-serif; font-size: 13px; }
+  .m-hero { border-bottom: 1px solid rgba(148,163,184,0.08); }
+  .m-hero:last-child { border-bottom: none; }
+  .m-head {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "ident d" "winner winner";
+    gap: 4px 8px; align-items: center; padding: 9px 12px; cursor: pointer; touch-action: manipulation;
+  }
+  .m-head:hover { background: var(--surface-hover); }
+  .m-hero.open .m-head { background: var(--surface-hover); }
+  .m-ident { grid-area: ident; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .m-hero-name { font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .m-winner { grid-area: winner; min-width: 0; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; }
+  .m-winner .who { font-weight: 800; }
+  .m-winner .met { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .m-d { grid-area: d; text-align: right; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .m-body { display: none; padding: 0 12px 10px; }
+  .m-hero.open .m-body { display: block; }
+  .m-cand {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
+    padding: 6px 8px; border-radius: 8px; background: #0e1422; border: 1px solid var(--border); margin-top: 5px; font-size: 11.5px;
+  }
+  .mc-rank { font-family: "Barlow Condensed", sans-serif; font-weight: 800; color: var(--muted); min-width: 12px; }
+  .mc-who { font-weight: 800; }
+  .mc-met { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .mc-met b { color: var(--text); font-family: "Barlow Condensed", sans-serif; font-size: 13px; }
+  .mc-d { margin-left: auto; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12.5px; color: var(--ps-cyan); white-space: nowrap; }
+  .mc-p { color: var(--text); font-family: "Barlow Condensed", sans-serif; font-size: 13px; }
   .stats-badge {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
@@ -356,7 +436,7 @@
       <span class="logo-badge">OW2.PS</span>
       <div>
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
-        <div class="brand-sub" id="topSub">838판 실전 데이터 기반</div>
+        <div class="brand-sub" id="topSub">858판 실전 데이터 기반</div>
       </div>
     </div>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()" style="width:130px">
@@ -380,6 +460,7 @@
   <div class="mode-tabs" id="modeTabs">
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
     <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
+    <button class="mode-tab" data-m="masters" onclick="setViewTab('masters')">👑 영웅별 장인</button>
     <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 스탯</button>
   </div>
   <div class="filter-bar" id="tierFilterBar">
@@ -563,7 +644,7 @@ let fSeason = "all";
 let fPeriod = "all";   // "all" = 전체기간 · "recent" = 최근 2시즌
 let fMember = "all";
 let searchQ = "";
-let sortKey = "ps";
+let sortKey = "delta";
 let sortDir = -1;
 let selectedHero = null;
 let selectedMemberHero = null;
@@ -930,63 +1011,177 @@ function getFilteredMatches() {
   });
 }
 
+// ══ k=50 베타-이항 통일안 — 외부 라이브러리 없는 순수 JS 수학 유틸 ══════════
+// μ = 기간 실제 팀 승률, k = 50 고정
+// α = 50μ + 승, β = 50(1−μ) + 패
+// 사후평균 m = α/(α+β), Δ = 100(m−μ)
+// 80% 하한 P = 100·BetaInv(0.20, α, β), μ 초과 확률 q = 100·(1−BetaCDF(μ, α, β))
+// D = P(p1 > p2) = ∫₀¹ f_(a1,b1)(x)·F_(a2,b2)(x) dx (수치 적분)
+const BB_K = 50;
+const BB_MU_FALLBACK = 0.548951;
+const MASTER_MIN_G = 10;
+const DORMANT_GAP = 250;
+const D_BUFFER_LOW = 57.0;   // 완충 구간 하한(%)
+const D_BUFFER_HIGH = 63.0;  // 완충 구간 상한(%)
+const MASTER_P_CUT = { master: 54.90, likely: 51.50 };
+const EXCLUDED_HEROES = { "딜브라": true }; // OW2.PS 현행 티어리스트·영웅별 장인 표에서만 제외 (data.js 과거 기록은 그대로 보존)
+
+function lgamma(x) {
+  // Lanczos 근사 (g=7, n=9)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1;
+  let a = c[0];
+  const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+function betacf(a, b, x) {
+  // 정규화 불완전 베타 함수의 연분수 계산 (Lentz 알고리즘)
+  const MAXIT = 300, EPS = 3e-15, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c; h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+
+function betaCDF(x, a, b) {
+  // 정규화 불완전 베타 함수 I_x(a, b) = P(Beta(a,b) ≤ x)
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+
+function betaInv(p, a, b) {
+  // BetaInv(p, a, b): I_x(a,b) = p 가 되는 x — 이분법
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (betaCDF(mid, a, b) < p) lo = mid; else hi = mid;
+    if (hi - lo < 1e-13) break;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function betaLogPdf(x, a, b) {
+  if (x <= 0 || x >= 1) return -Infinity;
+  return lgamma(a + b) - lgamma(a) - lgamma(b) + (a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x);
+}
+
+function betaProbGreater(a1, b1, a2, b2) {
+  // D = P(X1 > X2) = ∫₀¹ f1(x)·F2(x) dx — 심슨 적분 (n=400)
+  const n = 400;
+  const h = 1 / n;
+  let sum = 0;
+  for (let i = 0; i <= n; i++) {
+    const x = i * h;
+    let y = 0;
+    if (x > 0 && x < 1) {
+      const lp = betaLogPdf(x, a1, b1);
+      if (lp > -700) y = Math.exp(lp) * betaCDF(x, a2, b2);
+    }
+    sum += (i === 0 || i === n ? 1 : (i % 2 ? 4 : 2)) * y;
+  }
+  return Math.max(0, Math.min(1, sum * h / 3));
+}
+
+function periodTeamWinRate(ms) {
+  const n = ms.length;
+  if (!n) return BB_MU_FALLBACK;
+  return ms.filter(m => m.w).length / n;
+}
+
+function bbStats(g, w, mu) {
+  const a = BB_K * mu + w;
+  const b = BB_K * (1 - mu) + (g - w);
+  const m = a / (a + b);
+  return {
+    g, w, a, b,
+    wr: g ? w / g * 100 : 0,
+    m: 100 * m,
+    delta: 100 * (m - mu),
+    P: 100 * betaInv(0.20, a, b),
+    q: 100 * (1 - betaCDF(mu, a, b))
+  };
+}
+
+function tierFromDelta(d) {
+  if (d >= 6.0) return "OP";
+  if (d >= 3.0) return "1";
+  if (d >= 0.0) return "2";
+  if (d >= -3.0) return "3";
+  if (d >= -6.0) return "4";
+  return "5";
+}
+
+function masterBadge(P) {
+  if (P >= MASTER_P_CUT.master) return "장인";
+  if (P >= MASTER_P_CUT.likely) return "유력";
+  return "임시";
+}
+const BADGE_CLASS = { "장인": "master", "유력": "likely", "임시": "temp" };
+const MASTER_STATUS_CLASS = {
+  "단독 장인": "solo", "공동 장인": "co", "장인 우세": "strong", "유력 우세": "lead",
+  "경합 중": "race", "삼파전": "tri", "혼전": "chaos", "장인 공석": "vacant", "후보 없음": "none"
+};
+const MASTER_STATUS_ORDER = ["단독 장인", "공동 장인", "장인 우세", "유력 우세", "경합 중", "삼파전", "혼전", "장인 공석", "후보 없음"];
+const ROLE_ORDER = ["돌격", "공격", "지원"];
+
+function fmtDelta(d) {
+  return (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(2);
+}
+function deltaCls(d) {
+  return d > 0.0005 ? "d-pos" : d < -0.0005 ? "d-neg" : "d-zero";
+}
+
 function buildHeroTable(ms) {
+  const mu = periodTeamWinRate(ms);
+  const totalGames = ms.length || 1;
   const map = {};
-  const periodMatches = ms.length;
-  const periodWins = ms.filter(m => m.w).length;
-  const totalGames = periodMatches || 1;
   for (const m of ms) {
     if (!m.p) continue;
     for (const [mem, heroRaw] of Object.entries(m.p)) {
       if (fMember !== "all" && mem !== fMember) continue;
       const hero = resolveHeroName(heroRaw);
+      if (EXCLUDED_HEROES[hero]) continue;
       if (!map[hero]) map[hero] = { hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
       map[hero].g += 1;
-      map[hero].w += m.w;
+      map[hero].w += m.w ? 1 : 0;
     }
   }
 
-  // 기간에 맞춘 사전 승률 + 표본 적응형 베이지안 가중치 (하드코딩 0.549 대신 그 기간 실제 승률)
-  const priorWr = periodMatches ? periodWins / periodMatches : 0.549;
-  const priorWeight = Math.max(4, Math.min(12, Math.round(periodMatches * 0.012)));
-  const volW = periodMatches >= 150 ? 7.5 : 5.5;
-  const minSigGames = periodMatches >= 150 ? 20 : Math.max(5, Math.round(periodMatches * 0.1));
-  // 짧은 기간에서도 1티어/OP가 사라지지 않게 표본 게이트를 기간 비례로 낮춘다
-  const min5 = totalGames < 40 ? 2 : 3;
-  const minMid = Math.min(Math.max(5, Math.round(totalGames * 0.015)), Math.max(2, Math.floor(totalGames * 0.08)));
-  const minTop = Math.min(Math.max(8, Math.round(totalGames * 0.024)), Math.max(3, Math.floor(totalGames * 0.12)));
-
   let rows = Object.values(map).map(x => {
-    const wr = x.w / x.g * 100;
-    const pr = x.g / totalGames * 100;
-    const bayesWr = ((x.w + priorWeight * priorWr) / (x.g + priorWeight)) * 100;
-    // 애정·시그니처 픽 가중치
-    const share = x.g / totalGames;
-    let sigBonus = 0;
-    if (x.g >= minSigGames && share >= 0.08) {
-      sigBonus = Math.min(4.5, 1.0 + share * 18 + Math.log2(x.g + 1) * 0.35);
-    }
-    const ps = bayesWr + Math.log10(x.g + 1) * volW + sigBonus;
-    return { ...x, wr, pr, ps, bayesWr, sigBonus };
+    const st = bbStats(x.g, x.w, mu);
+    return { ...x, ...st, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
   });
   if (!rows.length) return [];
-
-  // Assign OP / 1 / 2 / 3 / 4 / 5 tiers by PS score percentile
-  const byPs = [...rows].sort((a, b) => b.ps - a.ps || b.g - a.g);
-  byPs.forEach((r, i) => {
-    const pct = (i + 1) / (byPs.length || 1);
-    let t = r.g < min5 ? "5" : pct <= 0.08 ? "OP" : pct <= 0.25 ? "1" : pct <= 0.50 ? "2" : pct <= 0.75 ? "3" : pct <= 0.90 ? "4" : "5";
-    if (r.g < minMid && ["OP", "1", "2"].includes(t)) t = "3";
-    else if (r.g < minTop && ["OP", "1"].includes(t)) t = "2";
-    r.tier = t;
-  });
 
   if (fRole !== "전체") rows = rows.filter(r => r.role === fRole);
   if (searchQ) rows = rows.filter(r => r.hero.includes(searchQ));
 
   const tierVal = { "OP": 6, "1": 5, "2": 4, "3": 3, "4": 2, "5": 1 };
   rows.sort((a, b) => {
-    if (sortKey === "ps") {
+    if (sortKey === "delta") {
       const td = (tierVal[a.tier] - tierVal[b.tier]) * sortDir;
       if (td !== 0) return td;
     }
@@ -995,8 +1190,27 @@ function buildHeroTable(ms) {
   return rows;
 }
 
+function k50NoteHtml(ms) {
+  const n = ms.length, w = ms.filter(m => m.w).length;
+  const mu = n ? w / n : BB_MU_FALLBACK;
+  return `
+    <div class="k50-note">
+      <b>k=50 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>k = 50</b> 고정<br>
+      <span class="k50-formula">α = 50μ + 승 · β = 50(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
+      <div class="k50-cuts">
+        <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0</span>
+        <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0</span>
+        <span class="cut"><span class="tier-pill t-2">2티어</span> 0.0 ≤ Δ &lt; +3.0</span>
+        <span class="cut"><span class="tier-pill t-3">3티어</span> −3.0 ≤ Δ &lt; 0.0</span>
+        <span class="cut"><span class="tier-pill t-4">4티어</span> −6.0 ≤ Δ &lt; −3.0</span>
+        <span class="cut"><span class="tier-pill t-5">5티어</span> Δ &lt; −6.0</span>
+      </div>
+    </div>`;
+}
+
 function renderHeroDetail(heroName, ms, tableRows) {
-  const row = tableRows.find(r => r.hero === heroName) || { hero: heroName, role: HERO_ROLE[heroName] || "기타", g: 0, w: 0, wr: 0, pr: 0, ps: 0, tier: "5" };
+  const row = tableRows.find(r => r.hero === heroName) || { hero: heroName, role: HERO_ROLE[heroName] || "기타", g: 0, w: 0, wr: 0, pr: 0, a: 0, b: 0, m: 0, delta: 0, P: 0, q: 0, tier: "5" };
+  const mu = periodTeamWinRate(ms);
   const heroMatches = ms.filter(m => {
     if (!m.p) return false;
     if (fMember !== "all") return resolveHeroName(m.p[fMember]) === heroName;
@@ -1062,12 +1276,15 @@ function renderHeroDetail(heroName, ms, tableRows) {
         </div>
         <button class="back-btn" onclick="selectedHero=null;render()">← 티어표로</button>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}%</div></div>
-        <div class="kpi"><div class="k">픽률</div><div class="v">${row.pr.toFixed(1)}%</div></div>
-        <div class="kpi"><div class="k">PS 점수</div><div class="v" style="color:var(--ps-cyan)">${row.ps.toFixed(1)}</div></div>
-        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}판 <span style="font-size:12px;color:var(--muted)">(${row.w}승)</span></div></div>
+      <div class="kpi-grid k6">
+        <div class="kpi"><div class="k">Δ (m − μ)</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
+        <div class="kpi"><div class="k">사후평균 m</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">80% 하한 P</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">μ 초과 확률 q</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
+      <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
 
     <div class="grid-2">
@@ -1093,70 +1310,34 @@ function renderHeroDetail(heroName, ms, tableRows) {
 }
 
 function buildMemberHeroTable(ms) {
+  const mu = periodTeamWinRate(ms);
+  const totalGames = ms.length || 1;
   const map = {};
-  const periodMatches = ms.length;
-  const periodWins = ms.filter(m => m.w).length;
-  const totalGames = periodMatches || 1;
-  const memGames = {};
-  for (const m of ms) {
-    if (!m.p) continue;
-    for (const mem of Object.keys(m.p)) {
-      if (fMember !== "all" && mem !== fMember) continue;
-      memGames[mem] = (memGames[mem] || 0) + 1;
-    }
-  }
   for (const m of ms) {
     if (!m.p) continue;
     for (const [mem, heroRaw] of Object.entries(m.p)) {
       if (fMember !== "all" && mem !== fMember) continue;
       const hero = resolveHeroName(heroRaw);
+      if (EXCLUDED_HEROES[hero]) continue;
       const key = mem + "::" + hero;
       if (!map[key]) map[key] = { key, mem, memLabel: MEMBER_LABEL[mem] || mem, hero, role: HERO_ROLE[hero] || "기타", g: 0, w: 0 };
       map[key].g += 1;
-      map[key].w += m.w;
+      map[key].w += m.w ? 1 : 0;
     }
   }
 
-  const priorWr = periodMatches ? periodWins / periodMatches : 0.549;
-  const priorWeight = Math.max(4, Math.min(12, Math.round(periodMatches * 0.012)));
-  const volW = periodMatches >= 150 ? 7.5 : 5.5;
-  const minSigGames = periodMatches >= 150 ? 20 : Math.max(5, Math.round(periodMatches * 0.1));
-
   let rows = Object.values(map).map(x => {
-    const wr = x.w / x.g * 100;
-    const pr = x.g / totalGames * 100;
-    const bayesWr = ((x.w + priorWeight * priorWr) / (x.g + priorWeight)) * 100;
-    // 그 멤버의 필터 내 출전 수 대비 이 영웅 점유율 = 애정/시그니처 픽
-    const share = x.g / (memGames[x.mem] || 1);
-    let sigBonus = 0;
-    if (x.g >= minSigGames && share >= 0.08) {
-      sigBonus = Math.min(4.5, 1.0 + share * 18 + Math.log2(x.g + 1) * 0.35);
-    }
-    const ps = bayesWr + Math.log10(x.g + 1) * volW + sigBonus;
-    return { ...x, wr, pr, ps, bayesWr, sigBonus, share };
+    const st = bbStats(x.g, x.w, mu);
+    return { ...x, ...st, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
   });
   if (!rows.length) return [];
-
-  const min5 = totalGames < 40 ? 2 : 3;
-  const minMid = Math.min(Math.max(5, Math.round(totalGames * 0.015)), Math.max(2, Math.floor(totalGames * 0.08)));
-  const minTop = Math.min(Math.max(8, Math.round(totalGames * 0.024)), Math.max(3, Math.floor(totalGames * 0.12)));
-
-  const byPs = [...rows].sort((a, b) => b.ps - a.ps || b.g - a.g);
-  byPs.forEach((r, i) => {
-    const pct = (i + 1) / (byPs.length || 1);
-    let t = pct <= 0.06 ? "OP" : pct <= 0.20 ? "1" : pct <= 0.45 ? "2" : pct <= 0.72 ? "3" : pct <= 0.88 ? "4" : "5";
-    if (r.g < min5) t = "5";
-    else if (r.g < minMid && ["OP", "1", "2"].includes(t)) t = "3";
-    else if (r.g < minTop && ["OP", "1"].includes(t)) t = "2";
-    r.tier = t;
-  });
 
   if (fRole !== "전체") rows = rows.filter(r => r.role === fRole);
   if (searchQ) rows = rows.filter(r => r.hero.includes(searchQ) || r.memLabel.includes(searchQ));
 
   const tierVal = { "OP": 6, "1": 5, "2": 4, "3": 3, "4": 2, "5": 1 };
   rows.sort((a, b) => {
-    if (sortKey === "ps") {
+    if (sortKey === "delta") {
       const td = (tierVal[a.tier] - tierVal[b.tier]) * sortDir;
       if (td !== 0) return td;
     }
@@ -1168,6 +1349,7 @@ function buildMemberHeroTable(ms) {
 function renderMemberHeroDetail(key, ms, mhRows) {
   const row = mhRows.find(r => r.key === key);
   if (!row) return "";
+  const mu = periodTeamWinRate(ms);
   const heroMatches = ms.filter(m => m.p && resolveHeroName(m.p[row.mem]) === row.hero);
 
   const allyMap = {};
@@ -1220,12 +1402,15 @@ function renderMemberHeroDetail(key, ms, mhRows) {
         </div>
         <button class="back-btn" onclick="selectedMemberHero=null;render()">← 멤버×영웅 티어표로</button>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}%</div></div>
-        <div class="kpi"><div class="k">픽률</div><div class="v">${row.pr.toFixed(1)}%</div></div>
-        <div class="kpi"><div class="k">PS 점수</div><div class="v" style="color:var(--ps-cyan)">${row.ps.toFixed(1)}</div></div>
-        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}판 <span style="font-size:12px;color:var(--muted)">(${row.w}승)</span></div></div>
+      <div class="kpi-grid k6">
+        <div class="kpi"><div class="k">Δ (m − μ)</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
+        <div class="kpi"><div class="k">사후평균 m</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">80% 하한 P</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">μ 초과 확률 q</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">표본</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
+      <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
     <div class="grid-2">
       <div class="panel">
@@ -1246,6 +1431,182 @@ function renderMemberHeroDetail(key, ms, mhRows) {
       </div>
     </div>
   `;
+}
+
+// ══ 👑 영웅별 장인 (전체 858판 · 후보 10판+ · 순위·배지 모두 P 기준 일원화) ══
+function buildMasterTable() {
+  const ms = MATCHES;
+  const N = ms.length;
+  const W = ms.filter(m => m.w).length;
+  const mu = N ? W / N : BB_MU_FALLBACK;
+  let latestS = -Infinity;
+  for (const m of ms) { const s = Number(m.s); if (isFinite(s) && s > latestS) latestS = s; }
+  const map = {};
+  ms.forEach((m, idx) => {
+    if (!m.p) return;
+    for (const [mem, heroRaw] of Object.entries(m.p)) {
+      const hero = resolveHeroName(heroRaw);
+      if (EXCLUDED_HEROES[hero]) continue;
+      const label = MEMBER_LABEL[mem] || mem;
+      if (!map[hero]) map[hero] = {};
+      if (!map[hero][label]) map[hero][label] = { g: 0, w: 0, last: 0, recent: 0 };
+      const o = map[hero][label];
+      o.g += 1;
+      if (m.w) o.w += 1;
+      o.last = idx + 1;
+      if (Number(m.s) === latestS) o.recent += 1;
+    }
+  });
+
+  const heroNames = new Set([...Object.keys(HERO_ROLE), ...Object.keys(map)]);
+  const rows = [];
+  for (const hero of heroNames) {
+    if (EXCLUDED_HEROES[hero]) continue;
+    const roleRaw = roleLabel(HERO_ROLE[hero] || "기타");
+    const role = ROLE_ORDER.includes(roleRaw) ? roleRaw : "기타";
+    const cands = [];
+    for (const [member, o] of Object.entries(map[hero] || {})) {
+      if (o.g < MASTER_MIN_G) continue;
+      const st = bbStats(o.g, o.w, mu);
+      const gap = N - o.last;
+      cands.push({
+        member, ...st,
+        recent: o.recent, last: o.last, gap,
+        dormant: gap >= DORMANT_GAP,
+        badge: masterBadge(st.P)
+      });
+    }
+    // 동점 타이브레이커: P↓ → 총 판수↓ → 최근 시즌(max(s)) 판수↓
+    cands.sort((a, b) => (b.P - a.P) || (b.g - a.g) || (b.recent - a.recent) || a.member.localeCompare(b.member, "ko"));
+    const row = { hero, role, cands, status: "후보 없음", D2: null, nClose: 0, ds: [] };
+    const c1 = cands[0];
+    if (c1) {
+      if (c1.badge === "임시") row.status = "장인 공석";
+      else if (cands.length === 1) row.status = c1.badge === "장인" ? "단독 장인" : "유력 우세";
+      else {
+        for (let i = 1; i < cands.length; i++) {
+          row.ds.push({ member: cands[i].member, D: 100 * betaProbGreater(c1.a, c1.b, cands[i].a, cands[i].b) });
+        }
+        row.D2 = row.ds[0].D;
+        row.nClose = 1 + row.ds.filter(x => x.D < D_BUFFER_LOW).length;
+        if (c1.badge === "유력") {
+          // 1위 유력 + (단독 후보 또는 D ≥ 57%) → 유력 우세
+          if (row.D2 >= D_BUFFER_LOW) row.status = "유력 우세";
+          else if (row.nClose >= 4) row.status = "혼전";
+          else if (row.nClose === 3) row.status = "삼파전";
+          else row.status = "경합 중";
+        } else if (row.nClose >= 4) row.status = "혼전";
+        else if (row.nClose === 3) row.status = "삼파전";
+        else if (row.D2 >= D_BUFFER_HIGH) row.status = "단독 장인";
+        else if (cands[1].badge === "장인" && row.D2 < D_BUFFER_LOW) row.status = "공동 장인";
+        else row.status = "장인 우세";
+      }
+    }
+    rows.push(row);
+  }
+  // 공식 표기 돌격 → 공격 → 지원, 그룹 내 가나다순
+  rows.sort((a, b) => {
+    const ra = ROLE_ORDER.indexOf(a.role), rb = ROLE_ORDER.indexOf(b.role);
+    const oa = ra < 0 ? 99 : ra, ob = rb < 0 ? 99 : rb;
+    if (oa !== ob) return oa - ob;
+    return a.hero.localeCompare(b.hero, "ko");
+  });
+
+  const statusCounts = {};
+  const holders = {};
+  for (const r of rows) {
+    statusCounts[r.status] = (statusCounts[r.status] || 0) + 1;
+    for (const c of r.cands) {
+      if (c.badge !== "장인") continue;
+      if (!holders[c.member]) holders[c.member] = { active: 0, dormant: 0 };
+      if (c.dormant) holders[c.member].dormant += 1; else holders[c.member].active += 1;
+    }
+  }
+  return { rows, statusCounts, holders, mu, N, W, latestS };
+}
+
+function masterRowHtml(r) {
+  const c1 = r.cands[0];
+  let winner = `<span class="met">10판 이상 후보 없음</span>`;
+  if (c1) {
+    winner =
+      `<span class="m-badge ${BADGE_CLASS[c1.badge]}">${c1.badge}</span>` +
+      `<span class="who">${esc(c1.member)}</span>` +
+      `<span class="met">P <b class="mc-p">${c1.P.toFixed(2)}</b></span>` +
+      `<span class="met">${c1.g}판 · ${c1.wr.toFixed(1)}%</span>` +
+      (c1.dormant && c1.badge === "장인" ? `<span class="m-honor">명예 장인(휴면) · ${c1.gap}판째</span>` : "");
+  }
+  const candsHtml = r.cands.map((c, i) => {
+    const d = i === 0 ? null : r.ds.find(x => x.member === c.member);
+    return `
+      <div class="m-cand" data-member="${esc(c.member)}">
+        <span class="mc-rank">${i + 1}</span>
+        <span class="m-badge ${BADGE_CLASS[c.badge]}">${c.badge}</span>
+        <span class="mc-who">${esc(c.member)}${(c.dormant && c.badge === "장인") ? ` <span class="m-honor">명예 장인(휴면)</span>` : ""}</span>
+        <span class="mc-met">P <b>${c.P.toFixed(2)}</b> · m ${c.m.toFixed(1)}% · Δ ${fmtDelta(c.delta)} · q ${c.q.toFixed(1)}%</span>
+        <span class="mc-met">${c.g}판 ${c.w}승 · ${c.wr.toFixed(1)}%</span>
+        <span class="mc-d">${i === 0 ? "1위" : (d ? "D " + d.D.toFixed(1) + "%" : "")}</span>
+      </div>`;
+  }).join("");
+  return `
+    <div class="m-hero" data-hero="${esc(r.hero)}" data-status="${esc(r.status)}" data-role="${esc(r.role)}">
+      <div class="m-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="m-ident">
+          <span class="role-dot r-${r.role}"></span>
+          <span class="m-hero-name">${esc(r.hero)}</span>
+          <span class="ms-pill ${MASTER_STATUS_CLASS[r.status] || "none"}">${esc(r.status)}</span>
+        </div>
+        <div class="m-winner">${winner}</div>
+        <div class="m-d">${r.D2 == null ? "" : "D " + r.D2.toFixed(1) + "%"}</div>
+      </div>
+      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">D = 1위 대비 우위 확률 P(p₁ &gt; pₖ) · 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2인)</div></div>` : ""}
+    </div>`;
+}
+
+function renderMastersView() {
+  const data = buildMasterTable();
+  const { rows, statusCounts, holders, mu, N, W, latestS } = data;
+  const statusChips = MASTER_STATUS_ORDER.filter(s => statusCounts[s]).map(s =>
+    `<span class="ms-chip ${MASTER_STATUS_CLASS[s]}">${s} <b>${statusCounts[s]}</b></span>`).join("");
+  const holderNames = Object.keys(holders).sort((a, b) =>
+    (holders[b].active - holders[a].active) || (holders[b].dormant - holders[a].dormant) || a.localeCompare(b, "ko"));
+  const holderText = holderNames.map(m => {
+    const h = holders[m];
+    return `${esc(m)} ${h.active}${h.dormant ? `(+휴면 ${h.dormant})` : ""}`;
+  }).join(" · ") || "없음";
+  const groupHead = { "돌격": "🛡️ 돌격", "공격": "⚔️ 공격", "지원": "💊 지원", "기타": "기타" };
+  const groups = [];
+  for (const role of [...ROLE_ORDER, "기타"]) {
+    const list = rows.filter(r => r.role === role);
+    if (!list.length) continue;
+    groups.push(`
+      <div class="panel" data-role-group="${role}">
+        <div class="panel-head">
+          <h2>${groupHead[role] || role} <span style="font-size:11px;color:var(--muted);font-weight:500">(${list.length}영웅 · 가나다순)</span></h2>
+          <span style="font-size:11px;color:var(--muted)">행을 누르면 후보 전체 펼침</span>
+        </div>
+        ${list.map(masterRowHtml).join("")}
+      </div>`);
+  }
+  return `
+    <div class="hero-header" style="padding:12px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · MASTERS</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">👑 영웅별 장인</div>
+        </div>
+        <span class="stats-badge" id="mastersBadge">📅 전체 ${N}판 · 후보 ${MASTER_MIN_G}판+ · ${rows.length}영웅</span>
+      </div>
+      <div class="stat-note" style="margin-top:8px">
+        <b style="color:var(--text)">k=50 베타-이항 통일안</b> · μ = 전체 팀 승률 <b style="color:var(--text)">${(mu * 100).toFixed(3)}%</b> (${W}/${N}) · α = 50μ + 승, β = 50(1−μ) + 패<br>
+        P = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90 · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
+        D = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
+        <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
+      </div>
+      <div class="chips" style="margin-top:9px" id="masterStatusSummary">${statusChips}</div>
+      <div class="stat-note" style="margin-top:7px">현역 장인 보유: <b style="color:var(--text)">${holderText}</b></div>
+    </div>
+    ${groups.join("")}`;
 }
 
 // ══ 📊 스탯 탭 (stats20.js) ═══════════════════════════════════════════════
@@ -1639,13 +2000,20 @@ function render() {
   renderAd();
   document.querySelectorAll("#modeTabs .mode-tab").forEach(b => b.classList.toggle("active", b.dataset.m === viewTab));
   const isStats = viewTab === "stats";
+  const isMasters = viewTab === "masters";
+  const hideFilter = isStats || isMasters;
   const tierBar = document.getElementById("tierFilterBar");
-  if (tierBar) tierBar.style.display = isStats ? "none" : "";
+  if (tierBar) tierBar.style.display = hideFilter ? "none" : "";
   const sBox = document.getElementById("searchBox");
-  if (sBox) sBox.style.display = isStats ? "none" : "";
+  if (sBox) sBox.style.display = hideFilter ? "none" : "";
   if (isStats) {
     document.getElementById("topSub").textContent = statsLabel() + " · " + statsUnit();
     document.getElementById("mainView").innerHTML = renderStatsView();
+    return;
+  }
+  if (isMasters) {
+    document.getElementById("topSub").textContent = `전체 ${MATCHES.length}판 · k=50 베타-이항`;
+    document.getElementById("mainView").innerHTML = renderMastersView();
     return;
   }
   const ms = getFilteredMatches();
@@ -1691,34 +2059,41 @@ function render() {
       return;
     }
     view.innerHTML = `
+      ${k50NoteHtml(ms)}
       <div class="panel">
         <div class="panel-head">
           <h2>👤 멤버 × 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(누구 + 무슨 영웅 · 행 누르면 상세)</span></h2>
           <span style="font-size:11px;color:var(--muted)">${mhRows.length}개 조합</span>
         </div>
         <div style="overflow-x:auto">
-          <table class="ps-table">
+          <table class="ps-table k50">
             <thead>
               <tr>
-                <th class="c" style="width:40px">#</th>
-                <th class="c" style="width:52px">티어</th>
+                <th class="c k50-opt" style="width:34px">#</th>
+                <th class="c" style="width:46px">티어</th>
                 <th>멤버 · 영웅</th>
-                <th class="r" onclick="setSort('ps')">PS점수${arrow('ps')}</th>
+                <th class="r" onclick="setSort('delta')">Δ${arrow('delta')}</th>
+                <th class="r k50-opt" onclick="setSort('m')">m${arrow('m')}</th>
+                <th class="r" onclick="setSort('P')">P${arrow('P')}</th>
+                <th class="r k50-opt" onclick="setSort('q')">q${arrow('q')}</th>
                 <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
-                <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
-                <th class="r" onclick="setSort('g')">표본${arrow('g')}</th>
+                <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
+                <th class="r k50-opt" onclick="setSort('pr')">픽률${arrow('pr')}</th>
               </tr>
             </thead>
             <tbody>
               ${mhRows.map((r, i) => `
                 <tr onclick="selectedMemberHero='${jsq(r.key)}';render()">
-                  <td class="c num" style="color:var(--muted)">${i + 1}</td>
+                  <td class="c num k50-opt" style="color:var(--muted)">${i + 1}</td>
                   <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
                   <td><span class="role-dot r-${r.role}"></span><span style="color:var(--muted);font-size:11.5px;margin-right:4px;white-space:nowrap">${esc(r.memLabel)}</span><b style="white-space:nowrap">${esc(r.hero)}</b></td>
-                  <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
+                  <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
+                  <td class="r num k50-opt" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
+                  <td class="r num">${r.P.toFixed(2)}</td>
+                  <td class="r num k50-opt" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                   <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
-                  <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                   <td class="r num">${r.g}</td>
+                  <td class="r num k50-opt" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                 </tr>
               `).join("")}
             </tbody>
@@ -1737,34 +2112,41 @@ function render() {
   }
 
   view.innerHTML = `
+    ${k50NoteHtml(ms)}
     <div class="panel">
       <div class="panel-head">
         <h2>📊 영웅 티어 리스트 <span style="font-size:11px;color:var(--muted);font-weight:500">(행 누르면 상세 매치업)</span></h2>
         <span style="font-size:11px;color:var(--muted)">${rows.length}개 영웅</span>
       </div>
       <div style="overflow-x:auto">
-        <table class="ps-table">
+        <table class="ps-table k50">
           <thead>
             <tr>
-              <th class="c" style="width:40px">#</th>
-              <th class="c" style="width:52px">티어</th>
+              <th class="c k50-opt" style="width:34px">#</th>
+              <th class="c" style="width:46px">티어</th>
               <th>영웅</th>
-              <th class="r" onclick="setSort('ps')">PS점수${arrow('ps')}</th>
+              <th class="r" onclick="setSort('delta')">Δ${arrow('delta')}</th>
+              <th class="r k50-opt" onclick="setSort('m')">m${arrow('m')}</th>
+              <th class="r" onclick="setSort('P')">P${arrow('P')}</th>
+              <th class="r k50-opt" onclick="setSort('q')">q${arrow('q')}</th>
               <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
-              <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
-              <th class="r" onclick="setSort('g')">표본${arrow('g')}</th>
+              <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
+              <th class="r k50-opt" onclick="setSort('pr')">픽률${arrow('pr')}</th>
             </tr>
           </thead>
           <tbody>
             ${rows.map((r, i) => `
               <tr onclick="selectedHero='${jsq(r.hero)}';render()">
-                <td class="c num" style="color:var(--muted)">${i + 1}</td>
+                <td class="c num k50-opt" style="color:var(--muted)">${i + 1}</td>
                 <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
                 <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></td>
-                <td class="r num" style="color:var(--ps-cyan)">${r.ps.toFixed(1)}</td>
+                <td class="r num ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
+                <td class="r num k50-opt" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
+                <td class="r num">${r.P.toFixed(2)}</td>
+                <td class="r num k50-opt" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                 <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
-                <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
                 <td class="r num">${r.g}</td>
+                <td class="r num k50-opt" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
               </tr>
             `).join("")}
           </tbody>

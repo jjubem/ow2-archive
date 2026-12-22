@@ -377,21 +377,33 @@ html[data-theme="dark"] .tone-healer{--lb-bg:#17633e;--cell-bg:#14201a;--cell-bg
 .mvp-stat b{font-weight:800;color:var(--text)}
 .mvp-sub{font-size:11px;font-weight:500;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
 .notice.mvp-note{border:1px solid var(--line);border-left:4px solid var(--lb-bg);border-radius:0;background:var(--cell-bg)}
-/* ── 3부 영웅별 장인 (각진 틀 · 요약 바 · 2줄 컴팩트 접기 목록) ── */
+/* ── 4. 영웅별 장인 (k=50 · 각진 틀 · 요약 바 · 상태 그리드 · 접기 목록) ── */
 .master-top{border:1px solid var(--line);border-radius:0;background:var(--surface);margin:0 0 10px;box-shadow:none;overflow:hidden}
 .master-top-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;background:var(--lb-bg);color:#fff;padding:6px 9px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.45;text-shadow:0 1px 0 rgba(0,0,0,.22)}
 .master-top-head .mt-k{font-size:11.5px;font-weight:700;letter-spacing:0;opacity:.95}
 .master-top-head .wl{color:#fff;font-weight:800;white-space:nowrap}
 .master-top-head .mt-cnt{margin-left:auto;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .master-memo{font-size:11px;font-weight:600;line-height:1.5;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line-soft);padding:4px 9px;word-break:keep-all;overflow-wrap:anywhere}
-.master-bars{padding:5px 8px 7px;display:grid;gap:3px}
-.master-bar{display:grid;grid-template-columns:4.6em minmax(0,1fr) 1.8em;align-items:center;gap:6px;font-size:12px;line-height:1.5;min-width:0}
-.master-bar .wl{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.master-bar-track{display:block;height:9px;border:1px solid var(--line);border-radius:0;background:var(--surface-2);overflow:hidden}
+.master-panel{padding:7px 9px 8px;border-bottom:1px solid var(--line-soft);min-width:0}
+.master-panel:last-child{border-bottom:0}
+.master-pt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0 0 4px;font-size:11px;font-weight:800;color:var(--text-2);letter-spacing:-.1px;line-height:1.4}
+.master-pt .mpt-sub{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.master-bars{display:grid;gap:3px}
+.master-bar{display:grid;grid-template-columns:4.8em minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;line-height:1.5;min-width:0}
+.master-bar-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.master-bar-name .wl{font-size:inherit;font-weight:inherit;white-space:nowrap}
+.master-bar-track{display:block;height:9px;border:1px solid var(--line);border-radius:0;background:var(--surface-2);overflow:hidden;min-width:0}
 .master-bar-fill{display:block;height:100%;background:var(--lb-bg);border-radius:0}
 .master-bar.zero .master-bar-fill{background:transparent}
 .master-bar-n{text-align:right;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.master-bar-n .mb-dorm{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:2px}
 .master-bar.zero .master-bar-n{color:var(--muted);font-weight:700}
+.master-state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.master-state-chip{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0;border:1px solid var(--line);border-radius:0;background:var(--surface-2);padding:3px 6px;font-size:11px;line-height:1.45}
+.master-state-chip .sc-name{font-weight:700;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.master-state-chip .sc-n{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.master-state-chip.zero{border-style:dashed;background:var(--surface)}
+.master-state-chip.zero .sc-name,.master-state-chip.zero .sc-n{color:var(--muted);font-weight:600}
 .master-fold{border:1px solid var(--line);border-radius:0;margin:0 0 8px;background:var(--surface);box-shadow:none}
 .master-fold .fold-head{padding:7px 9px;gap:6px;background:var(--surface-2)}
 .master-fold:not(.closed) .fold-head{border-bottom:1px solid var(--line-soft)}
@@ -402,34 +414,50 @@ html[data-theme="dark"] .tone-healer{--lb-bg:#17633e;--cell-bg:#14201a;--cell-bg
 .master-list{display:block;margin:0}
 .master-row{padding:5px 8px 6px;border-top:1px solid var(--line-soft);min-width:0}
 .master-row:first-child{border-top:0}
-.master-row.solo{padding-top:3px;padding-bottom:4px}
 .master-row:nth-child(even){background:var(--surface-2)}
-.master-l1{display:flex;flex-wrap:wrap;align-items:center;gap:1px 6px;min-width:0;line-height:1.45}
+.master-hero-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;line-height:1.45}
 .master-hero{font-size:13px;font-weight:800;letter-spacing:-.3px;color:var(--text);white-space:nowrap}
-.master-l1 .wl{font-size:12px;font-weight:700;white-space:nowrap;line-height:1.35}
+.master-state{display:inline-block;font-size:10px;font-weight:800;line-height:16px;padding:0 5px;border:1px solid var(--line);border-radius:0;letter-spacing:-.2px;white-space:nowrap;flex:0 0 auto}
+.st-master{background:#fff6db;border-color:#c99a20;color:#6f4e00}
+.st-contender{background:#eaf3ff;border-color:#7ea7d8;color:#174a7c}
+.st-close{background:#fff0e8;border-color:#d28a5a;color:#8a3a12}
+.st-empty{background:var(--surface-2);border-color:var(--line);color:var(--muted)}
+html[data-theme="dark"] .st-master{background:#332a17;border-color:#8a6206;color:#ffd27a}
+html[data-theme="dark"] .st-contender{background:#16283d;border-color:#2f5180;color:#9cc2ff}
+html[data-theme="dark"] .st-close{background:#33201a;border-color:#7a3a34;color:#ffb38a}
+html[data-theme="dark"] .st-empty{background:var(--surface);border-color:var(--line);color:var(--muted)}
+.master-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0;margin-top:1px;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
+.master-rank{flex:0 0 auto;font-size:10px;font-weight:800;line-height:15px;padding:0 3px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--muted);white-space:nowrap}
+.master-line .wl{font-size:12.5px;font-weight:700;white-space:nowrap}
 .master-stats{font-size:11.5px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .master-stats b{font-weight:800;color:var(--text)}
 .master-g{display:inline-block;border-radius:0;color:#fff;font-size:10px;font-weight:800;line-height:15px;padding:0 4px;letter-spacing:-.1px;white-space:nowrap;flex:0 0 auto;text-shadow:0 1px 0 rgba(0,0,0,.18)}
-.mg-splus{background:#c22a4a}.mg-s{background:#b45309}.mg-aplus{background:#6d28d9}.mg-a{background:#0369a1}
-.master-l2{display:flex;flex-wrap:wrap;align-items:center;gap:1px 5px;min-width:0;margin-top:1px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
-.master-r2{flex:0 0 auto;font-size:10px;font-weight:800;line-height:15px;padding:0 3px;border:1px solid var(--line);border-radius:0;background:var(--surface);color:var(--muted);white-space:nowrap}
-.master-l2 .wl{font-size:11.5px;font-weight:700;white-space:nowrap}
-.master-l2 .master-stats{font-size:11px;color:var(--muted)}
-.master-l2 .master-stats b{color:var(--text-2)}
+.mg-master{background:#a97908}.mg-contender{background:#2461a8}.mg-temp{background:#5f6a75}
+html[data-theme="dark"] .mg-master{background:#8a6206}
+.master-d{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.master-d b{color:var(--text-2);font-weight:800}
+.master-dorm{display:inline-block;font-size:10px;font-weight:800;line-height:15px;padding:0 4px;border:1px dashed #b88a16;border-radius:0;background:#fff8e8;color:#6f4e00;white-space:nowrap}
+html[data-theme="dark"] .master-dorm{background:#332a17;border-color:#8a6206;color:#ffd27a}
 .master-none{font-size:11px;font-weight:600;color:var(--muted)}
 .master-foot{margin:6px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
 .master-foot b{color:var(--text-2);font-weight:700}
 @media(max-width:430px){
+  .master-bar{grid-template-columns:4.35em minmax(0,1fr) auto;gap:5px}
+  .master-bar-name{font-size:11.5px}
+  .master-state-grid{gap:3px}
+  .master-state-chip{padding:2px 5px;font-size:10.5px}
   .master-row{padding:5px 6px 6px}
-  .master-row.solo{padding:3px 6px 4px}
-  .master-l1{gap:1px 5px}
+  .master-hero-line{gap:2px 5px}
   .master-hero{font-size:12.5px}
+  .master-state{font-size:9.5px;padding:0 4px}
+  .master-line .wl{font-size:12px}
   .master-stats{font-size:11px}
   .master-g{font-size:9.5px;padding:0 3px}
+  .master-dorm{font-size:9.5px;padding:0 3px}
   .master-fold .fold-head{padding:6px 6px}
 }
 
-/* ── 3부 영웅별 장인 그룹 헤더 (돌격 → 공격 → 지원 · 가나다순) ── */
+/* ── 4. 영웅별 장인 그룹 헤더 (돌격 → 공격 → 지원 · 가나다순) ── */
 .master-group-head{display:flex;align-items:center;gap:5px;padding:4px 8px;background:var(--table-head);border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft);line-height:1.5}
 .master-group:first-child .master-group-head{border-top:0}
 .master-role-tag{display:inline-block;color:#fff;font-size:10.5px;font-weight:800;line-height:16px;padding:0 5px;letter-spacing:-.1px;text-shadow:0 1px 0 rgba(0,0,0,.18);white-space:nowrap}
@@ -982,64 +1010,144 @@ const MERC = (() => {
     share:Math.round(GIDX.all.length/MATCHES.length*1000)/10,
     duoGames:GIDX.all.filter(i=>MATCHES[i].x.length>1).length};
 })();
-/* ── 기록보관소 티어점수 (archive.html 의 calcTierScore 와 같은 식) ── */
-function calcTierScore(c, wins, totalAll){
-  if (c < 4) return null;
-  const f = wins / c;
-  const p1 = (((f * c + 0.5 * 15) / (c + 15)) * 10 * 15) * (1 + Math.min(0.3, c / 80));
-  const p2 = Math.min(25, Math.max(0, (((f * c + 0.5 * 12) / (c + 12)) - 0.55) / 0.25 * 25)) * (1 - Math.exp(-Math.max(0, c - 20) / 15));
-  const p3 = c > (totalAll / 10) ? (c - (totalAll / 10)) * 0.07 : 0;
-  const p4 = c < 10 ? Math.abs(((f * c + 0.5 * 12) / (c + 12)) - 0.5) * 30 : 0;
-  return p1 + p2 + p3 - p4;
+/* ── k=50 베타-이항 보조 함수 (외부 라이브러리 없이 순수 JS) ── */
+function lgammaFn(x){
+  /* Lanczos 근사 (Numerical Recipes */
+  const cof = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += cof[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
 }
-function scoreToGrade(s){
-  if (s === null) return '-';
-  if (s >= 126) return 'S+';
-  if (s >= 111) return 'S';
-  if (s >= 96) return 'A+';
-  if (s >= 85) return 'A';
-  if (s >= 75) return 'B';
-  if (s >= 68.5) return 'C';
-  return 'D';
+function betacfFn(a, b, x){
+  const MAXIT = 200, EPS = 3e-14, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++){
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c; h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function betaCDF(x, a, b){
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgammaFn(a + b) - lgammaFn(a) - lgammaFn(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacfFn(a, b, x) / a;
+  return 1 - bt * betacfFn(b, a, 1 - x) / b;
+}
+function betaInv(p, a, b){
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 80; i++){
+    const mid = (lo + hi) / 2;
+    if (betaCDF(mid, a, b) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function probGreater(a1, b1, a2, b2){
+  /* P(X1 > X2) = ∫ pdf1(x)·cdf2(x) dx — 중간점 수치 적분 */
+  const N = 600, dx = 1 / N;
+  const ln1 = lgammaFn(a1 + b1) - lgammaFn(a1) - lgammaFn(b1);
+  let sum = 0;
+  for (let i = 0; i < N; i++){
+    const x = (i + 0.5) * dx;
+    const lp = ln1 + (a1 - 1) * Math.log(x) + (b1 - 1) * Math.log(1 - x);
+    if (lp < -700) continue;
+    sum += Math.exp(lp) * betaCDF(x, a2, b2);
+  }
+  return Math.max(0, Math.min(1, sum * dx));
 }
 
-/* ── 영웅별 장인 (어워드 3부) — 858판 통산 · 10판 이상 · 승률 51.0% 이상 · 티어 85.0점 이상 ── */
+/* ── 영웅별 장인 (어워드 4장) — 858판 통산 · 10판 이상 · k=50 베타-이항 단일 모델 ── */
 const HERO_MASTERS = (() => {
-  const byHero = new Map();
-  for (const m of MATCHES){
+  const N = MATCHES.length;
+  const totalWins = MATCHES.reduce((a,m)=> a + (m.w === 1 ? 1 : 0), 0);
+  const MU = totalWins / N;
+  const K = 50;
+  const A0 = K * MU, B0 = K * (1 - MU);
+  const LATEST_S = MATCHES.reduce((a,m)=> Math.max(a, m.s), 0);
+  const EXCLUDED = new Set(['딜브라']);
+  const STATUS_ORDER = ['단독 장인','공동 장인','장인 우세','유력 우세','경합 중','삼파전','혼전','장인 공석','후보 없음'];
+  const memberLabel = Object.fromEntries(MEMBERS.map(m => [m.id, m.label]));
+  const ph = new Map();
+  MATCHES.forEach((m, idx) => {
     for (const [mid, h] of Object.entries(m.p)){
-      if (!byHero.has(h)) byHero.set(h, new Map());
-      const hm = byHero.get(h);
-      if (!hm.has(mid)) hm.set(mid, {g:0, w:0});
-      const o = hm.get(mid); o.g++; o.w += m.w === 1 ? 1 : 0;
+      if (!(h in HEROES)) continue;
+      if (!ph.has(h)) ph.set(h, new Map());
+      const hm = ph.get(h);
+      const label = memberLabel[mid] || mid;
+      if (!hm.has(label)) hm.set(label, {g:0, w:0, last:0, s6:0});
+      const o = hm.get(label);
+      o.g++; o.w += m.w === 1 ? 1 : 0; o.last = idx + 1;
+      if (m.s === LATEST_S) o.s6++;
     }
-  }
+  });
   const rows = [];
   for (const h of Object.keys(HEROES)){
-    const hm = byHero.get(h);
-    if (!hm) continue;
+    if (EXCLUDED.has(h)) continue;
+    const hm = ph.get(h);
     const cand = [];
-    for (const mem of MEMBERS){
-      const o = hm.get(mem.id);
-      if (!o || o.g < 10) continue;
-      if (o.w * 100 < o.g * 51) continue;
-      const sc = calcTierScore(o.g, o.w, S.total);
-      if (sc === null || sc < 85.0) continue;
-      cand.push({id:mem.id, label:mem.label, g:o.g, w:o.w, l:o.g-o.w, wr:pct(o.w, o.g), score:sc, grade:scoreToGrade(sc)});
+    if (hm){
+      for (const mem of MEMBERS){
+        const o = hm.get(mem.label);
+        if (!o || o.g < 10) continue;
+        const a = A0 + o.w, b = B0 + (o.g - o.w);
+        const P = 100 * betaInv(0.20, a, b);
+        const mPost = a / (a + b);
+        const badge = P >= 54.90 ? '장인' : P >= 51.50 ? '유력' : '임시';
+        cand.push({id:mem.id, label:mem.label, g:o.g, w:o.w, l:o.g-o.w, wr:pct(o.w, o.g), P, m:mPost, delta:100*(mPost-MU), a, b, s6:o.s6, last:o.last, gap:N-o.last, badge, dormant:(N-o.last) >= 250});
+      }
     }
-    if (!cand.length) continue;
-    cand.sort((a,b)=> b.score - a.score || b.g - a.g || b.wr - a.wr);
-    const first = cand[0], second = cand[1] || null;
-    const runnerUp = !!second && (first.score - second.score) <= 6.0;   /* 1↔2위 티어 점수 6.0점 이내만 2위 표시 */
-    rows.push({hero:h, role:heroRole(h), first, second, runnerUp});
+    cand.sort((x,y)=> (y.P - x.P) || (y.g - x.g) || (y.s6 - x.s6) || cmpKo(x.label, y.label));
+    const first = cand[0] || null;
+    const second = cand[1] || null;
+    let d2 = null, contenders = [];
+    if (first){
+      for (let i = 1; i < cand.length; i++){
+        cand[i].d = 100 * probGreater(first.a, first.b, cand[i].a, cand[i].b);
+      }
+      d2 = second ? second.d : null;
+      contenders = [first, ...cand.slice(1).filter(c=> c.d < 57)];
+    }
+    let status;
+    if (!first) status = '후보 없음';
+    else if (first.badge === '임시') status = '장인 공석';
+    else if (contenders.length >= 4) status = '혼전';
+    else if (contenders.length === 3) status = '삼파전';
+    else if (first.badge === '유력') status = (cand.length === 1 || d2 >= 57) ? '유력 우세' : '경합 중';
+    else {
+      if (cand.length === 1) status = '단독 장인';
+      else if (second.badge === '장인' && d2 < 57) status = '공동 장인';
+      else if (d2 >= 63) status = '단독 장인';
+      else status = '장인 우세';
+    }
+    rows.push({hero:h, role:heroRole(h), first, second, d2, contenders, status, cand});
   }
   /* 정렬 통일: 돌격 → 공격 → 지원, 각 그룹 안은 가나다순 */
   rows.sort((a,b)=> (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || cmpKo(a.hero, b.hero));
-  const counts = MEMBERS.map(m => ({id:m.id, label:m.label, n: rows.filter(r => r.first.id === m.id).length}));
-  const top = [...counts].sort((a,b)=> b.n - a.n)[0];
-  const excluded = Object.keys(HEROES).filter(h => !rows.some(r => r.hero === h))
-    .sort((a,b)=> (ROLE_ORDER[heroRole(a)] - ROLE_ORDER[heroRole(b)]) || cmpKo(a, b));
-  return {rows, counts, top, excluded};
+  const counts = MEMBERS.map((m, idx) => {
+    let active = 0, dorm = 0;
+    for (const r of rows) for (const c of r.cand){
+      if (c.label === m.label && c.badge === '장인'){ if (c.dormant) dorm++; else active++; }
+    }
+    return {id:m.id, label:m.label, n:active, dorm, total:active+dorm, idx};
+  }).sort((a,b)=> (b.n - a.n) || (b.total - a.total) || (a.idx - b.idx));
+  const top = [...counts].sort((a,b)=> (b.n - a.n) || (b.total - a.total) || (a.idx - b.idx))[0];
+  const stateCounts = STATUS_ORDER.map(name => ({name, n: rows.filter(r=> r.status === name).length}));
+  return {rows, counts, top, stateCounts, excluded:[...EXCLUDED], heroCount:rows.length, mu:MU, k:K};
 })();
 
 /* ── 랜덤매칭 게스트 (모딜·모힐·모탱) — 원본 21열에 이름이 없고 13·14열에 영웅만 적힌 자리 ── */
@@ -1607,7 +1715,7 @@ const MEM_EXTRA = {
     intro:`이 팟의 모든 숫자는 이 사람 손에서 나왔다. ${S.total}판을 직접 적었고, 그 기록이 이 위키 전체의 근거가 되었다.`,
     style:[`${S.total}판 전 경기 출전으로, 팟에서 유일하게 결석이 없다. 이 문서가 "출전율 100%"라는 표현을 쓸 수 있는 이유다.`],
     roleLine:'힐러 332판, 딜러 302판, 탱커 224판. 1위와 2위가 30판 차이라 어느 쪽이 주력이라고 잘라 말하기 어렵다. 그래서 그냥 다 한다',
-    meme:["858판 전 경기 개근. 이 팟의 알파이자 오메가다. ~~주정뱅이가 없으면 판이 성립하지 않고, 기록도 유실된다~~", "주력 픽은 우양 113판 승률 61.1%. 설치물을 깔아 두고 판을 짜는 쪽이라 계산적이라는 평가가 따라붙는다. ~~포탑이 깔리면 뒤에서 전황만 지켜본다. 통제광이자 책사형이라는 별명도 여기서 나왔다~~", "토르비욘 14판 12승 85.7%, 레킹볼 13판 10승 76.9%. 10판 넘게 쓴 영웅 중 승률 1·2위인데, 둘 다 팀원이 반기는 픽은 아니다. 승률은 극상인데 왜 다들 싫어하는지는 아무도 설명하지 못한다", "아나는 11판 2승 9패, 승률 18.2%. 1~2판 굴리고 던진 0%짜리는 빼고, 두 자릿수(10판 이상) 표본이 쌓인 6명 전체 영웅을 통틀어 단독 최저 승률 1등이다. 라인하르트는 62판 53.2%로 주력 3위인데, 아나만 돌연 이렇다 ~~본인도 “전체에서 제일 못한 거면 인정”이라고 했다~~", "로드호그 16판 7승 43.8%는 이 사람의 그늘이다. 아나가 있어서 그늘이라고 부를 수 있는 것이다", "팀이 2연패 이상에 몰리면 주력 멤버 여니·거북·정성은 시에라 픽률이 크게 뛰는데, 이 사람은 평소 4.0%에서 2.2%로 줄였다. 그 4판에서 3승(75.0%). 남들 늘릴 때 혼자 접는 쪽이 결국 이긴다", "라인하르트는 이 사람의 탱커 중 가장 많이 쓴 픽(62판 53.2%)인데, 어워드 3부 영웅별 장인 1위는 17판 70.6%를 찍은 여니다. ~~모스트1로 방패 62판 들었는데 1등은 17판 찍고 간 사람이다~~"],
+    meme:["858판 전 경기 개근. 이 팟의 알파이자 오메가다. ~~주정뱅이가 없으면 판이 성립하지 않고, 기록도 유실된다~~", "주력 픽은 우양 113판 승률 61.1%. 설치물을 깔아 두고 판을 짜는 쪽이라 계산적이라는 평가가 따라붙는다. ~~포탑이 깔리면 뒤에서 전황만 지켜본다. 통제광이자 책사형이라는 별명도 여기서 나왔다~~", "토르비욘 14판 12승 85.7%, 레킹볼 13판 10승 76.9%. 10판 넘게 쓴 영웅 중 승률 1·2위인데, 둘 다 팀원이 반기는 픽은 아니다. 승률은 극상인데 왜 다들 싫어하는지는 아무도 설명하지 못한다", "아나는 11판 2승 9패, 승률 18.2%. 1~2판 굴리고 던진 0%짜리는 빼고, 두 자릿수(10판 이상) 표본이 쌓인 6명 전체 영웅을 통틀어 단독 최저 승률 1등이다. 라인하르트는 62판 53.2%로 주력 3위인데, 아나만 돌연 이렇다 ~~본인도 “전체에서 제일 못한 거면 인정”이라고 했다~~", "로드호그 16판 7승 43.8%는 이 사람의 그늘이다. 아나가 있어서 그늘이라고 부를 수 있는 것이다", "팀이 2연패 이상에 몰리면 주력 멤버 여니·거북·정성은 시에라 픽률이 크게 뛰는데, 이 사람은 평소 4.0%에서 2.2%로 줄였다. 그 4판에서 3승(75.0%). 남들 늘릴 때 혼자 접는 쪽이 결국 이긴다", "라인하르트는 이 사람의 탱커 중 가장 많이 쓴 픽(62판 53.2%)인데, 어워드 4. 영웅별 장인에서도 라인하르트 1위는 17판 70.6%를 찍은 여니다. ~~모스트1로 방패 62판 들었는데 1등은 17판 찍고 간 사람이다~~"],
     roleNote:'역할 비중은 힐러 38.7 · 딜러 35.2 · 탱커 26.1%다. 가장 많은 힐러와 가장 적은 탱커의 차이가 12.6%p이고, 세 역할 모두 200판을 넘긴 건 주정뱅이와 남극 둘뿐이다.',
     pickNote:'주력 3픽을 개인 승률 54.9%와 비교하면 우양 +6.2%p, 키리코 −7.2%p, 라인하르트 −1.7%p다. 가장 많이 쓴 픽과 가장 잘 맞는 픽이 다르다.',
     life:'라마트라 17판 11승 64.7%(표본 12판+). 본인 승률 54.9%보다 9.8%p 높은데, 17판이라 “인생픽”이라 부르기에는 조금 민망하다. 라마트라가 잘 맞는 게 아니라 그 판들이 잘 맞았다',
@@ -2203,11 +2311,11 @@ function buildAwards(){
     <caption>주정뱅이팀 어워드</caption>
     <tbody>
     ${(()=>{ const r=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
-      return r('소속', wl('주정뱅이팀')) + r('기준', `${num(S.total)}판 · 2025년 ${MATCHES.filter(m=>m.d.slice(0,4)==='2025').length}판 / 2026년 ${MATCHES.filter(m=>m.d.slice(0,4)==='2026').length}판`) + r('구성', '1부 공식 연도별 MVP · 2부 명예의 전당(드립상) · 3부 영웅별 장인 (37영웅)') + r('트로피', '없다'); })()}
+      return r('소속', wl('주정뱅이팀')) + r('기준', `${num(S.total)}판 · 2025년 ${MATCHES.filter(m=>m.d.slice(0,4)==='2025').length}판 / 2026년 ${MATCHES.filter(m=>m.d.slice(0,4)==='2026').length}판`) + r('구성', `1부 공식 연도별 MVP · 2부 명예의 전당(드립상) · 3부 영웅별 장인 (${HERO_MASTERS.rows.length}영웅)`)  + r('트로피', '없다'); })()}
     </tbody></table>`;
 
   const sec1 = `<h2 class="sec" id="a1"><span class="num">1.</span>개요</h2>
-  <p><b>주정뱅이팀 어워드</b>는 ${wl('주정뱅이팀')}의 ${num(S.total)}판 기록으로 뽑은 별도 어워드 문서다. <b>1부 공식 연도별 MVP</b>는 판수빨을 빼고 맵·공수·팀원·상대 조합을 보정한 순수 기여도 기준으로 뽑았고, <b>2부 명예의 전당</b>은 팀원 사기용 드립상이다. 둘 다 ${num(S.total)}판 원본에서 다시 계산한 수치만 쓴다. <b>3부 영웅별 장인</b>은 ${num(S.total)}판 통산에서 영웅마다 누가 제일 잘했는지(10판 이상 · 승률 51.0% 이상 · 기록보관소 티어 A(85.0점) 이상)를 가려 <b>${HERO_MASTERS.rows.length}영웅</b>을 뽑았고, 그중 ${HERO_MASTERS.top.n}개를 가져간 ${wl(HERO_MASTERS.top.label)}에게 <b>최다 영웅 장인상</b>을 줬다.</p>
+  <p><b>주정뱅이팀 어워드</b>는 ${wl('주정뱅이팀')}의 ${num(S.total)}판 기록으로 뽑은 별도 어워드 문서다. <b>1부 공식 연도별 MVP</b>는 판수빨을 빼고 맵·공수·팀원·상대 조합을 보정한 순수 기여도 기준으로 뽑았고, <b>2부 명예의 전당</b>은 팀원 사기용 드립상이다. 둘 다 ${num(S.total)}판 원본에서 다시 계산한 수치만 쓴다. <b>3부 영웅별 장인</b>은 ${num(S.total)}판 통산에서 영웅마다 누가 제일 잘했는지(10판 이상 · k=50 보정 · P 80% 하한)를 가려 현행 <b>${HERO_MASTERS.rows.length}영웅</b>을 뽑았고, 현역 ${HERO_MASTERS.top.n}개를 가져간 ${wl(HERO_MASTERS.top.label)}에게 <b>최다 영웅 장인상</b>을 줬다.</p>
   <p>유머성 호칭이나 과장은 상 이름에서만 허용하고, 근거 수치는 실제 기록 그대로다. 팀 전체가 함께 빠지는 흐름(연패 때 특정 픽이 다 같이 느는 현상 같은 것)은 개인 상으로 만들지 않았다${fn(`명예의 전당은 10부작 10편(주정뱅이 어워드)의 “전원이 긍정적인 상을 적어도 하나씩” 기획을 이어받되, 유머성·억지 호칭과 팀 전체 흐름 편승은 걷어냈다.`)}.</p>
   <p class="small">문서 상단의 ${wl('주정뱅이팀')} 문서에는 공식 MVP 요약만 두고, 전체 기준과 명예의 전당·영웅별 장인은 이 문서로 분리했다.</p>`;
 
@@ -2258,7 +2366,7 @@ function buildAwards(){
   ${card(h[1], h[2], h[3], h[4])}`).join('\n  ')}
   <p class="small">상은 아홉 개, 수상자는 6명 전원이다. 전원 긍정 상 원칙은 지켰다</p>`;
 
-  /* 4. 영웅별 장인 (37영웅) */
+  /* 4. 영웅별 장인 (k=50 베타-이항 · 현행 55영웅) */
   const MA = HERO_MASTERS;
   /* 정렬 표준: 돌격 → 공격 → 지원, 각 그룹 안은 가나다순 (HERO_MASTERS.rows 정렬과 동일) */
   const MA_GROUPS = [
@@ -2266,36 +2374,53 @@ function buildAwards(){
     {key:'딜러', label:ROLE_OFFICIAL['딜러'], rows: MA.rows.filter(r => r.role === '딜러')},
     {key:'힐러', label:ROLE_OFFICIAL['힐러'], rows: MA.rows.filter(r => r.role === '힐러')}
   ];
-  const gCls = g => g === 'S+' ? 'splus' : g === 'S' ? 's' : g === 'A+' ? 'aplus' : 'a';
-  const gTag = g => `<span class="master-g mg-${gCls(g)}">${g}</span>`;
-  const mHolder = p => `${wl(p.label)}<span class="master-stats">${p.g}판 ${f1(p.wr)}% <b>${p.score.toFixed(1)}</b></span>${gTag(p.grade)}`;
+  const mStateCls = s => (s === '단독 장인' || s === '공동 장인' || s === '장인 우세') ? 'st-master' : s === '유력 우세' ? 'st-contender' : (s === '경합 중' || s === '삼파전' || s === '혼전') ? 'st-close' : 'st-empty';
+  const mBadgeCls = b => b === '장인' ? 'mg-master' : b === '유력' ? 'mg-contender' : 'mg-temp';
+  const mBadge = p => `<span class="master-g ${mBadgeCls(p.badge)}">${p.badge}</span>`;
+  const mStats = p => `<span class="master-stats">${p.g}판 ${f1(p.wr)}% · <b>P ${p.P.toFixed(2)}</b></span>`;
+  const mDorm = p => (p.badge === '장인' && p.dormant) ? `<span class="master-dorm">명예 장인(휴면)</span>` : '';
+  const mLead = p => `${wl(p.label)}${mStats(p)}${mBadge(p)}${mDorm(p)}`;
+  const mRunner = (p, d) => `<span class="master-rank">2위</span>${wl(p.label)}${mStats(p)}${mBadge(p)}${mDorm(p)}<span class="master-d">우위 ${f1(d)}%</span>`;
+  const maxBar = Math.max(1, MA.top.n);
+  const dormLabel = (MA.counts.find(c=>c.label === '여니') || {total:0}).total;
   const secMaster = `<h2 class="sec" id="a4"><span class="num">4.</span>영웅별 장인 (${MA.rows.length}영웅)</h2>
-  <p>${num(S.total)}판 통산에서 영웅마다 <b>누가 그 영웅의 장인인지</b> 가려 뽑았다. 기준은 기록보관소 영웅 티어표와 같다 — ${num(S.total)}판 통산 · <b>10판 이상</b> · <b>승률 51.0% 이상</b> · <b>기록보관소 티어 A(85.0점) 이상</b>${fn('티어점수는 기록보관소 「영웅 티어표」와 같은 계산식이다. 영웅별 티어점수는 4판부터 나오지만, 장인 판정은 10판 이상만 본다. 10판 미만 · 승률 51.0% 미만 · 85.0점 미만은 후보에서 빠진다.')}. 이 기준을 통과한 6명 중 가장 높은 점수를 받은 쪽이 그 영웅의 장인이다. 2위는 같은 기준의 차순위 가운데 1위와 티어 점수 차이가 6.0점 이내일 때만 함께 적었다${fn('2위는 1위와 점수가 비슷할 때만 보여 준다. 차이가 6.0점을 넘으면 1위만 적는다. 동점은 판수, 승률 순으로 갈랐다.')}.</p>
+  <p>${num(S.total)}판 통산에서 영웅마다 <b>누가 그 영웅을 제일 잘 다루는지</b> 가려 뽑았다. 예전 기록보관소 티어표 기준은 쓰지 않고, <b>k=50 보정</b> 하나로 통일했다${fn('영웅별 승률에 팀 평균(54.90%) 성적의 가상 50판을 미리 얹어 계산하는 k=50 보정이다. 판수가 적거나 운 좋게 승률이 높은 기록이 팀 평균 쪽으로 적당히 당겨지게 하려는 장치다. 후보는 10판 이상 출전한 멤버만 본다.')}. 보정한 승률이 80% 확률로 넘을 최소선을 <b>P</b>라고 부르고, 순위와 배지 모두 이 P 하나로 정한다 — <b>P 54.90 이상 장인</b> · <b>51.50 이상 54.90 미만 유력</b> · <b>51.50 미만 임시</b>${fn('P는 영웅별 진짜 승률이 80% 확률로 최소 이만큼은 될 것이라는 하한선이다. 80% 하한을 쓰면 판수가 적은 쪽은 낮게, 많이 뛴 쪽은 안정적으로 잡힌다. 장인 54.90 · 유력 51.50~54.90 · 임시 51.50 미만이 배지 컷이다.')}.</p>
+  <p>1위와 2위의 차이는 <b>D</b>(우위 확률)로 본다${fn('D는 1위와 2위가 진짜 실력으로 계속 맞붙었을 때 1위가 이길 확률을 직접 계산한 값이다. 57% 미만이면 거의 반반, 63% 이상이면 확실히 앞선다고 보고, 그 사이 57~63%는 완충 구간으로 둔다.')}. 1위 장인이면 D 63% 이상이거나 1위뿐일 때 <b>단독 장인</b>, 1·2위 모두 장인으로 D 57% 미만이면 <b>공동 장인</b>(최대 2인), 나머지는 <b>장인 우세</b>다(2위가 유력·임시여도 D 63% 이상이면 단독). 1위가 유력이면 단독이거나 D 57% 이상일 때 <b>유력 우세</b>, 57% 미만이면 <b>경합 중</b>, 1위도 임시면 <b>장인 공석</b>이다${fn('1위와 D 57% 미만으로 맞서는 후보가 2명이면 삼파전(3명 근접), 3명 이상이면 혼전(4명 이상 근접)이다. 10판 이상 출전자가 없으면 후보 없음. P가 같으면 총 판수, 최근 시즌(6) 판수 순으로 줄을 세운다.')}. 마지막 출전 뒤 250판 이상 쉬었으면 <b>명예 장인(휴면)</b>으로 따로 표시하고, 한 판만 나와도 바로 현역으로 돌아온다${fn('휴면 기준은 마지막 출전 뒤 250판 이상 미출전이다. 지금은 해저드의 여니가 281판 전 출전으로 명예 장인(휴면)에 해당한다. 현역 장인 배지 보유 수는 공동 장인 2위까지 포함해 세고, 휴면은 괄호로 따로 적는다.')}.</p>
+  <p class="small">현행 표는 ${MA.rows.length}영웅 기준이다. 딜브라는 현행 영웅별 장인 표에서만 빼고, 과거 기록과 다른 문서의 언급은 그대로 둔다.</p>
   <div class="master-top tone-gold">
-    <div class="master-top-head"><span class="mt-k">최다 영웅 장인상:</span>${wl(MA.top.label)}<span class="mt-cnt">(${MA.top.n}개)</span></div>
-    <div class="master-memo">[편집자 메모: 당사자 강력 요청으로 급하게 끼워 넣음. 상 이름·문구 미검수. TODO: 나중에 진짜 상으로 바꿀지 확인]</div>
-    <div class="master-bars">${MA.counts.map(c=>`<div class="master-bar${c.n===0?' zero':''}"><span class="master-bar-name">${wl(c.label)}</span><span class="master-bar-track"><span class="master-bar-fill" style="width:${Math.round(c.n/MA.top.n*100)}%"></span></span><span class="master-bar-n">${c.n}</span></div>`).join('')}</div>
+    <div class="master-top-head"><span class="mt-k">최다 영웅 장인상:</span>${wl(MA.top.label)}<span class="mt-cnt">(현역 ${MA.top.n}개)</span></div>
+    <div class="master-memo">[편집자 메모: 당사자 강력 요청으로 급하게 끼워 넣음. 현역 장인 ${MA.top.n}개로 1위지만 휴면까지 합치면 여니와 ${dormLabel}개 공동 1등. 상 이름·문구 미검수. TODO: 나중에 진짜 상으로 바꿀지 확인]</div>
+    <div class="master-panel">
+      <div class="master-pt">현역 장인 배지 보유 <span class="mpt-sub">공동 2위 포함 · 휴면은 괄호로 따로</span></div>
+      <div class="master-bars">${MA.counts.map(c=>`<div class="master-bar${c.n===0?' zero':''}"><span class="master-bar-name">${wl(c.label)}</span><span class="master-bar-track"><span class="master-bar-fill" style="width:${Math.round(c.n/maxBar*100)}%"></span></span><span class="master-bar-n">${c.n}${c.dorm?`<span class="mb-dorm">(+휴면${c.dorm})</span>`:''}</span></div>`).join('')}</div>
+    </div>
+    <div class="master-panel">
+      <div class="master-pt">상태별 <span class="mpt-sub">현행 ${MA.rows.length}영웅</span></div>
+      <div class="master-state-grid">${MA.stateCounts.map(s=>`<span class="master-state-chip${s.n===0?' zero':''}"><span class="sc-name">${s.name}</span><span class="sc-n">${s.n}</span></span>`).join('')}</div>
+    </div>
   </div>
-  <p class="small">이 상은 ~~원래 계획에 없던 상이다~~ ${num(S.total)}판 통산에서 영웅별 장인 1위를 가장 많이 가져간 사람에게 준다. 이번 수상자는 ${wl(MA.top.label)}(${MA.top.n}개). 당사자가 상 좀 달라고 조르길래 급하게 만들어 줬고, ~~공식 MVP 보드에 이름 없어서 졸랐다는 의혹이 있다~~ 상 이름과 기준은 아직 검수 전이라 다음 개편 때 다시 손볼 예정이다.</p>
+  <p class="small">이 상은 ~~원래 계획에 없던 상이다~~ ${num(S.total)}판 통산에서 영웅별 장인 1위를 가장 많이 가져간 사람에게 준다. 이번 수상자는 ${wl(MA.top.label)}(현역 ${MA.top.n}개). 다만 휴면까지 합치면 ${wl('여니')}도 ${dormLabel}개라 ~~현역만 세면 단독 1등 아니냐는 항의가 들어왔다~~ 휴면 포함 공동 1등으로 본다. 당사자가 상 좀 달라고 조르길래 급하게 만들어 줬고, ~~공식 MVP 보드에 이름 없어서 졸랐다는 의혹이 있다~~ 상 이름과 기준은 아직 검수 전이라 다음 개편 때 다시 손볼 예정이다.</p>
   <div class="fold master-fold closed" id="a4-fold">
     <div class="fold-head"><b>영웅별 장인 ${MA.rows.length}영웅<span class="mf-sub">돌격 → 공격 → 지원 · 가나다순</span></b><button type="button" data-fold="a4-fold" data-fold-keep="1">[ 펼치기 · 접기 ]</button></div>
     <div class="fold-body"><div class="master-list">${MA_GROUPS.map(grp=>`<div class="master-group" data-role="${grp.key}">
-      <div class="master-group-head"><span class="master-role-tag ${roleCls(grp.key)}">${grp.label}</span><span class="master-group-cnt">· ${grp.rows.length}명</span></div>${grp.rows.map(r=>`<div class="master-row${r.runnerUp ? '' : ' solo'}">
-      <div class="master-l1"><span class="master-hero">${esc(r.hero)}</span>${mHolder(r.first)}</div>${r.runnerUp ? `
-      <div class="master-l2"><span class="master-r2">2위</span>${mHolder(r.second)}</div>` : ''}
+      <div class="master-group-head"><span class="master-role-tag ${roleCls(grp.key)}">${grp.label}</span><span class="master-group-cnt">· ${grp.rows.length}영웅</span></div>${grp.rows.map(r=>`<div class="master-row" data-status="${esc(r.status)}">
+      <div class="master-hero-line"><span class="master-hero">${esc(r.hero)}</span><span class="master-state ${mStateCls(r.status)}">${r.status}</span></div>
+      ${r.first ? `<div class="master-line">${mLead(r.first)}</div>` : `<div class="master-line"><span class="master-none">10판 이상 출전한 멤버가 없다.</span></div>`}
+      ${r.second ? `<div class="master-line">${mRunner(r.second, r.d2)}</div>` : ''}
+      ${(r.status === '삼파전' || r.status === '혼전') ? `<div class="master-line"><span class="master-rank">근접</span>${r.contenders.slice(2).map(c=>`${wl(c.label)} <span class="master-d">${f1(c.d)}%</span>`).join(' · ')}</div>` : ''}
     </div>`).join('')}</div>`).join('')}</div></div>
   </div>
-  <p class="small master-foot"><b>기준:</b> ${num(S.total)}판 통산 · 10판 이상 · 승률 51.0% 이상 · 기록보관소 티어 A(85.0점) 이상<br>2위는 1위와 티어 점수 차이가 6.0점 이내인 ${MA.rows.filter(r=>r.runnerUp).length}영웅만 함께 적었다. 차이가 그보다 크거나 2위 후보가 없으면 1위만 표시한다.<br><b>제외 ${MA.excluded.length}명:</b> <span class="mf-list">${MA.excluded.join('·')}</span></p>`;
+  <p class="small master-foot"><b>기준:</b> ${num(S.total)}판 통산 · 10판 이상 · k=50 보정 · P 80% 하한 (장인 54.90 이상 / 유력 51.50~54.90 / 임시 51.50 미만)<br>D 우위 확률 57%·63% 완충 구간 · 3명 근접 삼파전 / 4명 이상 혼전 · 마지막 출전 뒤 250판 이상 <b>명예 장인(휴면)</b><br><b>현행 제외:</b> 딜브라 (현행 표에서만 제외, 과거 기록 유지)</p>`;
 
   const sec5 = `<h2 class="sec" id="a5"><span class="num">5.</span>각주</h2>
   <ol class="fnlist">${F.map((t,i)=>`<li id="fn-${i+1}">${t}</li>`).join('')}</ol>`;
 
   return {
     name:'주정뱅이팀 어워드', title:'주정뱅이팀 어워드', trail:['주정뱅이팀'],
-    sub:`<span>최근 수정 시각: <b>2026-12-22 14:10:00</b></span><span>조회 <b>${S.total}</b></span><span>편집 <b>13</b>회</span><span>${wl('주정뱅이팀')} 서브 문서</span>`,
+    sub:`<span>최근 수정 시각: <b>2026-12-22 17:02:00</b></span><span>조회 <b>${S.total}</b></span><span>편집 <b>14</b>회</span><span>${wl('주정뱅이팀')} 서브 문서</span>`,
     cat:`<b>분류:</b> ${wl('주정뱅이팀')} · ${wl('오버워치 2')} · ${wl('어워드')} · ${wl('통계 문서')}`,
     redirect:`<span class="q">「주정뱅이팀 어워드」, 「어워드」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
-      ${wl('주정뱅이팀')}의 공식 연도별 MVP와 팀원 사기용 명예의 전당, 영웅별 장인 37영웅을 모은 서브 문서입니다.`,
+      ${wl('주정뱅이팀')}의 공식 연도별 MVP와 팀원 사기용 명예의 전당, 영웅별 장인 ${MA.rows.length}영웅을 모은 서브 문서입니다.`,
     html: ib + tocHTML(TOC) + sec1 + sec2 + sec3 + parodyAd('venture') + secMaster + sec5,
     fns:F, toc:TOC,
     docmove:`<b>관련 문서</b>${wl('주정뱅이팀')} · ${S.members.map(m=>wl(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')}`
@@ -2915,10 +3040,11 @@ function renderAwardTab(tab){
       <button class="btn ghost" id="btnCancel">취소</button>
     </div>
     <p class="small">편집 요약: <b>원본 자동 반영</b> · 이 문서는 편집 대신 <a href="#" data-tab-link="history">역사</a>에 기록만 남긴다.</p>`;
-    document.getElementById('editorBox').textContent = `== 공식 연도별 MVP ==\n2025년 종합 MVP: 여니 (111판 55.9%, 보정 +5.53%p)\n2026년 종합 MVP: 거북 (707판 55.3%, 보정 +3.61%p)\n2026년 탱커 MVP: 공동수상 남극·여니\n2026년 딜러 MVP: 정성 (99판 60.6%, 보정 +5.90%p)\n2026년 힐러 MVP: 거북 (429판 55.9%, 보정 +2.53%p)\n\n== 영웅별 장인 (37영웅) ==\n최다 영웅 장인상: 주정뱅이 (11개)\n기준: 858판 통산 · 10판 이상 · 승률 51.0% 이상 · 기록보관소 티어 A(85.0점) 이상\n\n[[분류:주정뱅이팀]] [[분류:어워드]]`;
+    document.getElementById('editorBox').textContent = `== 공식 연도별 MVP ==\n2025년 종합 MVP: 여니 (111판 55.9%, 보정 +5.53%p)\n2026년 종합 MVP: 거북 (707판 55.3%, 보정 +3.61%p)\n2026년 탱커 MVP: 공동수상 남극·여니\n2026년 딜러 MVP: 정성 (99판 60.6%, 보정 +5.90%p)\n2026년 힐러 MVP: 거북 (429판 55.9%, 보정 +2.53%p)\n\n== 영웅별 장인 (${HERO_MASTERS.rows.length}영웅) ==\n최다 영웅 장인상: ${HERO_MASTERS.top.label} (현역 ${HERO_MASTERS.top.n}개)\n기준: 858판 통산 · 10판 이상 · k=50 보정 · P 80% 하한 (장인 54.90 / 유력 51.50)\n현역 장인 배지: ${HERO_MASTERS.counts.filter(c=>c.n||c.dorm).map(c=>`${c.label} ${c.n}${c.dorm?`(+휴면${c.dorm})`:''}`).join(' · ')}\n\n[[분류:주정뱅이팀]] [[분류:어워드]]`;
     return;
   }
-  const rows = [['r4','2026-12-22 14:10','3부 영웅별 장인 37영웅 신설 (최다 영웅 장인상 주정뱅이 11개)',3420,'p'],
+  const rows = [['r5','2026-12-22 17:02','4. 영웅별 장인 k=50 베타-이항 전면 개편 (55영웅·현역 장인 주정뱅이 4)',1860,'p'],
+                ['r4','2026-12-22 14:10','3부 영웅별 장인 37영웅 신설 (최다 영웅 장인상 주정뱅이 11개)',3420,'p'],
                 ['r3','2026-12-22 11:40','명예의 전당 9개 상 정리',1240,'p'],
                 ['r2','2026-12-22 11:25','공식 연도별 MVP 5개 부문 신설',860,'p'],
                 ['r1','2026-12-22 11:10','문서 생성',520,'p']];

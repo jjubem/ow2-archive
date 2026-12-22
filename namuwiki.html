@@ -35,7 +35,8 @@ a:active{opacity:.7}
 
 /* ── 상단 바 ── */
 .topbar{
-  position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:8px;
+  position:sticky; top:0; z-index:40; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:6px;
   padding:7px 12px; padding-top:calc(7px + env(safe-area-inset-top));
   background:var(--surface); border-bottom:1px solid var(--line);
 }
@@ -321,16 +322,38 @@ table.hist .jan{font-size:10.5px;font-weight:800;color:var(--muted);border:1px s
   display:inline-block;border:2px solid var(--accent);color:var(--accent);border-radius:4px;
   font-size:11px;font-weight:800;padding:1px 6px;letter-spacing:1px;transform:rotate(-2deg);
 }
-/* ── 3종 공통 내비 ── */
-.sitenav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
-.sitenav::-webkit-scrollbar{display:none}
+/* ── 4페이지 공통 상단 내비 (12시 주정팸 · 좌측 배너 · 4단추 바) ── */
+.topbar .brand{justify-self:start;user-select:none;-webkit-tap-highlight-color:transparent}
+.top-home{
+  justify-self:center;display:inline-flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:99px;border:1px solid var(--accent);
+  background:var(--accent-soft);color:var(--accent);
+  font-size:12.5px;font-weight:800;letter-spacing:-.3px;line-height:1.25;
+  text-decoration:none;white-space:nowrap;
+}
+.top-home:active{opacity:.7}
+.top-home svg{width:13px;height:13px;display:block;flex:0 0 auto}
+.top-actions{justify-self:end;display:flex;align-items:center;gap:5px}
+.fold-head .mf-sub{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px}
+.sitenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 12px}
 .sitenav a{
-  flex:0 0 auto;padding:5px 11px;border-radius:99px;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;min-width:0;
+  padding:6px 2px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.3;
   border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);
   text-decoration:none;white-space:nowrap;
 }
 .sitenav a.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .sitenav a:active{opacity:.7}
+@media(max-width:380px){
+  .topbar{gap:4px;padding-left:9px;padding-right:9px}
+  .topbar .brand{gap:4px;font-size:15px}
+  .topbar .brand .pdb{font-size:8.5px;padding:0 2px}
+  .top-home{padding:5px 8px;font-size:11.5px}
+  .top-home svg{width:12px;height:12px}
+  .top-actions{gap:4px}
+  .sitenav{gap:4px}
+  .sitenav a{font-size:11.5px}
+}
 /* ── 9장 가상 MMR ── */
 .mmstat{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:0 0 14px}
 .mmstat .c{border:1px solid var(--line);border-radius:3px;background:var(--surface-2);padding:8px 10px;min-width:0}
@@ -493,10 +516,12 @@ html[data-theme="dark"] .p-ad-badge{background:#3a2f16;color:#ffd27a;border-colo
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="https://jjubem.github.io/ow2-archive/"><span class="leaf">🌳</span>나무위키<span class="pdb">패러디</span></a>
-  <div class="sp"></div>
-  <button class="icon-btn" id="btnFind" aria-label="문서 내 검색">🔍</button>
-  <button class="icon-btn" id="btnTheme" aria-label="테마 전환">🌙</button>
+  <span class="brand" id="brandHome" role="button" tabindex="0" aria-label="나무위키 대문(주정뱅이팀 문서 맨 위)으로 이동"><span class="leaf">🌳</span>나무위키<span class="pdb">패러디</span></span>
+  <a class="top-home" href="https://jjubem.github.io/ow2-archive/" aria-label="주정팸 허브로 이동"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10v10h13V10"/></svg><span>주정팸</span></a>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnFind" aria-label="문서 내 검색">🔍</button>
+    <button class="icon-btn" id="btnTheme" aria-label="테마 전환">🌙</button>
+  </div>
 </header>
 
 <nav class="tabbar" id="tabs">
@@ -516,13 +541,13 @@ html[data-theme="dark"] .p-ad-badge{background:#3a2f16;color:#ffd27a;border-colo
 
 <main>
   <div class="sheet">
+    <nav class="sitenav" aria-label="주정뱅이팀 앱 4종">
+      <a href="https://jjubem.github.io/ow2-archive/">허브</a>
+      <a href="https://jjubem.github.io/ow2-archive/ps.html">OW2.PS</a>
+      <a href="https://jjubem.github.io/ow2-archive/archive.html">기록보관소</a>
+      <a href="https://jjubem.github.io/ow2-archive/namuwiki.html" class="cur" aria-current="page">나무위키</a>
+    </nav>
     <section class="view on" id="view-doc">
-      <nav class="sitenav" aria-label="주정뱅이팀 앱 3종">
-        <a href="https://jjubem.github.io/ow2-archive/">🏠 허브</a>
-        <a href="https://jjubem.github.io/ow2-archive/ps.html">📊 PS</a>
-        <a href="https://jjubem.github.io/ow2-archive/archive.html">🏆 기록보관소</a>
-        <a href="https://jjubem.github.io/ow2-archive/namuwiki.html" class="cur" aria-current="page">📖 나무위키</a>
-      </nav>
       <div id="crumbs"></div>
       <div id="backrow"></div>
       <div class="doc-title" id="docTitle">주정뱅이팀</div>
@@ -1292,6 +1317,36 @@ function tocHTML(items){
 /* ─────────────────────────────────────────────
    문서 1: 주정뱅이팀 (그룹)
    ───────────────────────────────────────────── */
+/* ── 문서 1(주정뱅이팀) 편집 역사 — 10장 문서 역사 표와 역사 탭이 함께 쓴다 ── */
+const HISTORY = [
+  ['r54','2026-12-22 19:10','주정뱅이팀','대문 분류 정리(오버워치 2만)·역사·토론 탭 최신화·개인문서 여담 보강·4. 영웅별 장인 기준 접기',940,'p'],
+  ['r53','2026-12-22 18:27','주정뱅이팀','전수 검수 버그·모순 수정 (우양 포탑·아나 라인하르트·역할명 통일·역사 번호)',386,'p'],
+  ['r52','2026-12-22 17:05','주정뱅이팀','4. 영웅별 장인 55영웅 k=50 개편 반영 (현역 장인 주정뱅이 4)',418,'p'],
+    ['r51','2026-12-22 14:05','주정뱅이팀','7.9 모탱(모르는 탱커) 괴담과 팩트체크 신설',812,'p'],
+    ['r50','2026-12-22 11:40','주정뱅이팀','858판 갱신(최근 20판 반영)·공식 연도별 MVP 신설·특이 케이스 정리·시상식 분리',1540,'p'],
+    ['r49','2026-12-22 11:05','주정뱅이팀','8.1 838판 시상식 표를 공식 MVP 요약으로 교체, 9. 가상 MMR 858판 재계산',-420,'m'],
+    ['r48','2026-12-16 15:52','주정뱅이팀','팀명을 주정뱅이팀으로 개명, 9. 실버 출발 가상 MMR 신설',1720,'p'],
+    ['r47','2026-12-16 14:52','주정뱅이팀','유튜브 11부작 팩트 반영 (세부 역할군·막판 승률·아우키·미러전)',1284,'p'],
+    ['r46','2026-12-16 14:41','주정뱅이팀','8.1 838판 시상식 표 신설',642,'p'],
+    ['r45','2026-12-16 14:33','거북','7.6 토르비욘 문단에 생존자 편향 각주 추가',214,'p'],
+    ['r44','2026-12-16 14:24','주정뱅이','5.7 세부 역할군 9종 표 신설',968,'p'],
+    ['r43','2026-12-16 14:18','남극','딜브라/솜브라 각주 신설',96,'p'],
+    ['r42','2026-12-14 14:31','주정뱅이팀','멤버 문서 6개 분리, 링크 연결',312,'p'],
+    ['r41','2026-12-14 14:02','주정뱅이팀','인포박스 최장 연승 수치 갱신',86,'p'],
+    ['r40','2026-12-13 23:58','주정뱅이팀','요일별 표 추가 (목요일 19판)',204,'p'],
+    ['r38','2026-12-13 22:41','남극','문단 삭제: 16연승은 운이다',-151,'m'],
+    ['r39','2026-12-13 22:42','주정뱅이','되돌리기: r38 → r37',151,'p'],
+    ['r37','2026-12-13 21:10','여니','아나 306판 근거 추가',178,'p'],
+    ['r36','2026-12-13 20:02','거북','천적 문단 신설 (라마트라 40.8%)',265,'p'],
+    ['r35','2026-12-13 19:40','정성','벤쳐 48판 70.8% 언급',97,'p'],
+    ['r34','2026-12-13 18:22','바움','분류에 6인 팟 추가',18,'p'],
+    ['r33','2026-12-12 23:11','주정뱅이','시즌 표 10개 시즌으로 확장',441,'p'],
+    ['r32','2026-12-12 22:30','주정뱅이팀','강세·약세 전장 문단 분리',388,'p'],
+    ['r31','2026-12-12 21:02','주정뱅이팀','개요 문장 정리 <span class="jan">잔글</span>',-24,'m'],
+    ['r30','2026-12-12 20:44','남극','인포박스 신설',562,'p'],
+    ['r29','2026-12-12 20:12','주정뱅이팀','문서 생성',1180,'p']
+];
+
 function buildGroup(){
   const F = [];
   const fn = t => { F.push(t); return `<sup class="fn" data-n="${F.length}">[${F.length}]</sup>`; };
@@ -1607,33 +1662,8 @@ function buildGroup(){
   </ul>`;
 
   /* 10. 문서 역사 */
-  const HISTORY = [
-    ['r51','2026-12-22 14:05','주정뱅이팀','7.9 모탱(모르는 탱커) 괴담과 팩트체크 신설',812,'p'],
-    ['r50','2026-12-22 11:40','주정뱅이팀','858판 갱신(최근 20판 반영)·공식 연도별 MVP 신설·특이 케이스 정리·시상식 분리',1540,'p'],
-    ['r49','2026-12-22 11:05','주정뱅이팀','8.1 838판 시상식 표를 공식 MVP 요약으로 교체, 9. 가상 MMR 858판 재계산',-420,'m'],
-    ['r48','2026-12-16 15:52','주정뱅이팀','팀명을 주정뱅이팀으로 개명, 9. 실버 출발 가상 MMR 신설',1720,'p'],
-    ['r47','2026-12-16 14:52','주정뱅이팀','유튜브 11부작 팩트 반영 (세부 역할군·막판 승률·아우키·미러전)',1284,'p'],
-    ['r46','2026-12-16 14:41','주정뱅이팀','8.1 838판 시상식 표 신설',642,'p'],
-    ['r45','2026-12-16 14:33','거북','7.6 토르비욘 문단에 생존자 편향 각주 추가',214,'p'],
-    ['r44','2026-12-16 14:24','주정뱅이','5.7 세부 역할군 9종 표 신설',968,'p'],
-    ['r43','2026-12-16 14:18','남극','딜브라/솜브라 각주 신설',96,'p'],
-    ['r42','2026-12-14 14:31','주정뱅이팀','멤버 문서 6개 분리, 링크 연결',312,'p'],
-    ['r41','2026-12-14 14:02','주정뱅이팀','인포박스 최장 연승 수치 갱신',86,'p'],
-    ['r40','2026-12-13 23:58','주정뱅이팀','요일별 표 추가 (목요일 19판)',204,'p'],
-    ['r38','2026-12-13 22:41','남극','문단 삭제: 16연승은 운이다',-151,'m'],
-    ['r39','2026-12-13 22:42','주정뱅이','되돌리기: r38 → r37',151,'p'],
-    ['r37','2026-12-13 21:10','여니','아나 306판 근거 추가',178,'p'],
-    ['r36','2026-12-13 20:02','거북','천적 문단 신설 (라마트라 40.8%)',265,'p'],
-    ['r35','2026-12-13 19:40','정성','벤쳐 48판 70.8% 언급',97,'p'],
-    ['r34','2026-12-13 18:22','바움','분류에 6인 팟 추가',18,'p'],
-    ['r33','2026-12-12 23:11','주정뱅이','시즌 표 10개 시즌으로 확장',441,'p'],
-    ['r32','2026-12-12 22:30','주정뱅이팀','강세·약세 전장 문단 분리',388,'p'],
-    ['r31','2026-12-12 21:02','주정뱅이팀','개요 문장 정리 <span class="jan">잔글</span>',-24,'m'],
-    ['r30','2026-12-12 20:44','남극','인포박스 신설',562,'p'],
-    ['r29','2026-12-12 20:12','주정뱅이팀','문서 생성',1180,'p']
-  ];
   const sec10 = `<h2 class="sec" id="sec-10"><span class="num">10.</span>문서 역사</h2>
-  <p>이 문서는 r29로 생성된 뒤 r51까지 22차례 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
+  <p>이 문서는 r29로 생성된 뒤 r54까지 25차례 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
   <div class="tw" style="border:0"><table class="hist">
     <thead><tr><th>판</th><th>날짜</th><th>편집자 · 요약</th><th>증감</th></tr></thead>
     <tbody>${HISTORY.map(h=>`<tr><td class="r">${h[0]}</td><td class="r" style="width:auto">${h[1]}</td><td><b>${h[2]}</b> · ${h[3]}</td><td class="sz ${h[5]}">${h[4]>0?'+':''}${h[4]}</td></tr>`).join('')}</tbody>
@@ -1694,8 +1724,8 @@ ${table(['항목','실버 출발 (1,700)','골드 출발 (2,100)','차이'], [
   return {
     name:'주정뱅이팀',
     title:'주정뱅이팀',
-    sub:`<span>최근 수정 시각: <b>2026-12-22 14:05:00</b></span><span>조회 <b>858</b></span><span>편집 <b>51</b>회</span><span>토론 <b>3</b>건</span>`,
-    cat:`<b>분류:</b> ${wl('오버워치 2')} · ${wl('고정팟')} · ${wl('통계 문서')} · ${wl('858판')} · ${wl('6인 팟')} · ${wl('빠른 대전')} · ${wl('주정뱅이팀')}`,
+    sub:`<span>최근 수정 시각: <b>2026-12-22 19:10:00</b></span><span>조회 <b>858</b></span><span>편집 <b>54</b>회</span><span>토론 <b>6</b>건</span>`,
+    cat:`<b>분류:</b> ${wl('오버워치 2')}`,
     redirect:`<span class="q">「주정뱅이팀」, 「주정뱅이팀 고정팟」, 「주정뱅이 팟」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       이 문서는 <b>오버워치 2</b>의 6인 고정팟 <b>주정뱅이팀</b>의 ${num(S.total)}판 전적을 정리한 문서입니다.<br>
       <span class="small">팀 이름은 멤버 주정뱅이의 닉네임에서 나왔다. 2026-12-16에 문서명을 지금 이름으로 바꿨고, 옛 이름으로 들어와도 이 문서로 넘어온다.</span><br>
@@ -1726,8 +1756,10 @@ const MEM_EXTRA = {
       '라이프위버 32판 승률 75.0%는 30판 넘게 쓴 픽 중 가장 높다',
       '파트너 승률 1위는 여니(779판 55.3%). 가장 많이 함께한 남극(855판 54.9%)보다 0.4%p 높다',
     ],
-    memeAdd:['목요일 19판도 이 사람이 적었다. 기록은 어느 요일에나 남는다'],
-    fn:['858판 전체 출전. 팟 유일의 전 경기 출전자다.']
+    memeAdd:['목요일 19판도 이 사람이 적었다. 기록은 어느 요일에나 남는다', '조합을 다 감안해도 시에라 31판 71.0%는 기대보다 5.7%p 더 이긴 픽이고, 토르비욘은 우리 팀이 쓸 때만 신이고 적이 들면 밥이다'],
+    fn:['858판 전체 출전. 팟 유일의 전 경기 출전자다.'],
+    updated:'2026-12-22 19:10:00',
+    hist:['r10','2026-12-22 19:10','여담에 일반인 눈높이 팩트 추가',72,'p']
   },
   남극: {
     tag:'유틸리티',
@@ -1763,8 +1795,10 @@ const MEM_EXTRA = {
       '일리아리 35판 65.7%는 30판 넘는 픽 중 1위다',
       '목요일 19판 중 18판에 나왔다'
     ],
-    memeAdd:['목요일 19판 중 18판 출전. 빠진 한 판까지 챙기는 게 이 사람 답다'],
-    fn:['문서명은 "여니"이지만 원본의 멤버 ID는 "명상"이다. 같은 사람이다.']
+    memeAdd:['목요일 19판 중 18판 출전. 빠진 한 판까지 챙기는 게 이 사람 답다', '해저드 18판 77.8%는 조합을 다 감안해도 기대보다 7.7%p 더 이긴 이 사람 최고 효율 픽이고, 윈스턴 20판(40.0%)은 반대로 6.6%p 못 미쳤다'],
+    fn:['문서명은 "여니"이지만 원본의 멤버 ID는 "명상"이다. 같은 사람이다.'],
+    updated:'2026-12-22 19:10:00',
+    hist:['r10','2026-12-22 19:10','여담에 일반인 눈높이 팩트 추가',76,'p']
   },
   거북: {
     tag:'힐러 본체',
@@ -1781,8 +1815,10 @@ const MEM_EXTRA = {
       '시즌 최고 S3 66.7%(108판)는 10판 이상 뛴 다섯 중 그 시즌 승률이 가장 높다',
       '파라이수 16판 31.3%는 10판 넘는 맵 중 가장 낮다',
     ],
-    memeAdd:['가는 사람은 따로 있고, 남는 사람은 또 따로 있다. 목요일 19판은 그래서 19판이다'],
-    fn:['지원 474판 / 공격 248판 / 돌격 75판.']
+    memeAdd:['가는 사람은 따로 있고, 남는 사람은 또 따로 있다. 목요일 19판은 그래서 19판이다', '시에라 34판(38.2%)은 조합을 다 감안해도 기대보다 7.5%p 못 미친 이 사람 영웅 중 제일 아픈 픽이고, 대신 키리코 49판(53.1%)은 기대보다 5.0%p 더 버텨 준다'],
+    fn:['지원 474판 / 공격 248판 / 돌격 75판.'],
+    updated:'2026-12-22 19:10:00',
+    hist:['r10','2026-12-22 19:10','여담에 일반인 눈높이 팩트 추가',80,'p']
   },
   정성: {
     tag:'벤쳐',
@@ -1800,8 +1836,10 @@ const MEM_EXTRA = {
       '지브롤터 17판 88.2%는 10판 넘는 맵 중 가장 높다',
       '최장 연승 10연승이 2026-06-03 하루 안에 나왔다',
     ],
-    memeAdd:['목요일 19판 중 10판. 나머지 아홉 판은 다른 요일에 몰려 있다'],
-    fn:['출전 324판. 6명 중 5번째로 많다.']
+    memeAdd:['목요일 19판 중 10판. 나머지 아홉 판은 다른 요일에 몰려 있다', '벤쳐 52판 71.2%는 조합을 다 감안해도 기대보다 7.9%p 더 이긴 팀 전체 1등 캐리 픽이고, 반대로 키리코 29판(41.4%)은 기대보다 6.6%p 못 미쳐 살짝 안 맞는다'],
+    fn:['출전 324판. 6명 중 5번째로 많다.'],
+    updated:'2026-12-22 19:10:00',
+    hist:['r10','2026-12-22 19:10','여담에 일반인 눈높이 팩트 추가',84,'p']
   },
   바움: {
     tag:'만능 조커',
@@ -1954,7 +1992,7 @@ function buildMember(mem){
   return {
     name: mem.label,
     title: mem.label,
-    sub:`<span>최근 수정 시각: <b>2026-12-14 14:12:55</b></span><span>조회 <b>${mem.g}</b></span><span>편집 <b>${Math.max(6, Math.round(mem.g/40))}</b>회</span><span>${wl('주정뱅이팀')} 소속</span>`,
+    sub:`<span>최근 수정 시각: <b>${ex.updated || '2026-12-14 14:12:55'}</b></span><span>조회 <b>${mem.g}</b></span><span>편집 <b>${Math.max(6, Math.round(mem.g/40))}</b>회</span><span>${wl('주정뱅이팀')} 소속</span>`,
     cat:`<b>분류:</b> ${wl('주정뱅이팀')} · ${wl('오버워치 2')} · ${wl('고정팟')} · ${wl('멤버 문서')}`,
     redirect:`<span class="q">「${mem.label}」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       ${wl('주정뱅이팀')}의 멤버 문서입니다. 다른 멤버는 상단 칩이나 문서 이동 상자에서 고를 수 있습니다.`,
@@ -2379,9 +2417,16 @@ function buildAwards(){
   const maxBar = Math.max(1, MA.top.n);
   const dormLabel = (MA.counts.find(c=>c.label === '여니') || {total:0}).total;
   const secMaster = `<h2 class="sec" id="a4"><span class="num">4.</span>영웅별 장인 (${MA.rows.length}영웅)</h2>
+  <p>${num(S.total)}판 통산에서 영웅마다 <b>누가 제일 잘 다루는지</b> 가려 뽑았다. 적은 판수는 팀 평균(54.90%) 쪽으로 적당히 당겨 계산하고(<b>k=50 보정</b>), 보정한 승률이 80% 확률로 넘을 최소선을 <b>P</b>라고 부른다 — <b>장인</b> P 54.90 이상 · <b>유력</b> 51.50~54.90 · <b>임시</b> 51.50 미만.</p>
+  <div class="fold closed" id="a4-crit">
+    <div class="fold-head"><b>영웅별 장인 기준<span class="mf-sub">k=50 · P · D</span></b><button type="button" data-fold="a4-crit">[기준 자세히 보기]</button></div>
+    <div class="fold-body">
   <p>${num(S.total)}판 통산에서 영웅마다 <b>누가 그 영웅을 제일 잘 다루는지</b> 가려 뽑았다. 예전 기록보관소 티어표 기준은 쓰지 않고, <b>k=50 보정</b> 하나로 통일했다${fn('영웅별 승률에 팀 평균(54.90%) 성적의 가상 50판을 미리 얹어 계산하는 k=50 보정이다. 판수가 적거나 운 좋게 승률이 높은 기록이 팀 평균 쪽으로 적당히 당겨지게 하려는 장치다. 후보는 10판 이상 출전한 멤버만 본다.')}. 보정한 승률이 80% 확률로 넘을 최소선을 <b>P</b>라고 부르고, 순위와 배지 모두 이 P 하나로 정한다 — <b>P 54.90 이상 장인</b> · <b>51.50 이상 54.90 미만 유력</b> · <b>51.50 미만 임시</b>${fn('P는 영웅별 진짜 승률이 80% 확률로 최소 이만큼은 될 것이라는 하한선이다. 80% 하한을 쓰면 판수가 적은 쪽은 낮게, 많이 뛴 쪽은 안정적으로 잡힌다. 장인 54.90 · 유력 51.50~54.90 · 임시 51.50 미만이 배지 컷이다.')}.</p>
   <p>1위와 2위의 차이는 <b>D</b>(우위 확률)로 본다${fn('D는 1위와 2위가 진짜 실력으로 계속 맞붙었을 때 1위가 이길 확률을 직접 계산한 값이다. 57% 미만이면 거의 반반, 63% 이상이면 확실히 앞선다고 보고, 그 사이 57~63%는 완충 구간으로 둔다.')}. 1위가 장인이면 D 63% 이상이거나 1위뿐일 때 <b>단독 장인</b>, 1·2위 모두 장인으로 D 57% 미만이면 <b>공동 장인</b>(최대 2인), 나머지는 <b>장인 우세</b>다(2위가 유력·임시여도 D 63% 이상이면 단독). 1위가 유력이면 단독이거나 D 57% 이상일 때 <b>유력 우세</b>, 57% 미만이면 <b>경합 중</b>, 1위도 임시면 <b>장인 공석</b>이다${fn('1위와 D 57% 미만으로 맞서는 후보가 2명이면 삼파전(3명 근접), 3명 이상이면 혼전(4명 이상 근접)이다. 10판 이상 출전자가 없으면 후보 없음. P가 같으면 총 판수, 최신 시즌 판수 순으로 줄을 세운다.')}. 마지막 출전 뒤 250판 이상 쉬었으면 <b>명예 장인(휴면)</b>으로 따로 표시하고, 한 판만 나와도 바로 현역으로 돌아온다${fn('휴면 기준은 마지막 출전 뒤 250판 이상 미출전이다. 지금은 해저드의 여니가 281판 전 출전으로 명예 장인(휴면)에 해당한다. 현역 장인 배지 보유 수는 공동 장인 2위까지 포함해 세고, 휴면은 괄호로 따로 적는다.')}.</p>
   <p class="small">현행 표는 ${MA.rows.length}영웅 기준이다. 딜브라는 현행 영웅별 장인 표에서만 빼고, 과거 기록과 다른 문서의 언급은 그대로 둔다.</p>
+  <p class="small master-foot"><b>기준:</b> ${num(S.total)}판 통산 · 10판 이상 · k=50 보정 · P 80% 하한 (장인 54.90 이상 / 유력 51.50~54.90 / 임시 51.50 미만)<br>D 우위 확률 57%·63% 완충 구간 · 3명 근접 삼파전 / 4명 이상 혼전 · 마지막 출전 뒤 250판 이상 <b>명예 장인(휴면)</b><br><b>현행 제외:</b> 딜브라 (현행 표에서만 제외, 과거 기록 유지)</p>
+    </div>
+  </div>
   <div class="master-top tone-gold">
     <div class="master-top-head"><span class="mt-k">최다 영웅 장인상:</span>${wl(MA.top.label)}<span class="mt-cnt">(현역 ${MA.top.n}개)</span></div>
     <div class="master-memo">[편집자 메모: 당사자 강력 요청으로 급하게 끼워 넣음. 현역 장인 ${MA.top.n}개로 1위지만 휴면까지 합치면 여니와 ${dormLabel}개 공동 1등. 상 이름·문구 미검수. TODO: 나중에 진짜 상으로 바꿀지 확인]</div>
@@ -2405,7 +2450,7 @@ function buildAwards(){
       ${(r.status === '삼파전' || r.status === '혼전') ? `<div class="master-line"><span class="master-rank">근접</span>${r.contenders.slice(2).map(c=>`${wl(c.label)} <span class="master-d">${f1(c.d)}%</span>`).join(' · ')}</div>` : ''}
     </div>`).join('')}</div>`).join('')}</div></div>
   </div>
-  <p class="small master-foot"><b>기준:</b> ${num(S.total)}판 통산 · 10판 이상 · k=50 보정 · P 80% 하한 (장인 54.90 이상 / 유력 51.50~54.90 / 임시 51.50 미만)<br>D 우위 확률 57%·63% 완충 구간 · 3명 근접 삼파전 / 4명 이상 혼전 · 마지막 출전 뒤 250판 이상 <b>명예 장인(휴면)</b><br><b>현행 제외:</b> 딜브라 (현행 표에서만 제외, 과거 기록 유지)</p>`;
+`;
 
   const sec5 = `<h2 class="sec" id="a5"><span class="num">5.</span>각주</h2>
   <ol class="fnlist">${F.map((t,i)=>`<li id="fn-${i+1}">${t}</li>`).join('')}</ol>`;
@@ -2564,6 +2609,17 @@ function setTab(t){
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
   setTab(b.dataset.tab);
+});
+
+/* 상단 좌측 배너(🌳 나무위키) — 나무위키 대문(주정뱅이팀 문서 맨 위)으로 */
+function goNamuHome(){
+  if (CURDOC !== '주정뱅이팀') goto({doc:'주정뱅이팀', alias:null});
+  setTab('doc');
+  window.scrollTo(0, 0);
+}
+$('#brandHome').addEventListener('click', goNamuHome);
+$('#brandHome').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goNamuHome(); }
 });
 
 /* 문서 링크 */
@@ -2882,7 +2938,7 @@ function renderTalk(){
   if (isGroup){
     document.getElementById('view-talk').innerHTML = `
     <div class="doc-title" style="font-size:22px">토론: 주정뱅이팀</div>
-    <div class="doc-sub"><span>총 <b>3</b>건 · 진행 중 <b>1</b>건</span></div>
+    <div class="doc-sub"><span>총 <b>6</b>건 · 진행 중 <b>3</b>건</span></div>
     <div class="talk">
       <div class="th"><span>문서명을 '주정뱅이팀'으로 유지할지</span><span class="st closed">종결</span></div>
       <div class="tb">
@@ -2908,6 +2964,31 @@ function renderTalk(){
         <div class="cmt re"><div class="who">${wl('주정뱅이')} <span class="ts">2026-12-14 14:05</span></div><p>오류 아니다. 목요일엔 다들 야근이다.</p></div>
         <div class="cmt re"><div class="who">${wl('여니')} <span class="ts">2026-12-14 14:12</span></div><p>근거 없는 서술. 원본에는 요일만 있고 사유는 없다. "원본으로는 알 수 없다"로 적자.</p></div>
         <div class="cmt re"><div class="who">${wl('주정뱅이')} <span class="ts">2026-12-14 14:20</span></div><p>그렇게 하자.</p></div>
+      </div>
+    </div>
+    <div class="talk">
+      <div class="th"><span>영웅별 장인 k=50 개편 — 공동 장인 토르비욘, 해저드의 여니는 명예 장인(휴면)</span><span class="st closed">종결</span></div>
+      <div class="tb">
+        <div class="cmt"><div class="who">${wl('남극')} <span class="ts">2026-12-22 17:08</span></div><p>영웅별 장인 기준을 k=50 보정 하나로 통일했다. 현역 장인 배지는 주정뱅이 4개, 여니 3개(+휴면 1), 정성 2개, 거북 1개다.</p></div>
+        <div class="cmt re"><div class="who">${wl('여니')} <span class="ts">2026-12-22 17:14</span></div><p>해저드 18판 77.8%로 1위인데 마지막 출전이 281판 전이라 명예 장인(휴면)으로 빠졌다. 한 판만 나와도 현역으로 돌아온다.</p></div>
+        <div class="cmt"><div class="who">${wl('정성')} <span class="ts">2026-12-22 17:21</span></div><p>공동 장인은 토르비욘 하나다. 주정뱅이 14판 85.7%, 여니 20판 75.0%. 딜브라는 현행 표에서만 빼는 걸로 하자.</p></div>
+        <div class="cmt"><div class="who">주정뱅이팀 <span class="ts">2026-12-22 17:30</span></div><p>종결. 기준·배지 모두 P 하나로 정하고, 휴면은 마지막 출전 뒤 250판 이상 미출전.</p></div>
+      </div>
+    </div>
+    <div class="talk">
+      <div class="th"><span>아나+토르비욘 22판 22승 100.0% — 실력인가 버그인가</span><span class="st">진행 중</span></div>
+      <div class="tb">
+        <div class="cmt"><div class="who">${wl('남극')} <span class="ts">2026-12-22 18:40</span></div><p>우리 팀이 아나와 토르비욘을 같이 꺼낸 판이 22판인데 전부 이겼다. 100.0%면 버그 아닌가.</p></div>
+        <div class="cmt re"><div class="who">${wl('주정뱅이')} <span class="ts">2026-12-22 18:44</span></div><p>원본 858판 다시 세도 22판 22승이 맞다. 데이터 오류는 없다. 아나 뒤에 포탑을 깔아 두는 그림이 통했나 보다.</p></div>
+        <div class="cmt re"><div class="who">${wl('거북')} <span class="ts">2026-12-22 18:49</span></div><p>22판 전승이면 우연으로 치기엔 좀 길다. 다음에 또 이 조합이 나오면 계속 세어 보자.</p></div>
+      </div>
+    </div>
+    <div class="talk">
+      <div class="th"><span>도미나·라마트라 — 남이 쓰면 세고 우리가 쓰면 똥인가</span><span class="st">진행 중</span></div>
+      <div class="tb">
+        <div class="cmt"><div class="who">${wl('바움')} <span class="ts">2026-12-22 18:58</span></div><p>적 도미나·라마트라는 만나면 무섭기로 유명한데, 우리가 직접 들면 결과가 정반대다. 무슨 운명이냐.</p></div>
+        <div class="cmt re"><div class="who">${wl('주정뱅이')} <span class="ts">2026-12-22 19:02</span></div><p>우리가 도미나를 쓴 28판, 라마트라를 쓴 84판은 기대보다 크게 졌고, 상대가 들었을 때는 크게 이겼다. 적이 쓰면 신이고 우리가 쓰면 반대다.</p></div>
+        <div class="cmt re"><div class="who">${wl('여니')} <span class="ts">2026-12-22 19:06</span></div><p>28판·84판이면 적은 표본이 아니다. 기억력 탓으로 넘기지 말고, 픽 금지 얘기가 나오기 전에 한 번 더 따져 보자.</p></div>
       </div>
     </div>`;
     return;
@@ -2985,19 +3066,16 @@ function renderHistory(){
   if (CURDOC === '주정뱅이팀 어워드'){ renderAwardTab('history'); return; }
   const isGroup = CURDOC === '주정뱅이팀';
   const mem = isGroup ? null : memberByName(CURDOC);
-  const rows = isGroup
-    ? [['r42','2026-12-14 14:31','멤버 문서 6개 분리, 링크 연결',312,'p'],
-       ['r40','2026-12-13 23:58','요일별 표 추가',204,'p'],
-       ['r38','2026-12-13 22:41','남극 · 문단 삭제: 16연승은 운이다',-151,'m'],
-       ['r39','2026-12-13 22:42','주정뱅이 · 되돌리기: r38 → r37',151,'p'],
-       ['r30','2026-12-12 20:44','남극 · 인포박스 신설',562,'p'],
-       ['r29','2026-12-12 20:12','주정뱅이팀 · 문서 생성',1180,'p']]
-    : [['r9','2026-12-14 14:12','멤버 문서 분리',420,'p'],
+  const memRows = [['r9','2026-12-14 14:12','멤버 문서 분리',420,'p'],
        ['r7','2026-12-14 13:58','시즌 표 추가',186,'p'],
        ['r5','2026-12-14 13:31','최고·최악 영웅 정리',104,'p'],
        ['r3','2026-12-14 13:05','각주 3건 추가',67,'p'],
        ['r2','2026-12-14 12:58','문단 삭제: 표본 부족',-38,'m'],
        ['r1','2026-12-14 12:44','문서 생성',640,'p']];
+  const memExtra = (!isGroup && mem && MEM_EXTRA[mem.id] && MEM_EXTRA[mem.id].hist) ? [MEM_EXTRA[mem.id].hist] : [];
+  const rows = isGroup
+    ? HISTORY.map(h => [h[0], h[1], `${h[2]} · ${h[3]}`, h[4], h[5]])
+    : memExtra.concat(memRows);
   document.getElementById('view-history').innerHTML = `
   <div class="doc-title" style="font-size:22px">역사: ${isGroup?'주정뱅이팀':mem.label}</div>
   <div class="doc-sub"><span>총 <b>${rows.length}</b>개 판 · 최신 <b>${rows[0][1]}</b></span></div>

@@ -339,35 +339,35 @@ table.hist .jan{font-size:10.5px;font-weight:800;color:var(--muted);border:1px s
 .mmtl .h b{font-variant-numeric:tabular-nums;color:var(--accent)}
 .mmtl .dsc{font-size:12.5px;color:var(--text-2);line-height:1.6}
 @media (min-width:560px){.mmstat{grid-template-columns:repeat(3,1fr)}}
-/* ── MVP 카드 (종합 = 골드 / 종목별 = 역할군 색상) ── */
-.tone-gold{--mc:#c08a00;--mc-tx:#8a5a00;--mc-bg:#fff8e1;--mc-bd:#e3b94a;--mc-badge:#f6c84c;--mc-btx:#3d2c00;--mc-soft:#8a6a1f}
-html[data-theme="dark"] .tone-gold{--mc:#e0b24a;--mc-tx:#ffd978;--mc-bg:#2b2415;--mc-bd:#6f5720;--mc-badge:#6b4f17;--mc-btx:#ffe08a;--mc-soft:#dcb866}
-.tone-tank{--mc:#2b7bc9;--mc-tx:#185a9e;--mc-bg:#eff6ff;--mc-bd:#96c3ec;--mc-badge:#d3e6ff;--mc-btx:#12406f;--mc-soft:#3f6f9c}
-html[data-theme="dark"] .tone-tank{--mc:#5fa8f0;--mc-tx:#a9d2ff;--mc-bg:#16243a;--mc-bd:#2f5d92;--mc-badge:#1b3a60;--mc-btx:#a9cdff;--mc-soft:#8fb6e0}
-.tone-dealer{--mc:#d0503f;--mc-tx:#a52e20;--mc-bg:#fff1ee;--mc-bd:#f0ab9f;--mc-badge:#ffd9d2;--mc-btx:#8c2218;--mc-soft:#a35145}
-html[data-theme="dark"] .tone-dealer{--mc:#f07a6a;--mc-tx:#ffb8ac;--mc-bg:#2f1b18;--mc-bd:#8f4438;--mc-badge:#4b241e;--mc-btx:#ffc0b5;--mc-soft:#d69a90}
-.tone-healer{--mc:#21925f;--mc-tx:#136b42;--mc-bg:#ecfaf2;--mc-bd:#8bd6b0;--mc-badge:#ccf0de;--mc-btx:#0f5634;--mc-soft:#3c7a5b}
-html[data-theme="dark"] .tone-healer{--mc:#4cc48b;--mc-tx:#9ee7bf;--mc-bg:#152a20;--mc-bd:#2f6f51;--mc-badge:#1a4634;--mc-btx:#a5e8c4;--mc-soft:#7fbb99}
-.tone-role{--mc:#00897b;--mc-tx:#00685d;--mc-bg:#e9f6f4;--mc-bd:#86ccc2;--mc-badge:#cfeeea;--mc-btx:#0b4d45;--mc-soft:#3c7a72}
-html[data-theme="dark"] .tone-role{--mc:#3fc7b8;--mc-tx:#8fe3d8;--mc-bg:#152a28;--mc-bd:#2c6b64;--mc-badge:#1b423e;--mc-btx:#a8ece4;--mc-soft:#7fbcb4}
-.mvp-block{width:100%;max-width:100%;margin:4px 0 14px}
-.mvp-ghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--mc-bd);border-left:4px solid var(--mc);background:var(--mc-bg);border-radius:8px;padding:6px 11px;margin:0 0 9px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
-.mvp-ghead .mvp-ico{font-size:15px;line-height:1}
-.mvp-ghead .mvp-gy{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mc-tx);font-variant-numeric:tabular-nums;white-space:nowrap}
-.mvp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;max-width:100%;margin:0 0 14px}
-@media(min-width:600px){.mvp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:860px){.mvp-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mvp-card{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--mc-bg);border:1px solid var(--mc-bd);border-left:4px solid var(--mc);border-radius:9px;padding:9px 12px 10px;overflow-wrap:anywhere;word-break:keep-all}
-.mvp-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0 0 4px}
-.mvp-badge{display:inline-block;background:var(--mc-badge);color:var(--mc-btx);font-size:11px;font-weight:800;line-height:1.55;padding:1px 8px;border-radius:99px;letter-spacing:-.1px}
-.mvp-tag{font-size:11px;font-weight:700;color:var(--mc-tx);border:1px solid var(--mc-bd);border-radius:99px;padding:0 6px;line-height:1.5;background:var(--surface)}
-.mvp-name{font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1.35;margin:0 0 4px;color:var(--text);overflow-wrap:anywhere}
-.mvp-name .wl{color:var(--mc-tx);font-weight:800;border-bottom:1px dotted var(--mc);cursor:pointer}
-.mvp-name .wl:active{opacity:.6}
-.mvp-stat{font-size:13px;font-weight:600;line-height:1.55;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.mvp-stat b{font-weight:800;color:var(--mc-tx)}
-.mvp-sub{font-size:12px;line-height:1.55;color:var(--text-2);margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.notice.mvp-note{border-color:var(--mc-bd);border-left:4px solid var(--mc);background:var(--mc-bg)}
+/* ── MVP 틀 (나무위키 각진 틀: 종합 = 골드 / 종목별 = 역할군 색상) ── */
+.tone-gold{--lb-bg:#a97908;--cell-bg:#fffcf1;--cell-bg2:#fff;--mc-bd:#d8bb72}
+html[data-theme="dark"] .tone-gold{--lb-bg:#8a6206;--cell-bg:#1f1c14;--cell-bg2:#23252a;--mc-bd:#6f5720}
+.tone-tank{--lb-bg:#2461a8;--cell-bg:#f4f8ff;--cell-bg2:#fff;--mc-bd:#9db9d9}
+html[data-theme="dark"] .tone-tank{--lb-bg:#1e4e87;--cell-bg:#151c27;--cell-bg2:#1c1d20;--mc-bd:#2f5180}
+.tone-dealer{--lb-bg:#b03535;--cell-bg:#fff6f5;--cell-bg2:#fff;--mc-bd:#e0a49d}
+html[data-theme="dark"] .tone-dealer{--lb-bg:#8f2b2b;--cell-bg:#221716;--cell-bg2:#1c1d20;--mc-bd:#7a3a34}
+.tone-healer{--lb-bg:#1e7d4f;--cell-bg:#f3fbf7;--cell-bg2:#fff;--mc-bd:#96d2b3}
+html[data-theme="dark"] .tone-healer{--lb-bg:#17633e;--cell-bg:#14201a;--cell-bg2:#1c1d20;--mc-bd:#2c6349}
+.mvp-block{width:100%;max-width:100%;margin:2px 0 12px}
+.mvp-tl{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:0;background:var(--surface);margin:0 0 8px;box-shadow:none}
+.mvp-tl:last-child{margin-bottom:0}
+.mvp-tl-head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;background:var(--lb-bg);color:#fff;padding:5px 9px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.45;text-shadow:0 1px 0 rgba(0,0,0,.22);overflow-wrap:anywhere}
+.mvp-tl.role .mvp-tl-head{background:#008275}
+.mvp-tl-y{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.95}
+.mvp-row{display:flex;align-items:stretch;border-top:1px solid var(--line);min-width:0}
+.mvp-tl-head + .mvp-row{border-top:0}
+.mvp-lab{flex:0 0 84px;width:84px;box-sizing:border-box;background:var(--lb-bg);color:#fff;font-size:12px;font-weight:800;line-height:1.35;letter-spacing:-.4px;text-align:center;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:6px 4px;border-right:1px solid var(--line);text-shadow:0 1px 0 rgba(0,0,0,.22)}
+.mvp-val{flex:1 1 auto;min-width:0;background:var(--cell-bg);padding:5px 8px 6px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow-wrap:anywhere;word-break:keep-all}
+.mvp-row:nth-child(even) .mvp-val{background:var(--cell-bg2)}
+.mvp-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0;line-height:1.45}
+.mvp-nm{font-size:15px;font-weight:800;letter-spacing:-.4px;color:var(--link);line-height:1.4}
+.mvp-nm .wl{color:var(--link);font-weight:800;white-space:nowrap;cursor:pointer}
+.mvp-nm .wl:active{opacity:.6}
+.mvp-tag{display:inline-block;background:var(--lb-bg);color:#fff;font-size:10.5px;font-weight:700;line-height:1.5;padding:0 4px;border-radius:0;letter-spacing:-.2px;white-space:nowrap;flex:0 0 auto;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.mvp-stat{min-width:0;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
+.mvp-stat b{font-weight:800;color:var(--text)}
+.mvp-sub{font-size:11px;font-weight:500;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
+.notice.mvp-note{border:1px solid var(--line);border-left:4px solid var(--lb-bg);border-radius:0;background:var(--cell-bg)}
 </style>
 </head>
 <body>
@@ -911,25 +911,23 @@ function table(head, rows){
   return `<div class="tw"><table class="w"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
-/* 공식 MVP 카드 — 종합(골드) / 종목별(역할군 색상) 그룹 분리. 메인 8.1과 어워드 1부가 같은 함수를 쓴다. */
+/* 공식 MVP 틀 — 나무위키 각진 틀(상단 색 바 + 라벨 셀/내용 셀 행). 메인 8.1과 어워드 1부가 같은 함수를 쓴다. */
 function mvpCards(){
-  const card = (tone, badge, who, stat, sub, tag) => `<article class="mvp-card tone-${tone}">
-    <div class="mvp-top"><span class="mvp-badge">${badge}</span>${tag ? `<span class="mvp-tag">${tag}</span>` : ''}</div>
-    <div class="mvp-name">${who}</div>
-    <div class="mvp-stat">${stat}</div>
-    ${sub ? `<div class="mvp-sub">${sub}</div>` : ''}
-  </article>`;
+  const row = (tone, label, who, stat, sub, tag) => `<div class="mvp-row tone-${tone}">
+    <div class="mvp-lab">${label}</div>
+    <div class="mvp-val"><div class="mvp-top"><span class="mvp-nm">${who}</span>${tag ? `<span class="mvp-tag">${tag}</span>` : ''}${stat ? `<span class="mvp-stat">${stat}</span>` : ''}</div>${sub ? `<div class="mvp-sub">${sub}</div>` : ''}</div>
+  </div>`;
   return `<div class="mvp-block">
-  <div class="mvp-ghead tone-gold"><span class="mvp-ico" aria-hidden="true">👑</span><span class="mvp-gt">종합 MVP</span><span class="mvp-gy">2025 · 2026</span></div>
-  <div class="mvp-grid">
-    ${card('gold', '2025 종합 MVP', wl('여니'), '111판 <b>55.9%</b> · 보정 <b>+5.53%p</b>', '2위 정성 59판 61.0% · 보정 +4.97%p')}
-    ${card('gold', '2026 종합 MVP', wl('거북'), '707판 <b>55.3%</b> · 보정 <b>+3.61%p</b>', '2위 여니 668판 55.2% · 보정 +1.22%p')}
+  <div class="mvp-tl tone-gold">
+    <div class="mvp-tl-head"><span class="mvp-tl-t">주정뱅이팀 공식 연도별 MVP</span><span class="mvp-tl-y">2025 · 2026</span></div>
+    ${row('gold', '2025 종합', wl('여니'), '111판 <b>55.9%</b> · 보정 <b>+5.53%p</b>', '2위 정성 59판 61.0% · 보정 +4.97%p')}
+    ${row('gold', '2026 종합', wl('거북'), '707판 <b>55.3%</b> · 보정 <b>+3.61%p</b>', '2위 여니 668판 55.2% · 보정 +1.22%p')}
   </div>
-  <div class="mvp-ghead tone-role"><span class="mvp-ico" aria-hidden="true">⚔️</span><span class="mvp-gt">2026년 종목별 MVP</span></div>
-  <div class="mvp-grid three">
-    ${card('tank', '🛡️ 탱커 MVP', `${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 <b>58.3%</b> · 보정 <b>+1.65%p</b>', '보정 1위 여니 169판 57.4% · +2.02%p', '공동수상')}
-    ${card('dealer', '🔫 딜러 MVP', wl('정성'), '99판 <b>60.6%</b> · 보정 <b>+5.90%p</b>', '보정 2위 거북 +2.00%p · 단순 승률 2위 여니 55.5%')}
-    ${card('healer', '✚ 힐러 MVP', wl('거북'), '429판 <b>55.9%</b> · 보정 <b>+2.53%p</b>', '2위 바움 57판 57.9% · 보정 +1.45%p')}
+  <div class="mvp-tl role">
+    <div class="mvp-tl-head"><span class="mvp-tl-t">2026년 종목별 MVP</span></div>
+    ${row('tank', '탱커', `${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 <b>58.3%</b> · 보정 <b>+1.65%p</b>', '보정 1위 여니 169판 57.4% · +2.02%p', '공동수상')}
+    ${row('dealer', '딜러', wl('정성'), '99판 <b>60.6%</b> · 보정 <b>+5.90%p</b>', '보정 2위 거북 +2.00%p · 단순 승률 2위 여니 55.5%')}
+    ${row('healer', '힐러', wl('거북'), '429판 <b>55.9%</b> · 보정 <b>+2.53%p</b>', '2위 바움 57판 57.9% · 보정 +1.45%p')}
   </div>
 </div>`;
 }

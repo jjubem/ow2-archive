@@ -183,16 +183,23 @@ ol.fnlist{margin:6px 0 0;padding-left:22px;font-size:12.5px;color:var(--text-2)}
 ol.fnlist li{margin-bottom:5px;scroll-margin-top:120px}
 ol.fnlist li.hl{background:var(--hl);color:#111}
 
-/* 표 */
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;border:1px solid var(--line);border-radius:2px}
+/* 표 — 모바일에서 첫 열이 1글자로 찌그러지지 않도록 첫 열 최소폭 고정 + 넘치면 .tw 안에서 가로 스크롤 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;border:1px solid var(--line);border-radius:2px;max-width:100%}
 table.w{border-collapse:collapse;font-size:12.5px;width:100%;background:var(--surface)}
 table.w th,table.w td{border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft);padding:6px 8px;text-align:center;white-space:nowrap}
-table.w th{background:var(--table-head);font-weight:700;color:var(--text-2);font-size:12px}
-table.w td:first-child,table.w th:first-child{text-align:left;white-space:normal}
+table.w th{background:var(--table-head);font-weight:700;color:var(--text-2);font-size:12px;white-space:normal;word-break:keep-all;line-height:1.4}
+table.w td:first-child,table.w th:first-child{text-align:left;white-space:nowrap;min-width:3.4em;word-break:keep-all}
 table.w tr:last-child td{border-bottom:0}
 table.w th:last-child,table.w td:last-child{border-right:0}
 table.w td.n{font-variant-numeric:tabular-nums}
-table.w td.wrap{white-space:normal;line-height:1.45}
+table.w td.wrap{white-space:normal;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;min-width:6.5em}
+@media(max-width:430px){
+  table.w{font-size:12px}
+  table.w th{font-size:11.5px}
+  table.w th,table.w td{padding:5px 6px}
+  table.w td:first-child,table.w th:first-child{min-width:3.2em}
+  table.w td.wrap{min-width:5em}
+}
 .bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-right:5px;opacity:.55}
 
 /* 접기 상자 */
@@ -275,6 +282,12 @@ table.hist td.r{font-variant-numeric:tabular-nums;color:var(--muted);white-space
 table.hist td.sz{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:52px;font-weight:700}
 table.hist td.sz.p{color:var(--green)} table.hist td.sz.m{color:var(--red)}
 table.hist .jan{font-size:10.5px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:4px}
+@media(max-width:430px){
+  table.hist th,table.hist td{padding:6px 5px}
+  table.hist td.r{width:44px}
+  table.hist td.sz{width:46px}
+  table.hist td.r:nth-child(2){width:80px !important;white-space:normal;word-break:keep-all;font-size:11.5px;line-height:1.4}
+}
 
 .view{display:none}.view.on{display:block}
 
@@ -325,6 +338,35 @@ table.hist .jan{font-size:10.5px;font-weight:800;color:var(--muted);border:1px s
 .mmtl .h b{font-variant-numeric:tabular-nums;color:var(--accent)}
 .mmtl .dsc{font-size:12.5px;color:var(--text-2);line-height:1.6}
 @media (min-width:560px){.mmstat{grid-template-columns:repeat(3,1fr)}}
+/* ── MVP 카드 (종합 = 골드 / 종목별 = 역할군 색상) ── */
+.tone-gold{--mc:#c08a00;--mc-tx:#8a5a00;--mc-bg:#fff8e1;--mc-bd:#e3b94a;--mc-badge:#f6c84c;--mc-btx:#3d2c00;--mc-soft:#8a6a1f}
+html[data-theme="dark"] .tone-gold{--mc:#e0b24a;--mc-tx:#ffd978;--mc-bg:#2b2415;--mc-bd:#6f5720;--mc-badge:#6b4f17;--mc-btx:#ffe08a;--mc-soft:#dcb866}
+.tone-tank{--mc:#2b7bc9;--mc-tx:#185a9e;--mc-bg:#eff6ff;--mc-bd:#96c3ec;--mc-badge:#d3e6ff;--mc-btx:#12406f;--mc-soft:#3f6f9c}
+html[data-theme="dark"] .tone-tank{--mc:#5fa8f0;--mc-tx:#a9d2ff;--mc-bg:#16243a;--mc-bd:#2f5d92;--mc-badge:#1b3a60;--mc-btx:#a9cdff;--mc-soft:#8fb6e0}
+.tone-dealer{--mc:#d0503f;--mc-tx:#a52e20;--mc-bg:#fff1ee;--mc-bd:#f0ab9f;--mc-badge:#ffd9d2;--mc-btx:#8c2218;--mc-soft:#a35145}
+html[data-theme="dark"] .tone-dealer{--mc:#f07a6a;--mc-tx:#ffb8ac;--mc-bg:#2f1b18;--mc-bd:#8f4438;--mc-badge:#4b241e;--mc-btx:#ffc0b5;--mc-soft:#d69a90}
+.tone-healer{--mc:#21925f;--mc-tx:#136b42;--mc-bg:#ecfaf2;--mc-bd:#8bd6b0;--mc-badge:#ccf0de;--mc-btx:#0f5634;--mc-soft:#3c7a5b}
+html[data-theme="dark"] .tone-healer{--mc:#4cc48b;--mc-tx:#9ee7bf;--mc-bg:#152a20;--mc-bd:#2f6f51;--mc-badge:#1a4634;--mc-btx:#a5e8c4;--mc-soft:#7fbb99}
+.tone-role{--mc:#00897b;--mc-tx:#00685d;--mc-bg:#e9f6f4;--mc-bd:#86ccc2;--mc-badge:#cfeeea;--mc-btx:#0b4d45;--mc-soft:#3c7a72}
+html[data-theme="dark"] .tone-role{--mc:#3fc7b8;--mc-tx:#8fe3d8;--mc-bg:#152a28;--mc-bd:#2c6b64;--mc-badge:#1b423e;--mc-btx:#a8ece4;--mc-soft:#7fbcb4}
+.mvp-block{width:100%;max-width:100%;margin:4px 0 14px}
+.mvp-ghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--mc-bd);border-left:4px solid var(--mc);background:var(--mc-bg);border-radius:8px;padding:6px 11px;margin:0 0 9px;font-size:13.5px;font-weight:800;letter-spacing:-.3px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.mvp-ghead .mvp-ico{font-size:15px;line-height:1}
+.mvp-ghead .mvp-gy{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mc-tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mvp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;max-width:100%;margin:0 0 14px}
+@media(min-width:600px){.mvp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.mvp-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mvp-card{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--mc-bg);border:1px solid var(--mc-bd);border-left:4px solid var(--mc);border-radius:9px;padding:9px 12px 10px;overflow-wrap:anywhere;word-break:keep-all}
+.mvp-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0 0 4px}
+.mvp-badge{display:inline-block;background:var(--mc-badge);color:var(--mc-btx);font-size:11px;font-weight:800;line-height:1.55;padding:1px 8px;border-radius:99px;letter-spacing:-.1px}
+.mvp-tag{font-size:11px;font-weight:700;color:var(--mc-tx);border:1px solid var(--mc-bd);border-radius:99px;padding:0 6px;line-height:1.5;background:var(--surface)}
+.mvp-name{font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1.35;margin:0 0 4px;color:var(--text);overflow-wrap:anywhere}
+.mvp-name .wl{color:var(--mc-tx);font-weight:800;border-bottom:1px dotted var(--mc);cursor:pointer}
+.mvp-name .wl:active{opacity:.6}
+.mvp-stat{font-size:13px;font-weight:600;line-height:1.55;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mvp-stat b{font-weight:800;color:var(--mc-tx)}
+.mvp-sub{font-size:12px;line-height:1.55;color:var(--text-2);margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.notice.mvp-note{border-color:var(--mc-bd);border-left:4px solid var(--mc);background:var(--mc-bg)}
 </style>
 </head>
 <body>
@@ -867,6 +909,29 @@ function wl(name){
 function table(head, rows){
   return `<div class="tw"><table class="w"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
+
+/* 공식 MVP 카드 — 종합(골드) / 종목별(역할군 색상) 그룹 분리. 메인 8.1과 어워드 1부가 같은 함수를 쓴다. */
+function mvpCards(){
+  const card = (tone, badge, who, stat, sub, tag) => `<article class="mvp-card tone-${tone}">
+    <div class="mvp-top"><span class="mvp-badge">${badge}</span>${tag ? `<span class="mvp-tag">${tag}</span>` : ''}</div>
+    <div class="mvp-name">${who}</div>
+    <div class="mvp-stat">${stat}</div>
+    ${sub ? `<div class="mvp-sub">${sub}</div>` : ''}
+  </article>`;
+  return `<div class="mvp-block">
+  <div class="mvp-ghead tone-gold"><span class="mvp-ico" aria-hidden="true">👑</span><span class="mvp-gt">종합 MVP</span><span class="mvp-gy">2025 · 2026</span></div>
+  <div class="mvp-grid">
+    ${card('gold', '2025 종합 MVP', wl('여니'), '111판 <b>55.9%</b> · 보정 <b>+5.53%p</b>', '2위 정성 59판 61.0% · 보정 +4.97%p')}
+    ${card('gold', '2026 종합 MVP', wl('거북'), '707판 <b>55.3%</b> · 보정 <b>+3.61%p</b>', '2위 여니 668판 55.2% · 보정 +1.22%p')}
+  </div>
+  <div class="mvp-ghead tone-role"><span class="mvp-ico" aria-hidden="true">⚔️</span><span class="mvp-gt">2026년 종목별 MVP</span></div>
+  <div class="mvp-grid three">
+    ${card('tank', '🛡️ 탱커 MVP', `${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 <b>58.3%</b> · 보정 <b>+1.65%p</b>', '보정 1위 여니 169판 57.4% · +2.02%p', '공동수상')}
+    ${card('dealer', '🔫 딜러 MVP', wl('정성'), '99판 <b>60.6%</b> · 보정 <b>+5.90%p</b>', '보정 2위 거북 +2.00%p · 단순 승률 2위 여니 55.5%')}
+    ${card('healer', '✚ 힐러 MVP', wl('거북'), '429판 <b>55.9%</b> · 보정 <b>+2.53%p</b>', '2위 바움 57판 57.9% · 보정 +1.45%p')}
+  </div>
+</div>`;
+}
 function fold(id, title, inner){
   return `<div class="fold closed" id="${id}">
     <div class="fold-head"><b>${title}</b><button type="button" data-fold="${id}">펼치기</button></div>
@@ -1154,13 +1219,7 @@ function buildGroup(){
   const sec8 = `<h2 class="sec" id="sec-8"><span class="num">8.</span>여담</h2>
   <h3 class="sub" id="sec-8-1"><span class="num">8.1.</span>공식 연도별 MVP</h3>
   <p>유머성 어워드는 ${wl('주정뱅이팀 어워드')} 문서로 따로 빼고, 이 자리에는 <b>공식 MVP</b>만 남겼다. 판수빨을 빼고 맵·공수·팀원·상대 조합을 보정한 <b>순수 기여도</b> 기준이다. 2025년은 ${Y25.g}판(팀 평균 ${Y25.wr}%)으로 표본이 적어 종합만, 2026년은 ${Y26.g}판(팀 평균 ${Y26.wr}%)으로 종합과 역할별을 모두 뽑았다${fn('보정은 맵·공수·팀원·상대 픽의 난이도를 걷어낸 뒤의 승률 기여(%p)를 본다. 표본이 적을수록 팀 평균 쪽으로 당겨지는 보정이 들어가, 판수가 아니라 효율로 줄을 세운다. 세부 기준은 「주정뱅이팀 어워드」 문서 참고.')}.</p>
-  ${table(['부문','수상자','근거 수치'], [
-    ['2025년 종합 MVP', wl('여니'), '111판 55.9% · 보정 +5.53%p<br><span class="small">2위 정성 59판 61.0% · 보정 +4.97%p</span>'],
-    ['2026년 종합 MVP', wl('거북'), '707판 55.3% · 보정 +3.61%p<br><span class="small">2위 여니 668판 55.2% · 보정 +1.22%p</span>'],
-    ['2026년 탱커 MVP', `공동수상 — ${wl('남극')} · ${wl('여니')}`, '남극 175판 58.3% → 보정 +1.65%p<br><span class="small">여니 169판 57.4% → 보정 +2.02%p</span>'],
-    ['2026년 딜러 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p<br><span class="small">2위 거북 보정 +2.00%p · 단순 승률 2위 여니 55.5%</span>'],
-    ['2026년 힐러 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p<br><span class="small">2위 바움 57판 57.9% · 보정 +1.45%p</span>']
-  ].map(r=>`<tr><td><b>${r[0]}</b></td><td class="n small">${r[1]}</td><td class="n small">${r[2]}</td></tr>`))}
+  ${mvpCards()}
   <p>2025년은 단순 승률 1위였던 ${wl('정성')}(61.0%)이 보정 후 ${wl('여니')}(+5.53%p)에게 역전당했다. 2026년 종합은 단순 승률 0.1%p 차(${wl('거북')} 55.3% vs ${wl('여니')} 55.2%)가 보정 후 <b>2.39%p</b> 차로 벌어졌고, 2026년 탱커는 단순 승률 1위(${wl('남극')} 58.3%)와 보정 1위(${wl('여니')} 57.4%)가 갈려 <b>공동 수상</b>이 됐다. ${wl('정성')}은 딜러에서 유일하게 60%대를 찍어 보정 후에도 2위와 차이를 벌렸다. ~~탱커 46.3%와 딜러 60.6%가 같은 사람이다~~</p>
   <p class="small">보정 수치의 세부 기준과 팀원 사기용 <b>명예의 전당</b>은 ${wl('주정뱅이팀 어워드')} 문서에 따로 정리했다.</p>
   <h3 class="sub" id="sec-8-2"><span class="num">8.2.</span>여담 모음</h3>
@@ -1254,26 +1313,26 @@ function buildGroup(){
 </ul>
 
 <h3 class="sub" id="sec-9-3"><span class="num">9.3.</span>100판 단위 흐름</h3>
-${table(['구간','날짜','가상 MMR','티어 구간','직전 대비'], [`<tr><td class="n">100판</td><td class="n small">2025-10-03</td><td class="n">1,774</td><td class="n">실버 중위</td><td class="n green">+74.0</td></tr>`,`<tr><td class="n">200판</td><td class="n small">2026-05-05</td><td class="n">1,988</td><td class="n">실버 상위</td><td class="n green">+214.0</td></tr>`,`<tr><td class="n">300판</td><td class="n small">2026-05-25</td><td class="n">2,106</td><td class="n">골드 하위</td><td class="n green">+118.0</td></tr>`,`<tr><td class="n">400판</td><td class="n small">2026-06-03</td><td class="n">2,350</td><td class="n">골드 상위</td><td class="n green">+244.0</td></tr>`,`<tr><td class="n">500판</td><td class="n small">2026-06-23</td><td class="n">2,336</td><td class="n">골드 상위</td><td class="n red">-14.0</td></tr>`,`<tr><td class="n">600판</td><td class="n small">2026-07-14</td><td class="n">2,892</td><td class="n">플래티넘 상위</td><td class="n green">+556.0</td></tr>`,`<tr><td class="n">700판</td><td class="n small">2026-09-15</td><td class="n">2,868</td><td class="n">플래티넘 상위</td><td class="n red">-24.0</td></tr>`,`<tr><td class="n">800판</td><td class="n small">2026-11-13</td><td class="n">2,882</td><td class="n">플래티넘 상위</td><td class="n green">+14.0</td></tr>`,`<tr><td class="n">858판</td><td class="n small">2026-12-20</td><td class="n">2,880</td><td class="n">플래티넘 상위</td><td class="n red">-2.0</td></tr>`])}
+${table(['구간','날짜','가상 MMR','티어 구간','직전 대비'], [`<tr><td class="n">100판</td><td class="n small">2025-10-03</td><td class="n">1,774</td><td class="n wrap">실버 중위</td><td class="n green">+74.0</td></tr>`,`<tr><td class="n">200판</td><td class="n small">2026-05-05</td><td class="n">1,988</td><td class="n wrap">실버 상위</td><td class="n green">+214.0</td></tr>`,`<tr><td class="n">300판</td><td class="n small">2026-05-25</td><td class="n">2,106</td><td class="n wrap">골드 하위</td><td class="n green">+118.0</td></tr>`,`<tr><td class="n">400판</td><td class="n small">2026-06-03</td><td class="n">2,350</td><td class="n wrap">골드 상위</td><td class="n green">+244.0</td></tr>`,`<tr><td class="n">500판</td><td class="n small">2026-06-23</td><td class="n">2,336</td><td class="n wrap">골드 상위</td><td class="n red">-14.0</td></tr>`,`<tr><td class="n">600판</td><td class="n small">2026-07-14</td><td class="n">2,892</td><td class="n wrap">플래티넘 상위</td><td class="n green">+556.0</td></tr>`,`<tr><td class="n">700판</td><td class="n small">2026-09-15</td><td class="n">2,868</td><td class="n wrap">플래티넘 상위</td><td class="n red">-24.0</td></tr>`,`<tr><td class="n">800판</td><td class="n small">2026-11-13</td><td class="n">2,882</td><td class="n wrap">플래티넘 상위</td><td class="n green">+14.0</td></tr>`,`<tr><td class="n">858판</td><td class="n small">2026-12-20</td><td class="n">2,880</td><td class="n wrap">플래티넘 상위</td><td class="n red">-2.0</td></tr>`])}
 <p class="small">티어 구간은 500점 폭을 3등분해 하위·중위·상위로 적었다. 오버워치 공식 디비전 표기가 아니라 이 문서의 편의 표기다. 가장 크게 오른 100판은 500→600판(+556)이고, 내려간 구간은 400→500판(-14)·600→700판(-24)·800→858판(-2)이다. 534판에 플래티넘을 찍고도 500판 구간에서 이미 2,336까지 밀린 뒤였다는 뜻이다 ~~티어는 올랐는데 구간 성적은 마이너스~~</p>
 
 <h3 class="sub" id="sec-9-4"><span class="num">9.4.</span>티어 구간표 — 지금 어디에 있나</h3>
 ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
-  `<tr><td>실버</td><td class="n">1,500~1,999</td><td class="small">출발(1,700) · 2025-09-21 ~ 2026-05-16</td></tr>`,
-  `<tr><td>골드</td><td class="n">2,000~2,499</td><td class="small">247판(2026-05-16) ~ 533판(2026-06-30) · 287판</td></tr>`,
-  `<tr><td>플래티넘</td><td class="n">2,500~2,999</td><td class="small">534판(2026-06-30) ~ 858판(2026-12-20) · 325판 · 최고 2,962</td></tr>`,
-  `<tr><td>다이아</td><td class="n">3,000~3,499</td><td class="small">없음 — 최고점이 3,000에 38점 못 미쳤다</td></tr>`])}
+  `<tr><td>실버</td><td class="n">1,500~1,999</td><td class="small wrap">출발(1,700) · 2025-09-21 ~ 2026-05-16</td></tr>`,
+  `<tr><td>골드</td><td class="n">2,000~2,499</td><td class="small wrap">247판(2026-05-16) ~ 533판(2026-06-30) · 287판</td></tr>`,
+  `<tr><td>플래티넘</td><td class="n">2,500~2,999</td><td class="small wrap">534판(2026-06-30) ~ 858판(2026-12-20) · 325판 · 최고 2,962</td></tr>`,
+  `<tr><td>다이아</td><td class="n">3,000~3,499</td><td class="small wrap">없음 — 최고점이 3,000에 38점 못 미쳤다</td></tr>`])}
 <p>858판 최종 <b>2,880점</b>은 플래티넘(2,500~2,999) 구간의 <b>상위</b>(2,834~2,999)다. 다이아까지 120점 남았고, 최고점 기준으로도 38점이 모자랐다 ~~한 끗 차이로 문 앞에서 858판을 다 썼다~~</p>
 
 <h3 class="sub" id="sec-9-5"><span class="num">9.5.</span>골드 3에서 시작했다면</h3>
 <p>같은 858판을 골드 3(2,100)에서 출발시키면 도착점이 400점 통째로 밀린다. 2026-12-15 유튜브 10편에서 두 선을 같이 그린 이유다.</p>
 ${table(['항목','실버 출발 (1,700)','골드 출발 (2,100)','차이'], [
   `<tr><td>출발</td><td class="n">1,700</td><td class="n">2,100</td><td class="n">+400</td></tr>`,
-  `<tr><td>골드 진입</td><td class="n">247판 <span class="small">(2026-05-16)</span></td><td class="small">출발부터 골드</td><td class="n">—</td></tr>`,
-  `<tr><td>플래티넘 진입</td><td class="n">534판 <span class="small">(2026-06-30)</span></td><td class="n">280판 <span class="small">(2026-05-17)</span></td><td class="n">-254판</td></tr>`,
-  `<tr><td>다이아 진입</td><td class="small">없음</td><td class="n">549판 <span class="small">(2026-07-01)</span></td><td class="n">—</td></tr>`,
-  `<tr><td>최고점</td><td class="n">2,962 <span class="small">(749판)</span></td><td class="n">3,362 <span class="small">(749판)</span></td><td class="n">+400</td></tr>`,
-  `<tr><td>858판 최종</td><td class="n">2,880 <span class="small">플래티넘 상위</span></td><td class="n">3,280 <span class="small">다이아 중위</span></td><td class="n">+400</td></tr>`])}
+  `<tr><td>골드 진입</td><td class="n wrap">247판 <span class="small wrap">(2026-05-16)</span></td><td class="small wrap">출발부터 골드</td><td class="n">—</td></tr>`,
+  `<tr><td>플래티넘 진입</td><td class="n wrap">534판 <span class="small wrap">(2026-06-30)</span></td><td class="n wrap">280판 <span class="small wrap">(2026-05-17)</span></td><td class="n">-254판</td></tr>`,
+  `<tr><td>다이아 진입</td><td class="small wrap">없음</td><td class="n wrap">549판 <span class="small wrap">(2026-07-01)</span></td><td class="n">—</td></tr>`,
+  `<tr><td>최고점</td><td class="n wrap">2,962 <span class="small wrap">(749판)</span></td><td class="n wrap">3,362 <span class="small wrap">(749판)</span></td><td class="n">+400</td></tr>`,
+  `<tr><td>858판 최종</td><td class="n wrap">2,880 <span class="small wrap">플래티넘 상위</span></td><td class="n wrap">3,280 <span class="small wrap">다이아 중위</span></td><td class="n">+400</td></tr>`])}
 <p class="small">두 선 모두 최고점을 같은 <b>749판(2026-10-10)</b>에서 찍는다. 출발점만 옮겨도 그래프 모양은 그대로고 높이만 달라진다는 뜻이다. ~~인생의 정점은 같이 오고, 높이만 다르다~~</p>
 
 <h3 class="sub" id="sec-9-6"><span class="num">9.6.</span>상대를 2,500으로 고정하면</h3>
@@ -1830,7 +1889,7 @@ function buildGuestPerson(name){
 
   const sec2 = `<h2 class="sec" id="e2"><span class="num">2.</span>출전한 날</h2>
   <p>출전일은 <b>${agg.dayCount}일</b>이다. 그 ${agg.dayCount}일 동안 ${agg.g}판을 뛰었으니 하루 평균 ${agg.avgPerDay}판이다.</p>
-  ${table(['날짜','요일','판','승','승률','동반 인원','그날 특이'], agg.days.map(d=>`<tr><td class="n">${d.d}</td><td class="n">${d.dow}</td><td class="n">${d.g}</td><td class="n">${d.w}</td><td class="n ${wrCls(d.wr)}">${d.wr}%</td><td class="n small wrap">${d.maxG > 1 ? '2명' : '1명'}</td><td class="n small wrap">${dayNote(d)}</td></tr>`))}
+  ${table(['날짜','요일','판','승','승률','동반 인원','그날 특이'], agg.days.map(d=>`<tr><td class="n">${d.d}</td><td class="n">${d.dow}</td><td class="n">${d.g}</td><td class="n">${d.w}</td><td class="n ${wrCls(d.wr)}">${d.wr}%</td><td class="n small">${d.maxG > 1 ? '2명' : '1명'}</td><td class="n small wrap">${dayNote(d)}</td></tr>`))}
   <p>${ex.dayNote || ''}${ex.fn && ex.fn[1] ? fn(ex.fn[1]) : ''}</p>
   <p class="small">동반 인원은 그날 이 사람 외에 원본에 함께 적힌 용병이다. 팀 인원(5인·6인)은 '그날 특이' 열에 따로 적었다.</p>`;
 
@@ -1909,36 +1968,30 @@ function buildAwards(){
   <p>유머성 호칭이나 과장은 상 이름에서만 허용하고, 근거 수치는 실제 기록 그대로다. 팀 전체가 함께 빠지는 흐름(연패 때 특정 픽이 다 같이 느는 현상 같은 것)은 개인 상으로 만들지 않았다${fn(`명예의 전당은 10부작 10편(주정뱅이 어워드)의 “전원이 긍정적인 상을 적어도 하나씩” 기획을 이어받되, 유머성·억지 호칭과 팀 전체 흐름 편승은 걷어냈다.`)}.</p>
   <p class="small">문서 상단의 ${wl('주정뱅이팀')} 문서에는 공식 MVP 요약만 두고, 전체 기준과 명예의 전당은 이 문서로 분리했다.</p>`;
 
-  const card = (title, who, stat, desc) => `<div class="notice"><b>${title} · ${who}</b><br>${stat}<br><span class="small">${desc}</span></div>`;
+  const card = (title, who, stat, desc, tone) => `<div class="notice${tone ? ` mvp-note tone-${tone}` : ''}"><b>${title} · ${who}</b><br>${stat}<br><span class="small">${desc}</span></div>`;
 
   const sec2 = `<h2 class="sec" id="a2"><span class="num">2.</span>공식 연도별 MVP</h2>
   <p>2025년은 <b>118판</b>(팀 평균 54.2%)으로 표본이 적어 <b>종합 MVP만</b>, 2026년은 <b>740판</b>(팀 평균 55.0%)으로 <b>종합 MVP와 역할별 MVP</b>를 모두 뽑는다. 해가 바뀌면 멤버 구성과 출전 수가 달라져, 한 덩어리로 묶으면 한 해만 뛴 사람의 활약이 묻히기 때문이다.</p>
-  ${table(['부문','수상자','근거 수치'], [
-    ['2025년 종합 MVP', wl('여니'), '111판 55.9% · 보정 +5.53%p <span class="small">(2위 정성 59판 61.0% · +4.97%p)</span>'],
-    ['2026년 종합 MVP', wl('거북'), '707판 55.3% · 보정 +3.61%p <span class="small">(2위 여니 668판 55.2% · +1.22%p)</span>'],
-    ['2026년 탱커 MVP', `공동수상 — ${wl('남극')} · ${wl('여니')}`, '단순 승률 1위 남극 175판 58.3% · 보정 1위 여니 169판 57.4%(+2.02%p, 남극 +1.65%p)'],
-    ['2026년 딜러 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p <span class="small">(2위 거북 +2.00%p, 단순 승률 2위 여니 55.5%)</span>'],
-    ['2026년 힐러 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p <span class="small">(2위 바움 57판 57.9% · +1.45%p)</span>']
-  ].map(r=>`<tr><td><b>${r[0]}</b></td><td class="n small">${r[1]}</td><td class="n small">${r[2]}</td></tr>`))}
+  ${mvpCards()}
 
   <h3 class="sub" id="a2-1"><span class="num">2.1.</span>2025년 종합 MVP — ${wl('여니')}</h3>
-  ${card('2025년 종합 MVP', wl('여니'), '111판 55.9% · 보정 +5.53%p', '2위 정성 59판 61.0% · 보정 +4.97%p')}
+  ${card('2025년 종합 MVP', wl('여니'), '111판 55.9% · 보정 +5.53%p', '2위 정성 59판 61.0% · 보정 +4.97%p', 'gold')}
   <p>단순 승률만 보면 정성(59판 61.0%)이 1위였고 여니는 55.9%로 뒤졌다. 그런데 판수빨을 빼고 맵·공수·팀원·상대 조합을 보정하자 <b>여니 +5.53%p</b>, 정성 <b>+4.97%p</b>로 순서가 뒤집혔다. 0.56%p 차, 여니가 111판을 뛰며 2025년 팀 평균(54.2%) 위를 지켜낸 값이다. ~~61%로 1위인 줄 알았는데 보정표가 서류를 다시 썼다~~</p>
 
   <h3 class="sub" id="a2-2"><span class="num">2.2.</span>2026년 종합 MVP — ${wl('거북')}</h3>
-  ${card('2026년 종합 MVP', wl('거북'), '707판 55.3% · 보정 +3.61%p', '2위 여니 668판 55.2% · 보정 +1.22%p')}
+  ${card('2026년 종합 MVP', wl('거북'), '707판 55.3% · 보정 +3.61%p', '2위 여니 668판 55.2% · 보정 +1.22%p', 'gold')}
   <p>단순 승률은 거북 55.3%, 여니 55.2%로 <b>0.1%p 차</b>였다. 보정 후에는 <b>거북 +3.61%p</b>, 여니 <b>+1.22%p</b>로 차이가 <b>2.39%p</b>까지 벌어졌다. 740판을 뛴 2026년 팀에서 707판에 출전해 팀 평균(55.0%)을 넘겼다. ~~1·2위 차가 0.1%p에서 2.39%p로 커졌다~~${fn('단순 승률 기준 1·2위 차이는 0.1%p였다. 858판 보정 기준에서는 2.39%p 차다.')}</p>
 
   <h3 class="sub" id="a2-3"><span class="num">2.3.</span>2026년 탱커 MVP — 공동수상 ${wl('남극')} · ${wl('여니')}</h3>
-  ${card('2026년 탱커 MVP (공동)', `${wl('남극')} · ${wl('여니')}`, '남극 175판 58.3% (보정 +1.65%p) · 여니 169판 57.4% (보정 +2.02%p)', '단순 승률 1위 남극 · 보정 1위 여니')}
+  ${card('2026년 탱커 MVP (공동)', `${wl('남극')} · ${wl('여니')}`, '남극 175판 58.3% (보정 +1.65%p) · 여니 169판 57.4% (보정 +2.02%p)', '단순 승률 1위 남극 · 보정 1위 여니', 'tank')}
   <p>단순 승률 1위는 <b>남극(175판 58.3%)</b>, 보정 1위는 <b>여니(169판 57.4%, +2.02%p)</b>다. 남극의 보정은 +1.65%p로 0.37%p 차. 어느 한쪽만 주면 논쟁이 길어질 표본이라 둘 다 받았다. ~~공동수상은 둘 다 화를 안 낼 수 있는 유일한 해법이다~~</p>
 
   <h3 class="sub" id="a2-4"><span class="num">2.4.</span>2026년 딜러 MVP — ${wl('정성')}</h3>
-  ${card('2026년 딜러 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p', '2위 거북 보정 +2.00%p · 단순 승률 2위 여니 55.5%')}
+  ${card('2026년 딜러 MVP', wl('정성'), '99판 60.6% · 보정 +5.90%p', '2위 거북 보정 +2.00%p · 단순 승률 2위 여니 55.5%', 'dealer')}
   <p>99판 60.6%로 <b>여섯 중 유일한 60%대</b>다. 단순 승률 2위 여니(283판 55.5%)와 5.1%p 차, 보정 2위 거북(+2.00%p)과는 3.90%p 차다. 2026년 탱커로는 67판 46.3%로 6명 중 최하위였던 사람이 딜러로 오면 이렇게 된다. ~~탱커 기록은 차마 상으로 못 줬다~~</p>
 
   <h3 class="sub" id="a2-5"><span class="num">2.5.</span>2026년 힐러 MVP — ${wl('거북')}</h3>
-  ${card('2026년 힐러 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p', '2위 바움 57판 57.9% · 보정 +1.45%p')}
+  ${card('2026년 힐러 MVP', wl('거북'), '429판 55.9% · 보정 +2.53%p', '2위 바움 57판 57.9% · 보정 +1.45%p', 'healer')}
   <p>단순 승률 1위는 바움(57판 57.9%)이었다. 다만 57판은 표본이 적어 보정에서 팀 평균 쪽으로 당겨졌고, 429판을 뛴 거북(+2.53%p)이 바움(+1.45%p)을 앞섰다. 힐러 429판은 팀 내 최다. ~~판수빨을 빼도 이기고, 빼지 않아도 이긴다~~</p>
 
   <h3 class="sub" id="a2-6"><span class="num">2.6.</span>선정 기준</h3>

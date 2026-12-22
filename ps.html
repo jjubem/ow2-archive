@@ -252,6 +252,99 @@
   }
   .sitenav a.cur { background: rgba(56,189,248,0.14); border-color: var(--ps-cyan); color: var(--ps-cyan); }
   .sitenav a:active { transform: scale(0.97); }
+
+  /* ── 📊 스탯 (20판) ── */
+  .mode-tabs { flex-wrap: wrap; }
+  @media (max-width: 480px) {
+    #modeTabs .mode-tab { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 12px; padding: 9px 4px; }
+    #modeTabs .mode-tab[data-m="stats"] { flex: 1 1 100%; }
+  }
+  .r-돌격 { background: #38bdf8; }
+  .r-공격 { background: #f87171; }
+  .r-지원 { background: #34d399; }
+  .stats-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
+    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: var(--ps-cyan);
+    white-space: nowrap;
+  }
+  .stat-note { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .cmp-table th {
+    padding: 8px 6px; font-size: 10.5px; font-weight: 700; color: var(--muted);
+    background: #101624; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .cmp-table td { padding: 8px 6px; border-bottom: 1px solid rgba(148,163,184,0.08); vertical-align: middle; }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table .r { text-align: right; }
+  .cmp-table .c { text-align: center; }
+  .cmp-label { font-weight: 700; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .cmp-cell { display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 0; }
+  .cmp-val { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 17px; line-height: 1; white-space: nowrap; }
+  .cmp-val.ally { color: #7dd3fc; }
+  .cmp-val.enemy { color: #fda4af; }
+  .cmp-bar { flex: 1 1 24px; min-width: 20px; max-width: 64px; height: 5px; border-radius: 99px; background: #0b0f19; overflow: hidden; }
+  .cmp-bar > i { display: block; height: 100%; border-radius: 99px; }
+  .cmp-bar.ally > i { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+  .cmp-bar.enemy > i { background: linear-gradient(90deg, #e11d48, #fb7185); }
+  .cmp-delta {
+    display: inline-block; min-width: 52px; text-align: center; padding: 3px 5px; border-radius: 6px;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 13.5px; white-space: nowrap;
+  }
+  .cmp-delta.good { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+  .cmp-delta.bad { background: rgba(244,63,94,0.14); color: #fb7185; border: 1px solid rgba(244,63,94,0.4); }
+  .cmp-delta.even { background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid var(--border); }
+  .st-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .st-table { min-width: 600px; }
+  .st-table th { cursor: pointer; }
+  .st-table tbody tr { cursor: default; }
+  .st-table th:first-child, .st-table td:first-child {
+    position: sticky; left: 0; z-index: 2; background: var(--surface);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  .st-table thead th:first-child { background: #101624; z-index: 3; }
+  .st-table tbody tr:hover td:first-child { background: var(--surface-hover); }
+  .st-sub { font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; font-weight: 500; }
+  .st-baseline td { background: rgba(244,63,94,0.06); border-top: 1px dashed rgba(244,63,94,0.35); }
+  .st-baseline td:first-child { background: #171a26; }
+  .st-table .num { font-size: 13.5px; }
+  .sb-item { border-bottom: 1px solid var(--border); }
+  .sb-item:last-child { border-bottom: none; }
+  .sb-head {
+    width: 100%; display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+    background: transparent; border: none; color: var(--text); font-family: inherit;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; touch-action: manipulation;
+  }
+  .sb-head:active { background: var(--surface-hover); }
+  .sb-id { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 13.5px; color: var(--ps-cyan); letter-spacing: 0.3px; flex-shrink: 0; }
+  .tag-res { display: inline-block; min-width: 25px; text-align: center; font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; color: #fff; flex-shrink: 0; }
+  .tag-res.win { background: linear-gradient(135deg, #059669, #10b981); }
+  .tag-res.lose { background: linear-gradient(135deg, #be123c, #f43f5e); }
+  .sb-map { font-weight: 800; font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-meta { margin-left: auto; font-size: 10px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .sb-caret { color: var(--muted); transition: transform 0.15s; font-size: 11px; flex-shrink: 0; }
+  .sb-item.open .sb-caret { transform: rotate(180deg); }
+  .sb-body { display: none; padding: 2px 10px 12px; }
+  .sb-item.open .sb-body { display: block; }
+  .sb-team { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 8px; background: #0e1422; }
+  .sb-team.ally { border-left: 3px solid var(--ps-cyan); }
+  .sb-team.enemy { border-left: 3px solid #f43f5e; }
+  .sb-team-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #101624; font-size: 11px; font-weight: 800; }
+  .sb-team.ally .sb-team-head b { color: #7dd3fc; }
+  .sb-team.enemy .sb-team-head b { color: #fda4af; }
+  .sb-team-head span { color: var(--muted); font-size: 10px; font-weight: 600; }
+  .sb-player { padding: 7px 10px 8px; border-top: 1px solid rgba(148,163,184,0.08); }
+  .sb-p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .sb-p-who { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+  .sb-nick { color: var(--muted); font-size: 10.5px; margin-left: 5px; }
+  .sb-hero { font-size: 11px; font-weight: 800; background: var(--surface-2); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+  .sb-p-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+  .sb-p-stats span { background: rgba(11,15,25,0.55); border: 1px solid rgba(148,163,184,0.08); border-radius: 6px; padding: 3px 1px; text-align: center; min-width: 0; }
+  .sb-p-stats i { display: block; font-style: normal; font-size: 9px; color: var(--muted); font-weight: 700; line-height: 1.25; }
+  .sb-p-stats b { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+  .sb-total { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 3px; padding: 6px 10px; background: #101624; border-top: 1px solid var(--border); font-size: 9.5px; font-weight: 800; color: var(--muted); }
+  .sb-total .sb-p-stats span { background: transparent; border: none; padding: 1px 0; }
+  .sb-total .sb-p-stats b { color: var(--text); font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -285,8 +378,9 @@
   <div class="mode-tabs" id="modeTabs">
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
     <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
+    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 스탯 (20판)</button>
   </div>
-  <div class="filter-bar">
+  <div class="filter-bar" id="tierFilterBar">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div class="chips" id="periodChips"></div>
       <div class="chips" id="roleChips"></div>
@@ -329,6 +423,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="stats20.js"></script>
 <script>
 const SEED = window.OW2_SEED;
 // 전적·영웅 표는 localStorage에서 다시 읽어 갈 수 있게 let으로 둔다 (archive.html에서 고치고 뒤로가기/탭 복귀해도 반영)
@@ -1138,6 +1233,367 @@ function renderMemberHeroDetail(key, ms, mhRows) {
   `;
 }
 
+// ══ 📊 스탯 (20판) — m839~m858 · 200행 (stats20.js) ═══════════════════════════
+// data.js(838판)와 분리된 별도 파일. 판이 늘면 work/ow2-stats/build_stats20.py로 stats20.js만 다시 만든다.
+const STATS_META = Object.assign({
+  label: "m839~m858 · 20판", from: "m839", to: "m858", matches: 20, rows: 200,
+  wins: 11, losses: 9, unit: "판당 평균"
+}, window.OW2_STATS_META || {});
+const STATS_ROWS = (Array.isArray(window.OW2_STATS_ROWS) ? window.OW2_STATS_ROWS : []).map(function(r){
+  const o = Object.assign({}, r);
+  o.k = Number(r.k) || 0; o.d = Number(r.d) || 0; o.a = Number(r.a) || 0;
+  o.dmg = Number(r.dmg) || 0; o.heal = Number(r.heal) || 0; o.mit = Number(r.mit) || 0;
+  o.kda = (o.k + o.a) / Math.max(1, o.d); // 죽음 0인 판은 ÷1 (각주에 명시)
+  return o;
+});
+const STATS_ROLES = ["전체", "돌격", "공격", "지원"];
+const STAT_CMP = [
+  { key: "k", label: "처치", digits: 1, higher: true },
+  { key: "d", label: "죽음", digits: 1, higher: false },
+  { key: "a", label: "도움", digits: 1, higher: true },
+  { key: "kda", label: "KDA", digits: 2, higher: true },
+  { key: "dmg", label: "피해", digits: 1, higher: true },
+  { key: "heal", label: "치유", digits: 1, higher: true },
+  { key: "mit", label: "경감", digits: 1, higher: true }
+];
+const STAT_M_COLS = [
+  { key: "g", label: "판수", digits: 0 },
+  { key: "kda", label: "KDA", digits: 2 },
+  { key: "k", label: "처치", digits: 1 },
+  { key: "d", label: "죽음", digits: 1 },
+  { key: "a", label: "도움", digits: 1 },
+  { key: "dmg", label: "피해", digits: 1 },
+  { key: "heal", label: "치유", digits: 1 },
+  { key: "mit", label: "경감", digits: 1 }
+];
+const STAT_H_COLS = [
+  { key: "g", label: "판수", digits: 0 },
+  { key: "wr", label: "승률", digits: 1, pct: true },
+  { key: "kda", label: "KDA", digits: 2 },
+  { key: "k", label: "처치", digits: 1 },
+  { key: "d", label: "죽음", digits: 1 },
+  { key: "a", label: "도움", digits: 1 },
+  { key: "dmg", label: "피해", digits: 1 },
+  { key: "heal", label: "치유", digits: 1 },
+  { key: "mit", label: "경감", digits: 1 }
+];
+let stRole = "전체";
+let stHeroScope = "ally"; // ally | enemy | all
+let stMemberSort = { key: "", dir: -1 };
+let stHeroSort = { key: "g", dir: -1 };
+const stSbOpen = new Set();
+
+function stFmt(v, digits){
+  const n = Number(v);
+  return (isFinite(n) ? n : 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+function stInt(v){ return Math.round(Number(v) || 0).toLocaleString("en-US"); }
+function stTeamWin(r){ return r.side === "ally" ? r.result === "승" : r.result === "패"; }
+
+// 행 묶음의 판당 평균(=행 1개 = 선수 1명의 1판). KDA는 경기별 KDA의 평균.
+function stAgg(rows){
+  const n = rows.length;
+  if (!n) return { g: 0, w: 0, k: 0, d: 0, a: 0, kda: 0, dmg: 0, heal: 0, mit: 0, wr: 0 };
+  let k = 0, d = 0, a = 0, dmg = 0, heal = 0, mit = 0, kda = 0, w = 0;
+  for (const r of rows) {
+    k += r.k; d += r.d; a += r.a; dmg += r.dmg; heal += r.heal; mit += r.mit;
+    kda += r.kda;
+    if (stTeamWin(r)) w += 1;
+  }
+  return { g: n, w: w, k: k / n, d: d / n, a: a / n, kda: kda / n, dmg: dmg / n, heal: heal / n, mit: mit / n, wr: w / n * 100 };
+}
+
+window.setStRole = function(r){ stRole = r; render(); };
+window.setStHeroScope = function(s){ stHeroScope = s; render(); };
+window.setStMemberSort = function(k){
+  if (stMemberSort.key === k) stMemberSort = { key: k, dir: -stMemberSort.dir };
+  else stMemberSort = { key: k, dir: -1 };
+  render();
+};
+window.setStHeroSort = function(k){
+  if (stHeroSort.key === k) stHeroSort = { key: k, dir: -stHeroSort.dir };
+  else stHeroSort = { key: k, dir: -1 };
+  render();
+};
+window.toggleSb = function(id){
+  const el = document.getElementById("sb-" + id);
+  if (!el) return;
+  const open = el.classList.toggle("open");
+  if (open) stSbOpen.add(id); else stSbOpen.delete(id);
+  const h = el.querySelector(".sb-head");
+  if (h) h.setAttribute("aria-expanded", open ? "true" : "false");
+};
+
+function renderStatsCompare(ally, enemy){
+  const rowsHtml = STAT_CMP.map(m => {
+    // 표에 보이는 반올림 값끼리 빼서 ‘보이는 숫자 - 격차’가 서로 어긋나지 않게 한다
+    const avTxt = stFmt(ally[m.key], m.digits), evTxt = stFmt(enemy[m.key], m.digits);
+    const av = Number(avTxt.replace(/,/g, "")), ev = Number(evTxt.replace(/,/g, ""));
+    const d = av - ev;
+    const mx = Math.max(Math.abs(av), Math.abs(ev), 1e-9);
+    const aw = Math.max(2, Math.min(100, Math.abs(av) / mx * 100));
+    const ew = Math.max(2, Math.min(100, Math.abs(ev) / mx * 100));
+    const eps = m.digits === 1 ? 0.05 : 0.005;
+    let cls = "even", txt = stFmt(0, m.digits);
+    if (Math.abs(d) >= eps - 1e-9) {
+      txt = (d > 0 ? "+" : "-") + stFmt(Math.abs(d), m.digits);
+      cls = (m.higher ? d > 0 : d < 0) ? "good" : "bad";
+    }
+    return `<tr>
+      <td class="cmp-label">${m.label}</td>
+      <td class="r"><div class="cmp-cell"><div class="cmp-bar ally"><i style="width:${aw.toFixed(1)}%"></i></div><span class="cmp-val ally">${avTxt}</span></div></td>
+      <td class="c"><span class="cmp-delta ${cls}">${txt}</span></td>
+      <td class="r"><div class="cmp-cell"><div class="cmp-bar enemy"><i style="width:${ew.toFixed(1)}%"></i></div><span class="cmp-val enemy">${evTxt}</span></div></td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⚔️ 우리 팀 vs 상대 팀 <span style="font-size:11px;color:var(--muted);font-weight:500">(${stRole} · 선수 1인 판당 평균)</span></h2>
+        <span style="font-size:11px;color:var(--muted)">우리 ${ally.g}행 · 상대 ${enemy.g}행</span>
+      </div>
+      <table class="cmp-table">
+        <thead><tr><th>지표</th><th class="r">우리 팀</th><th class="c">격차</th><th class="r">상대 팀</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
+        격차 = 우리 팀 − 상대 팀(표에 보이는 반올림 값 기준) · <span style="color:#34d399;font-weight:700">초록 = 우리 우세</span> / <span style="color:#fb7185;font-weight:700">빨강 = 상대 우세</span>. 죽음은 적을수록 좋아서 색을 반전했어. 막대는 두 팀 중 큰 쪽을 100%로 본 상대 길이야.
+      </div>
+    </div>`;
+}
+
+function renderStatsMembers(allyF, enemyF){
+  const whoKeys = [];
+  for (const r of allyF) if (!whoKeys.includes(r.who)) whoKeys.push(r.who);
+  const rosterIdx = who => {
+    const i = SEED.members.findIndex(m => m.id === who || m.label === who);
+    return i >= 0 ? i : 50;
+  };
+  whoKeys.sort((a, b) => rosterIdx(a) - rosterIdx(b));
+  const memberRows = whoKeys.map(who => {
+    const rr = allyF.filter(r => r.who === who);
+    const a = stAgg(rr);
+    const hc = {};
+    for (const r of rr) hc[r.hero] = (hc[r.hero] || 0) + 1;
+    const topHeroes = Object.entries(hc).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "ko"))
+      .slice(0, 2).map(([h, g]) => `${h} ${g}판`).join(" · ");
+    const isGuest = who.indexOf("게스트") === 0;
+    return { who: who, agg: a, sub: (isGuest ? "용병 · " : "") + topHeroes, guest: isGuest };
+  });
+  const s = stMemberSort;
+  if (s.key) {
+    memberRows.sort((a, b) => (a.agg[s.key] - b.agg[s.key]) * s.dir || b.agg.g - a.agg.g);
+  }
+  const enemyAgg = stAgg(enemyF);
+  const arrow = k => s.key === k ? (s.dir < 0 ? " ▼" : " ▲") : "";
+  const cellVal = (a, c) => {
+    if (!a.g) return c.digits === 2 ? "0.00" : c.digits === 1 ? "0.0" : "0";
+    return stFmt(a[c.key], c.digits);
+  };
+  const rowHtml = x => `
+    <tr>
+      <td><b>${esc(x.who)}</b><div class="st-sub">${esc(x.sub || "-")}</div></td>
+      ${STAT_M_COLS.map(c => {
+        const v = cellVal(x.agg, c);
+        const color = c.key === "kda" ? "color:var(--ps-cyan)" : c.key === "d" ? "color:#fda4af" : "";
+        return `<td class="r num" style="${color}">${v}</td>`;
+      }).join("")}
+    </tr>`;
+  const baseRow = `
+    <tr class="st-baseline">
+      <td><b style="color:#fda4af">상대 평균</b><div class="st-sub">상대 5명 · 선수 1인 평균</div></td>
+      ${STAT_M_COLS.map(c => {
+        const v = cellVal(enemyAgg, c);
+        const color = c.key === "kda" ? "color:#fda4af" : "color:var(--muted)";
+        return `<td class="r num" style="${color}">${v}</td>`;
+      }).join("")}
+    </tr>`;
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h2>👥 멤버별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(헤더 누르면 정렬 · ${stRole} · 판당 평균)</span></h2>
+        <span style="font-size:11px;color:var(--muted)">우리 ${memberRows.length}명 + 상대 평균</span>
+      </div>
+      <div class="st-scroll">
+        <table class="ps-table st-table">
+          <thead>
+            <tr>
+              <th>멤버</th>
+              ${STAT_M_COLS.map(c => `<th class="r" onclick="setStMemberSort('${c.key}')">${c.label}${arrow(c.key)}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${memberRows.map(rowHtml).join("") || `<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:16px">해당 역할 기록 없음</td></tr>`}
+            ${baseRow}
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
+        구분 기준 자동 집계(기록 있는 멤버만) · 게스트(x)는 용병 슬롯 · 맨 아래 <b style="color:#fda4af">상대 평균</b>은 기준선 행이라 정렬에서 고정. 죽음 0인 판은 KDA ÷1 처리.
+      </div>
+    </div>`;
+}
+
+function renderStatsHeroes(roleRows){
+  const scoped = roleRows.filter(r => stHeroScope === "all" ? true : r.side === stHeroScope);
+  const map = new Map();
+  for (const r of scoped) {
+    if (!map.has(r.hero)) map.set(r.hero, []);
+    map.get(r.hero).push(r);
+  }
+  const rows = [...map.entries()].map(([hero, rr]) => Object.assign({ hero: hero, role: rr[0].role }, stAgg(rr)));
+  const s = stHeroSort;
+  rows.sort((a, b) => {
+    if (s.key === "g" && s.dir < 0) return b.g - a.g || b.kda - a.kda || a.hero.localeCompare(b.hero, "ko");
+    return (a[s.key] - b[s.key]) * s.dir || b.g - a.g || a.hero.localeCompare(b.hero, "ko");
+  });
+  const arrow = k => s.key === k ? (s.dir < 0 ? " ▼" : " ▲") : "";
+  const wrCls = v => v >= 58 ? "wr-hi" : v < 48 ? "wr-lo" : "wr-mid";
+  const scopes = [["ally", "우리 팀"], ["enemy", "상대 팀"], ["all", "전체"]];
+  const scopeNote = stHeroScope === "enemy"
+    ? "상대 팀 기준 승률 = 상대가 이긴 판(우리 패배)의 비율이야."
+    : stHeroScope === "all" ? "전체는 우리·상대 행을 모두 합쳐 각 행의 팀 승리 여부로 승률을 계산했어." : "우리 팀 기준 승률이야.";
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🦸 영웅별 스탯 <span style="font-size:11px;color:var(--muted);font-weight:500">(최종영웅 · ${stRole} · 판당 평균)</span></h2>
+        <div class="chips" id="stHeroScopeChips">
+          ${scopes.map(([k, lbl]) => `<button class="chip ${stHeroScope === k ? 'active' : ''}" onclick="setStHeroScope('${k}')">${lbl}</button>`).join("")}
+        </div>
+      </div>
+      <div class="st-scroll">
+        <table class="ps-table st-table">
+          <thead>
+            <tr>
+              <th>영웅</th>
+              ${STAT_H_COLS.map(c => `<th class="r" onclick="setStHeroSort('${c.key}')">${c.label}${arrow(c.key)}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b><div class="st-sub">${r.role} · ${r.g}판</div></td>
+                ${STAT_H_COLS.map(c => {
+                  if (c.pct) return `<td class="r num ${wrCls(r.wr)}">${stFmt(r.wr, 1)}%</td>`;
+                  const color = c.key === "kda" ? "color:var(--ps-cyan)" : c.key === "d" ? "color:#fda4af" : "";
+                  return `<td class="r num" style="${color}">${stFmt(r[c.key], c.digits)}</td>`;
+                }).join("")}
+              </tr>`).join("") || `<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:16px">기록 없음</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-note" style="padding:8px 12px;border-top:1px solid var(--border);background:#101624">
+        ${rows.length}개 영웅 · ${scopeNote} 판수가 적은 영웅은 한 판에 크게 흔들리니 표본(판수)을 같이 봐.
+      </div>
+    </div>`;
+}
+
+function sbStatCellsHtml(v){
+  return `<span><i>K</i><b>${stInt(v.k)}</b></span><span><i>D</i><b>${stInt(v.d)}</b></span><span><i>A</i><b>${stInt(v.a)}</b></span>`
+    + `<span><i>피해</i><b>${stInt(v.dmg)}</b></span><span><i>치유</i><b>${stInt(v.heal)}</b></span><span><i>경감</i><b>${stInt(v.mit)}</b></span>`;
+}
+
+function sbTeamBlock(side, rows){
+  const tot = rows.reduce((o, r) => ({ k: o.k + r.k, d: o.d + r.d, a: o.a + r.a, dmg: o.dmg + r.dmg, heal: o.heal + r.heal, mit: o.mit + r.mit }), { k: 0, d: 0, a: 0, dmg: 0, heal: 0, mit: 0 });
+  const players = rows.map(r => {
+    const who = side === "ally"
+      ? `<span class="role-dot r-${r.role}"></span><b>${esc(r.who)}</b><span class="sb-nick">${esc(r.nick)}</span>`
+      : `<span class="role-dot r-${r.role}"></span><b>${esc(r.nick)}</b>`;
+    return `
+      <div class="sb-player">
+        <div class="sb-p-top">
+          <div class="sb-p-who">${who}</div>
+          <span class="sb-hero">${esc(r.hero)}</span>
+        </div>
+        <div class="sb-p-stats">${sbStatCellsHtml(r)}</div>
+      </div>`;
+  }).join("");
+  return `
+    <div class="sb-team ${side}">
+      <div class="sb-team-head"><b>${side === "ally" ? "🟦 우리 팀" : "🟥 상대 팀"}</b><span>${rows.length}명 · ${esc(rows[0].role)} 포함</span></div>
+      ${players}
+      <div class="sb-total"><span>합계</span><div class="sb-p-stats">${sbStatCellsHtml(tot)}</div></div>
+    </div>`;
+}
+
+function renderStatsScoreboard(){
+  const ids = [];
+  const byId = new Map();
+  for (const r of STATS_ROWS) {
+    if (!byId.has(r.id)) { byId.set(r.id, []); ids.push(r.id); }
+    byId.get(r.id).push(r);
+  }
+  const items = ids.map(id => {
+    const rs = byId.get(id);
+    const top = rs[0];
+    const ally = rs.filter(r => r.side === "ally");
+    const enemy = rs.filter(r => r.side === "enemy");
+    const open = stSbOpen.has(id);
+    return `
+      <div class="sb-item${open ? " open" : ""}" id="sb-${esc(id)}">
+        <button class="sb-head" onclick="toggleSb('${jsq(id)}')" aria-expanded="${open ? "true" : "false"}">
+          <span class="sb-id">${esc(id)}</span>
+          <span class="tag-res ${top.result === "승" ? "win" : "lose"}">${esc(top.result)}</span>
+          <span class="sb-map">${esc(top.map)}</span>
+          <span class="sb-meta">${esc(top.mode)} · ${esc(top.date)}</span>
+          <span class="sb-caret">▼</span>
+        </button>
+        <div class="sb-body">
+          ${sbTeamBlock("ally", ally)}
+          ${sbTeamBlock("enemy", enemy)}
+        </div>
+      </div>`;
+  }).join("");
+  return `
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🗂️ 경기별 10명 스코어보드 <span style="font-size:11px;color:var(--muted);font-weight:500">(m839 ~ m858 · 행을 누르면 펼침)</span></h2>
+        <span style="font-size:11px;color:var(--muted)">${ids.length}판 · 200행</span>
+      </div>
+      <div id="sbList">${items}</div>
+    </div>`;
+}
+
+function renderStatsView(){
+  if (!STATS_ROWS.length) {
+    return `<div class="panel"><div class="panel-head"><h2>📊 스탯 (20판)</h2></div><div class="stat-note" style="padding:14px">stats20.js 데이터를 읽지 못했어.</div></div>`;
+  }
+  const roleRows = STATS_ROWS.filter(r => stRole === "전체" || r.role === stRole);
+  const allyF = roleRows.filter(r => r.side === "ally");
+  const enemyF = roleRows.filter(r => r.side === "enemy");
+  const allyAgg = stAgg(allyF);
+  const enemyAgg = stAgg(enemyF);
+  const seen = new Set();
+  let wins = 0, total = 0;
+  for (const r of STATS_ROWS) {
+    if (r.side !== "ally" || seen.has(r.id)) continue;
+    seen.add(r.id); total += 1;
+    if (r.result === "승") wins += 1;
+  }
+  return `
+    <div class="hero-header" style="padding:12px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · STATS</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">📊 주정뱅이팀 20판 스탯</div>
+        </div>
+        <span class="stats-badge" id="statsBadge">📅 ${esc(STATS_META.label || "m839~m858 · 20판")} · ${esc(STATS_META.unit || "판당 평균")}</span>
+      </div>
+      <div class="stat-note" style="margin-top:8px">
+        경기 시간 컬럼이 없어 <b style="color:var(--text)">판당 평균</b> 기준이야 (10분당 환산 불가). KDA = (처치+도움) ÷ max(1, 죽음) — <b style="color:var(--text)">죽음 0인 판은 ÷1</b> 처리. 평균은 선수 1인 · 1판 기준.
+      </div>
+      <div class="chips" style="margin-top:10px">
+        ${STATS_ROLES.map(r => `<button class="chip ${stRole === r ? 'active' : ''}" onclick="setStRole('${r}')">${r}</button>`).join("")}
+        <span style="font-size:11px;color:var(--muted);align-self:center;margin-left:2px">${total}판 ${wins}승 ${total - wins}패 (${(wins / total * 100).toFixed(1)}%)</span>
+      </div>
+    </div>
+    ${renderStatsCompare(allyAgg, enemyAgg)}
+    ${renderStatsMembers(allyF, enemyF)}
+    ${renderStatsHeroes(roleRows)}
+    ${renderStatsScoreboard()}
+  `;
+}
+
 function setSort(k) {
   if (sortKey === k) sortDir *= -1;
   else { sortKey = k; sortDir = -1; }
@@ -1147,6 +1603,16 @@ function setSort(k) {
 function render() {
   renderAd();
   document.querySelectorAll("#modeTabs .mode-tab").forEach(b => b.classList.toggle("active", b.dataset.m === viewTab));
+  const isStats = viewTab === "stats";
+  const tierBar = document.getElementById("tierFilterBar");
+  if (tierBar) tierBar.style.display = isStats ? "none" : "";
+  const sBox = document.getElementById("searchBox");
+  if (sBox) sBox.style.display = isStats ? "none" : "";
+  if (isStats) {
+    document.getElementById("topSub").textContent = (STATS_META.label || "m839~m858 · 20판") + " · " + (STATS_META.unit || "판당 평균");
+    document.getElementById("mainView").innerHTML = renderStatsView();
+    return;
+  }
   const ms = getFilteredMatches();
   const wins = ms.filter(m => m.w).length;
   document.getElementById("topSub").textContent = `${ms.length}판 (${wins}승 ${ms.length - wins}패 · ${ms.length ? (wins/ms.length*100).toFixed(1) : 0}%)`;

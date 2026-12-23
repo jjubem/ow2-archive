@@ -644,13 +644,14 @@
   }
   .fm-avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #0b0f19; background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
   .fm-id { min-width: 0; flex: 1; }
-  .fm-toprow { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; }
-  .fm-name-lg { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.2px; line-height: 1.2; }
-  .fm-ign { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .fm-toprow { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
+  .fm-name-lg { font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -0.4px; line-height: 1.12; text-shadow: 0 1px 10px var(--acc-tint); }
+  .fm-ign { display: inline-block; font-size: 11px; font-weight: 800; color: #cbd5e1; background: rgba(10,15,26,0.55); border: 1px solid rgba(148,163,184,0.28); border-radius: 6px; padding: 1px 6px; white-space: nowrap; line-height: 1.35; }
+  .fm-ign::before { content: "인게임 "; font-size: 9px; font-weight: 700; color: var(--muted); }
   .fm-pos { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #0b0f19; background: linear-gradient(135deg, var(--acc), var(--acc2)); white-space: nowrap; }
   .fm-arch { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; color: var(--acc); background: rgba(10,15,26,0.6); border: 1px solid var(--acc-line); white-space: nowrap; }
   .fm-quadlab { font-size: 9.5px; font-weight: 700; color: var(--muted); }
-  .fm-title { font-size: 16px; font-weight: 800; line-height: 1.28; margin-top: 4px; letter-spacing: -0.3px; }
+  .fm-title { font-size: 14px; font-weight: 800; line-height: 1.3; margin-top: 4px; letter-spacing: -0.25px; color: #e8eef8; }
   .fm-ledger { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; letter-spacing: -0.1px; }
   .fm-body { position: relative; z-index: 1; padding: 10px 12px 12px; }
   .fm-tagline { font-size: 11.5px; color: #b8c4d8; line-height: 1.55; margin-bottom: 4px; }
@@ -658,7 +659,9 @@
   .fm-radar { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
   .fm-stats { display: flex; flex-direction: column; gap: 3px; }
   .fm-stat { display: flex; align-items: center; justify-content: space-between; gap: 3px; background: rgba(10,15,26,0.62); border: 1px solid rgba(148,163,184,0.14); border-radius: 7px; padding: 2px 5px 2px 7px; }
-  .fm-stat span { font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .fm-stat-k { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
+  .fm-stat-k span { font-size: 9.5px; font-weight: 800; color: #d7e0ee; white-space: nowrap; }
+  .fm-stat-k small { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; letter-spacing: -0.25px; line-height: 1.15; }
   .fm-stat b { font-family: "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 800; color: var(--acc); line-height: 1.1; }
   .fm-note { text-align: center; font-size: 9.5px; font-weight: 700; color: var(--muted); margin: 1px 0 2px; letter-spacing: -0.1px; }
   .fm-sec-label { font-size: 10px; font-weight: 800; color: var(--muted); margin: 6px 0 5px; }
@@ -699,6 +702,24 @@
   .fm-rtable td.num { font-size: 12px; }
   .fm-rtable tr:last-child td { border-bottom: none; }
   .fm-det-note { padding: 6px 10px 9px; font-size: 9.5px; color: var(--muted); line-height: 1.45; }
+
+  /* 각 수치 쉽게 보기 — 카드 그리드 위 접이식 범례 */
+  .fm-legend { margin: 0 0 10px; border: 1px solid rgba(56,189,248,0.34); border-radius: 12px; background: linear-gradient(160deg, rgba(56,189,248,0.11), rgba(10,15,26,0.62) 62%); overflow: hidden; }
+  .fm-legend summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 2px 6px; flex-wrap: wrap; padding: 9px 12px; font-size: 12.5px; font-weight: 800; color: #e8f0fb; touch-action: manipulation; line-height: 1.35; }
+  .fm-legend summary::-webkit-details-marker { display: none; }
+  .fm-legend summary::before { content: "▸"; color: var(--ps-cyan, #38bdf8); font-size: 12px; flex-shrink: 0; }
+  .fm-legend[open] summary::before { content: "▾"; }
+  .fm-legend summary em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .fm-legend[open] summary { border-bottom: 1px solid rgba(148,163,184,0.14); }
+  .fm-lg-body { padding: 8px 11px 11px; }
+  .fm-lg-sec { font-size: 10px; font-weight: 800; color: var(--ps-cyan, #38bdf8); letter-spacing: 0.2px; margin: 8px 0 3px; }
+  .fm-lg-sec:first-child { margin-top: 0; }
+  .fm-lg-row { display: flex; align-items: flex-start; gap: 7px; padding: 3px 0; font-size: 11.5px; line-height: 1.5; }
+  .fm-lg-row b { flex: 0 0 42px; font-size: 11.5px; font-weight: 800; color: #fff; white-space: nowrap; line-height: 1.5; }
+  .fm-lg-row > span { flex: 1; min-width: 0; color: #cbd5e1; }
+  .fm-lg-row > span em { display: block; font-style: normal; color: var(--muted); font-size: 10px; line-height: 1.45; margin-top: 1px; }
+  .fm-lg-row.wide { display: block; }
+  .fm-lg-row.wide b { display: block; margin-bottom: 1px; }
 
   /* 번외 용병 카드 */
   .gm-card { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 10px 12px; margin-bottom: 13px; background: linear-gradient(120deg, rgba(245,158,11,0.13), rgba(120,113,108,0.08)); border: 1px dashed rgba(245,158,11,0.5); }
@@ -2742,9 +2763,34 @@ function renderDeepQuadrant(){
   </div>`;
 }
 
+// 5각 지표 한 줄 설명 — 카드 우측 알약(작은 글씨·툴팁)과 그리드 위 접이식 범례가 같이 쓴다.
+const DEEP_AXIS_HELP = [
+  ["기복·바닥", "못해도 기본값 하는 힘 (기복 작음 · 바닥 점수 · 패배 시 낙폭 방어)"],
+  ["고점·폭발", "잘 풀릴 때 판을 터뜨리는 힘 (고점 Q80 · 상위 10% 처치)"],
+  ["딜·킬·관여", "팀 내 화력과 킬 마무리 (딜 지분 · 10분당 처치 · 처치관여율)"],
+  ["데스 방어", "덜 죽고 잘 버티는 힘 (10분당 죽음 · 맞라인 상대 대비 죽음)"],
+  ["도움·치유", "팀원을 살리고 돕는 힘 (10분당 도움 · 치유 지분 · 지원 딜/힐 비중)"],
+];
+function deepLegendHtml(){
+  const axRows = DEEP_AXIS_HELP.map((h, i) => `<div class="fm-lg-row"><b>${esc(DEEP_V3.meta.radarAxes[i])}</b><span>${esc(h[1])}</span></div>`).join("");
+  return `
+  <details class="fm-legend" id="deepLegend">
+    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 지표 · 세부 수치)</em></summary>
+    <div class="fm-lg-body">
+      <div class="fm-lg-sec">5각 레이더 점수 (55~97 · 높을수록 좋음)</div>
+      ${axRows}
+      <div class="fm-lg-sec">세부 수치</div>
+      <div class="fm-lg-row wide"><b>Q20 / Q50 / Q80 / IQR</b><span>하위 20%(바닥) / 중간 / 상위 20%(고점) / 기복 폭(작을수록 꾸준)</span></div>
+      <div class="fm-lg-row wide"><b>55~97점 의미</b><span>6명 안에서의 상대 비교 숫자 <em>팀 평균 ≈ 77 · 실력 등급·서열 아님</em></span></div>
+    </div>
+  </details>`;
+}
 function deepMemberCard(m){
   const k = m.k50, d = m.details, duo = m.duo;
-  const statRows = m.radar.map((v, i) => `<div class="fm-stat"><span>${esc(DEEP_V3.meta.radarAxes[i])}</span><b>${v}</b></div>`).join("");
+  const statRows = m.radar.map((v, i) => {
+    const ax = DEEP_V3.meta.radarAxes[i], h = DEEP_AXIS_HELP[i] || ["", ""];
+    return `<div class="fm-stat" title="${esc(ax)} — ${esc(h[1])}"><span class="fm-stat-k"><span>${esc(ax)}</span><small>${esc(h[0])}</small></span><b>${v}</b></div>`;
+  }).join("");
   const rolePills = m.rolePills.map(p => `<div class="fm-rpill">
       <div class="fm-rp-top"><span class="role-dot r-${p.role}"></span><b>${esc(p.role)}</b><span class="fm-rp-wr">${Number(p.wr_pct).toFixed(1)}%</span></div>
       <div class="fm-rp-sub"><span>858 원장 ${p.games}판</span><span>174 Q50 ${p.q50 != null ? Number(p.q50).toFixed(1) : "-"}</span></div>
@@ -2865,6 +2911,7 @@ function renderDeepCardsView(){
     ${renderDeepExternal()}
     ${renderDeepQuadrant()}
     <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 재미용 참고 지표 · 클린 5v5 174판 · 858 원장 k=50은 카드 하단 참고치</span></div>
+    ${deepLegendHtml()}
     <div class="fm-grid">${DEEP_V3.members.map(deepMemberCard).join("")}</div>
     ${renderDeepGod()}
     ${renderDeepAwards()}

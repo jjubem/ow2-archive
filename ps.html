@@ -2668,7 +2668,8 @@ function deepRadarSvg(m){
     const anchor = i === 0 ? "middle" : ((i === 1 || i === 2) ? "start" : "end");
     g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.6" font-weight="800" fill="#a8b6cc" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
   });
-  return `<svg class="fm-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(m.id)} 5각 레이더">${g}</svg>`;
+  const labTxt = axes.map((lab, i) => `${lab} ${vals[i]}`).join(" · ");
+  return `<svg class="fm-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(m.id)} 5각 레이더 — ${esc(labTxt)}"><title>${esc(m.id)} 5각 레이더 — ${esc(labTxt)}</title>${g}</svg>`;
 }
 
 // 2D 사분면 SVG — domain [-2,2], 6인 점·라벨 오프셋으로 360px에서도 겹침 0

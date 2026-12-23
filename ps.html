@@ -638,26 +638,20 @@
   .fm-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
   .fm-card::after { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(circle at 100% 0%, var(--acc-tint), transparent 42%); pointer-events: none; }
   .fm-head {
-    position: relative; z-index: 1; display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center;
-    padding: 14px 12px 11px; background: linear-gradient(110deg, var(--acc-tint), transparent 66%);
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 10px;
+    padding: 13px 12px 10px; background: linear-gradient(110deg, var(--acc-tint), transparent 66%);
     border-bottom: 1px solid rgba(148,163,184,0.14);
   }
-  .fm-rating {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    background: rgba(10,15,26,0.74); border: 1px solid var(--acc-line); border-radius: 11px; padding: 6px 2px 5px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  }
-  .fm-rank { font-size: 9px; font-weight: 800; color: var(--acc); line-height: 1.2; white-space: nowrap; }
-  .fm-rating b { font-family: "Barlow Condensed", sans-serif; font-size: 33px; font-weight: 800; line-height: 0.98; color: #fff; }
-  .fm-rating-sub { font-size: 7.8px; font-weight: 800; color: var(--muted); line-height: 1.25; text-align: center; letter-spacing: -0.1px; }
-  .fm-id { min-width: 0; }
-  .fm-toprow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .fm-avatar { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #0b0f19; background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .fm-id { min-width: 0; flex: 1; }
+  .fm-toprow { display: flex; align-items: center; gap: 5px 6px; flex-wrap: wrap; }
+  .fm-name-lg { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.2px; line-height: 1.2; }
+  .fm-ign { font-size: 10.5px; font-weight: 700; color: var(--muted); }
   .fm-pos { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #0b0f19; background: linear-gradient(135deg, var(--acc), var(--acc2)); white-space: nowrap; }
-  .fm-quadlab { font-size: 10px; font-weight: 700; color: var(--muted); }
-  .fm-title { font-size: 16.5px; font-weight: 800; line-height: 1.28; margin-top: 4px; letter-spacing: -0.3px; }
-  .fm-name { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
-  .fm-name .fm-ign { color: var(--text); font-weight: 800; }
-  .fm-mini { font-weight: 600; margin-left: 4px; }
+  .fm-arch { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; color: var(--acc); background: rgba(10,15,26,0.6); border: 1px solid var(--acc-line); white-space: nowrap; }
+  .fm-quadlab { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+  .fm-title { font-size: 16px; font-weight: 800; line-height: 1.28; margin-top: 4px; letter-spacing: -0.3px; }
+  .fm-ledger { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 3px; letter-spacing: -0.1px; }
   .fm-body { position: relative; z-index: 1; padding: 10px 12px 12px; }
   .fm-tagline { font-size: 11.5px; color: #b8c4d8; line-height: 1.55; margin-bottom: 4px; }
   .fm-visual { display: grid; grid-template-columns: minmax(0, 1fr) 101px; align-items: center; gap: 6px; margin: 2px auto 4px; max-width: 430px; }
@@ -666,12 +660,7 @@
   .fm-stat { display: flex; align-items: center; justify-content: space-between; gap: 3px; background: rgba(10,15,26,0.62); border: 1px solid rgba(148,163,184,0.14); border-radius: 7px; padding: 2px 5px 2px 7px; }
   .fm-stat span { font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .fm-stat b { font-family: "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 800; color: var(--acc); line-height: 1.1; }
-  .fm-stat em { font-style: normal; font-size: 8.5px; font-weight: 800; min-width: 20px; text-align: center; border-radius: 4px; padding: 1px 2px; line-height: 1.25; flex-shrink: 0; }
-  .gr-s { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1a1205; }
-  .gr-ap { background: #38bdf8; color: #05131f; }
-  .gr-a { background: #34d399; color: #04231a; }
-  .gr-bp { background: rgba(148,163,184,0.5); color: #0b1220; }
-  .gr-b { background: rgba(100,116,139,0.4); color: #dbe4f0; }
+  .fm-note { text-align: center; font-size: 9.5px; font-weight: 700; color: var(--muted); margin: 1px 0 2px; letter-spacing: -0.1px; }
   .fm-sec-label { font-size: 10px; font-weight: 800; color: var(--muted); margin: 6px 0 5px; }
   .fm-sec-label span { font-weight: 600; }
   .fm-rpills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -2657,15 +2646,12 @@ function renderSaberView(){
 // ══ 📊 심화 데이터 v3 (deep_v3.js) — 📋 요약·카드 / 📈 174판 스탯 ═══════════════
 const DEEP_V3 = window.OW2_DEEP_V3 || null;
 const DEEP_QUAD_COLOR = { gold: "#fbbf24", cyan: "#38bdf8", green: "#34d399", violet: "#c084fc" };
-const DEEP_GRADE_CLASS = { "S": "gr-s", "A+": "gr-ap", "A": "gr-a", "B+": "gr-bp", "B": "gr-b" };
-function deepGradeClass(g){ return DEEP_GRADE_CLASS[g] || "gr-b"; }
-
-// 6각 FM/FC 레이더 — 반지름 45~100 스케일(점수 55~97이 바닥에 붙지 않게)
+// 5각 FM/FC 레이더(오각형) — 반지름 45~100 스케일(점수 55~97이 바닥에 붙지 않게)
 function deepRadarSvg(m){
   const vals = m.radar, axes = DEEP_V3.meta.radarAxes;
-  const cx = 104, cy = 90, R = 54, MIN = 45, MAX = 100;
+  const cx = 104, cy = 90, R = 54, MIN = 45, MAX = 100, N = axes.length;
   const frac = v => Math.max(0.12, Math.min(1, (v - MIN) / (MAX - MIN)));
-  const pt = (i, f) => { const a = (-90 + i * 60) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
+  const pt = (i, f) => { const a = (-90 + i * 360 / N) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
   let g = "";
   [0.25, 0.5, 0.75, 1].forEach(f => {
     const p = axes.map((_, i) => pt(i, f).map(n => n.toFixed(1)).join(",")).join(" ");
@@ -2676,13 +2662,13 @@ function deepRadarSvg(m){
   g += `<polygon points="${poly}" fill="var(--acc-fill)" stroke="var(--acc)" stroke-width="1.9" stroke-linejoin="round"/>`;
   vals.forEach((v, i) => { const [x, y] = pt(i, frac(v)); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="var(--acc)" stroke="#0b0f19" stroke-width="1.1"/>`; });
   axes.forEach((lab, i) => {
-    const a = (-90 + i * 60) * Math.PI / 180;
-    const lr = R + 15;
+    const a = (-90 + i * 360 / N) * Math.PI / 180;
+    const lr = R + 14;
     const lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr;
-    const anchor = (i === 0 || i === 3) ? "middle" : (i === 1 || i === 2 ? "start" : "end");
-    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.8" font-weight="800" fill="#a8b6cc" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
+    const anchor = i === 0 ? "middle" : ((i === 1 || i === 2) ? "start" : "end");
+    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.6" font-weight="800" fill="#a8b6cc" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
   });
-  return `<svg class="fm-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(m.id)} 6각 레이더">${g}</svg>`;
+  return `<svg class="fm-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(m.id)} 5각 레이더">${g}</svg>`;
 }
 
 // 2D 사분면 SVG — domain [-2,2], 6인 점·라벨 오프셋으로 360px에서도 겹침 0
@@ -2757,26 +2743,26 @@ function renderDeepQuadrant(){
 
 function deepMemberCard(m){
   const k = m.k50, d = m.details, duo = m.duo;
-  const statRows = m.radar.map((v, i) => `<div class="fm-stat"><span>${esc(DEEP_V3.meta.radarAxes[i])}</span><b>${v}</b><em class="${deepGradeClass(m.radarGrades[i])}">${esc(m.radarGrades[i])}</em></div>`).join("");
+  const statRows = m.radar.map((v, i) => `<div class="fm-stat"><span>${esc(DEEP_V3.meta.radarAxes[i])}</span><b>${v}</b></div>`).join("");
   const rolePills = m.rolePills.map(p => `<div class="fm-rpill">
       <div class="fm-rp-top"><span class="role-dot r-${p.role}"></span><b>${esc(p.role)}</b><span class="fm-rp-wr">${Number(p.wr_pct).toFixed(1)}%</span></div>
       <div class="fm-rp-sub"><span>858 원장 ${p.games}판</span><span>174 Q50 ${p.q50 != null ? Number(p.q50).toFixed(1) : "-"}</span></div>
     </div>`).join("");
   const excl = (m.roleExcluded && m.roleExcluded.length) ? `<div class="fm-role-excl">🚫 ${esc(m.roleExcluded.join("·"))} 투영·추천 제외 (로스터 불변 규칙)</div>` : "";
   const roleRows = m.roleRows.map(r => `<tr><td>${esc(r.role)}</td><td class="num">${r.games}</td><td class="num">${Number(r.q20).toFixed(1)}</td><td class="num">${Number(r.q50).toFixed(1)}</td><td class="num">${Number(r.q80).toFixed(1)}</td><td class="num">${Number(r.iqr).toFixed(1)}</td></tr>`).join("");
-  const ign = (m.nick && m.nick !== m.id) ? ` · <span class="fm-ign">${esc(m.nick)}</span>` : "";
+  const ign = (m.nick && m.nick !== m.id) ? `<span class="fm-ign">${esc(m.nick)}</span>` : "";
   return `
   <article class="fm-card q-${m.accent}" data-member="${esc(m.id)}">
     <div class="fm-head">
-      <div class="fm-rating">
-        <span class="fm-rank">k=50 ${k.rank}위</span>
-        <b>${esc(k.wrTxt)}</b>
-        <span class="fm-rating-sub">858 원장 k=50</span>
-      </div>
+      <span class="fm-avatar" aria-hidden="true">${esc(m.id.slice(0, 1))}</span>
       <div class="fm-id">
-        <div class="fm-toprow"><span class="fm-pos">${esc(m.mainRole)}</span><span class="fm-quadlab">${esc(m.quadrant.label)}</span></div>
+        <div class="fm-toprow">
+          <span class="fm-name-lg">${esc(m.id)}</span>${ign}
+          <span class="fm-pos">${esc(m.mainRole)}</span>
+          <span class="fm-arch">${esc(m.archetype)}</span>
+        </div>
         <div class="fm-title">${esc(m.title)}</div>
-        <div class="fm-name">${esc(m.id)}${ign}<span class="fm-mini"> · 858판 ${k.wins}승 ${k.losses}패</span></div>
+        <div class="fm-ledger">858판 원장 ${k.wins}승 ${k.losses}패 · k=50 ${esc(k.wrTxt)}%</div>
       </div>
     </div>
     <div class="fm-body">
@@ -2785,7 +2771,7 @@ function deepMemberCard(m){
         ${deepRadarSvg(m)}
         <div class="fm-stats">${statRows}</div>
       </div>
-      <div class="fm-sec-label">6각 종합 <b style="color:var(--acc)">${Number(m.radarAvg).toFixed(1)}</b> · ${esc(m.archetype)} <span>· ※ 재미용 참고 지표</span></div>
+      <div class="fm-note">※ 재미용 · 6인 내 상대 비교(모양 과장)</div>
       <div class="fm-sec-label" style="margin-top:7px">포지션별 변신 <span>· 858 원장 역할 승률 + 174 Q50</span></div>
       <div class="fm-rpills">${rolePills}</div>
       ${excl}
@@ -2872,12 +2858,12 @@ function renderDeepCardsView(){
         <span class="stats-badge">📅 858판 원장 k=50 + 클린 5v5 174판</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        <b style="color:var(--text)">진짜 실력 1~6위 서열 = 858판 원장(k=50 베타-이항) 전담.</b> 카드의 6각 레이더·등급·Q20/Q50/Q80·어워드는 5v5 클린 174판 기준 <b style="color:#fcd34d">※ 재미용 참고 지표</b>야 · 6각 점수(55~97) 등급 S 90+ / A+ 82–89 / A 75–81 / B+ 68–74 / B 55–67 · 영혼의 짝꿍 = 858판 원장 공동출전 15판+ 최고 승률 파트너.
+        <b style="color:var(--text)">진짜 실력 1~6위 서열 = 858판 원장(k=50 베타-이항) 전담.</b> 카드의 5각 레이더·Q20/Q50/Q80·어워드는 5v5 클린 174판 기준 <b style="color:#fcd34d">※ 재미용 참고 지표</b>야 · 5각 점수(55~97)는 6인 내 상대 비교(모양 과장) · 영혼의 짝꿍 = 858판 원장 공동출전 15판+ 최고 승률 파트너.
       </div>
     </div>
     ${renderDeepExternal()}
     ${renderDeepQuadrant()}
-    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 재미용 참고 지표 · 클린 5v5 174판 · 카드 왼쪽 큰 숫자만 858 원장 k=50</span></div>
+    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 재미용 참고 지표 · 클린 5v5 174판 · 858 원장 k=50은 카드 하단 참고치</span></div>
     <div class="fm-grid">${DEEP_V3.members.map(deepMemberCard).join("")}</div>
     ${renderDeepGod()}
     ${renderDeepAwards()}

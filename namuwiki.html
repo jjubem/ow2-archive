@@ -2365,7 +2365,6 @@ function buildAwards(){
   </div>
   <div class="master-top tone-gold">
     <div class="master-top-head"><span class="mt-k">최다 영웅 장인상:</span>${wl(MA.top.label)}<span class="mt-cnt">(현역 ${MA.top.n}개)</span></div>
-    <div class="master-memo">[편집자 메모: 당사자 강력 요청으로 급하게 끼워 넣음. 현역 장인 ${MA.top.n}개로 1위지만 휴면까지 합치면 여니와 ${dormLabel}개 공동 1등. 상 이름·문구 미검수. TODO: 나중에 진짜 상으로 바꿀지 확인]</div>
     <div class="master-panel">
       <div class="master-pt">현역 장인 배지 보유 <span class="mpt-sub">공동 2위 포함 · 휴면은 괄호로 따로</span></div>
       <div class="master-bars">${MA.counts.map(c=>`<div class="master-bar${c.n===0?' zero':''}"><span class="master-bar-name">${wl(c.label)}</span><span class="master-bar-track"><span class="master-bar-fill" style="width:${Math.round(c.n/maxBar*100)}%"></span></span><span class="master-bar-n">${c.n}${c.dorm?`<span class="mb-dorm">(+휴면${c.dorm})</span>`:''}</span></div>`).join('')}</div>

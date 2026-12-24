@@ -991,8 +991,8 @@ function jsq(s) {
 
 // ══ ? 도움말 — 중학생도 1초 만에 이해하는 쉬운 말 ══════════════════
 const Q_HELP = {
-  score: ["점수", "100점이 우리 팀 평균(54.9%). 높을수록 효자, 낮을수록 주의."],
-  delta: ["평균 대비", "우리 팀 평균(54.9%)보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
+  score: ["점수", "100점이 우리 팀 평균({MU}). 높을수록 효자, 낮을수록 주의."],
+  delta: ["평균 대비", "우리 팀 평균({MU})보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
   wr: ["승률", "나온 판 중 실제로 이긴 비율."],
   pr: ["픽률", "전체 판에서 이 영웅이 얼마나 자주 나왔어."],
   g: ["판수", "데이터 쌓인 횟수. 적으면 운빨이 클 수 있음."],
@@ -1034,7 +1034,7 @@ function showQPop(btn) {
   const h = Q_HELP[btn.dataset.q];
   if (!h) return;
   document.getElementById("qPopTitle").textContent = h[0];
-  document.getElementById("qPopText").textContent = h[1];
+  document.getElementById("qPopText").textContent = String(h[1]).replace(/\{MU\}/g, (CUR_MU * 100).toFixed(1) + "%");
   pop.classList.add("open");
   pop.setAttribute("aria-hidden", "false");
   qPopAnchor = btn;
@@ -1115,7 +1115,7 @@ const PARODY_ADS = [
   { tag: "AD", text: "🌸 남극 키리코 + 정성 벤쳐(83.3%) '승리 보증 수표' 무료 발급 중", cta: "발급받기", title: "💎 83.3% 황금 듀오 승리 보증서", body: "12판 10승 2패! 땅 파고 들어간 정성 벤쳐가 죽기 직전 남극 키리코가 순간이동 방울로 살려내는 예술 같은 호흡을 보증합니다.", review: "★★★★★ '땅속에서도 방울이 날아오네요' — 정성(벤쳐 장인)", toast: "발급 조건: 두 분이 같은 날 접속하셔야 효력이 발생합니다" },
   { tag: "AD", text: "🏖️ 부산·남극반도 걸리면 닷지하고 싶나요? 지브롤터(77.8%) 기우제 대행", cta: "기우제", title: "🗺️ 지브롤터 77.8% 맵 로테이션 기도단", body: "36판 28승 8패의 절대 꿀맵 지브롤터만 걸리게 해 드립니다! 부산(34.5%)·남극반도(33.3%) 저주 해지 부적 증정.", review: "★★★☆☆ '부적 샀더니 뉴퀸즈스트리트(25%)가 걸렸습니다. 환불 되나요?' — 주정뱅이", toast: "접수 완료: 다음 큐는 높은 확률로 뉴퀸즈스트리트입니다 ㅠ" },
   { tag: "AD", text: "🛡️ 정성 겐지 시즌0 80%의 추억을 팝니다 (현재 올타임 43.8%)", cta: "추억 구매", title: "🐉 시즌 0 정성 겐지 리즈 시절 복원 패키지", body: "초창기 4승 1패(80.0%)로 전장을 휩쓸던 그 시절 그 손맛! 수면총과 방해 스킬이 없던 아름다운 기억을 고화질로 소장하세요.", review: "★★☆☆☆ '용검 뽑자마자 적 아나 수면총 맞고 눈물 흘렸어요' — 정성", toast: "배송 지연: 용검이 적 아나 수면총에 맞고 잠들었습니다" },
-  { tag: "AD", text: "👑 바움 시에라 시즌4 전승(100%) 기념! '소방수 출동' 정기 구독", cta: "호출하기", title: "🚒 고정팟 1등 소방수 바움 긴급 호출권", body: "팀이 삐걱거리던 시즌 4에서 홀로 57.1% 승률 & 시에라 4전 전승을 찍은 구원투수 바움님을 언제든 호출하세요!", review: "★★★★★ '바움님 오시면 이상하게 그날 막판 승률이 올라가요' — 팟 일동", toast: "대기 중: 바움님 퇴근 후 접속 시 자동 연결됩니다" },
+  { tag: "AD", text: "👑 바움 시에라 시즌4.5 전승(100%) 기념! '소방수 출동' 정기 구독", cta: "호출하기", title: "🚒 고정팟 1등 소방수 바움 긴급 호출권", body: "시즌 4는 0판(출전 없음)! 대신 시즌 4.5에서 49판 57.1% 승률 & 시에라 4전 전승을 찍은 구원투수 바움님을 언제든 호출하세요!", review: "★★★★★ '바움님 오시면 이상하게 그날 막판 승률이 올라가요' — 팟 일동", toast: "대기 중: 바움님 퇴근 후 접속 시 자동 연결됩니다" },
   { tag: "AD", text: "📈 한 달 만에 디바 28%→87% 떡상! 주정뱅이 매트릭스 각도 연구소", cta: "논문 보기", title: "🤖 디바 승률 +58.9%p 수직 상승 논문집", body: "시즌 1 2승 5패(28.6%)에서 시즌 2 7승 1패(87.5%)로 환골탈태한 비결! 궁극기 먹방 타이밍과 부스터 박치기 정밀 분석.", review: "★★★★★ '이제 상대 자리야가 궁을 못 씁니다' — 주정뱅이", toast: "열람 권한 없음: 1급 기밀이라 디코에서만 구두 전수합니다" },
   { tag: "AD", text: "✈️ 주정뱅이 라위(75.0%) '죽어가는 팀원 당겨오기' 긴급 구조 서비스", cta: "구조 요청", title: "🌺 생명의 손아귀 24시간 긴급 견인", body: "28판 21승 7패(75.0%)! 무리해서 들어간 공격과 돌격을 0.3초 만에 안전한 연꽃 위까지 견인해 드립니다.", review: "★★★★☆ '살려주신 건 감사한데 왜 절벽 옆으로 당기셨어요?' — 익명의 돌격", toast: "출동 실패: 당겨왔는데 본인이 먼저 물리셨습니다 ㅋ" },
   { tag: "AD", text: "🎮 '경쟁전 안 가는 빠대 고정팟' 전용 멘탈 케어 영양제 특가", cta: "장바구니", title: "🌙 '막판만 이기고 자자' 방지 수면 유도제", body: "연패 끊고 자려다가 새벽 2시까지 달리는 4~5인 빠대 고정팟을 위한 필수 영양제! 복용 시 패배 후에도 쿨하게 끄고 잡니다.", review: "★☆☆☆☆ '약 먹고도 3연승 하니까 잠이 다 깼어요' — 주정뱅이", toast: "결제 오류: 어차피 '막판만 이기고 자자' 하다가 3시간 더 하실 거잖아요" },
@@ -1469,7 +1469,8 @@ function getFilteredMatches() {
 // 80% 하한 P = 100·BetaInv(0.20, α, β), μ 초과 확률 q = 100·(1−BetaCDF(μ, α, β))
 // D = P(p1 > p2) = ∫₀¹ f_(a1,b1)(x)·F_(a2,b2)(x) dx (수치 적분)
 const BB_K = 50;
-const BB_MU_FALLBACK = 0.548951;
+const BB_MU_FALLBACK = 0.549769; // 864판 475승 (원장 csv 재계산)
+let CUR_MU = BB_MU_FALLBACK; // 배너(k50NoteHtml)와 ? 도움말이 같은 값을 쓰도록 공유
 const MASTER_MIN_G = 10;
 const DORMANT_GAP = 250;
 const D_BUFFER_LOW = 57.0;   // 완충 구간 하한(%)
@@ -1644,6 +1645,7 @@ function buildHeroTable(ms) {
 function k50NoteHtml(ms) {
   const n = ms.length, w = ms.filter(m => m.w).length;
   const mu = n ? w / n : BB_MU_FALLBACK;
+  CUR_MU = mu;
   return `
     <div class="k50-note">
       <div class="k50-line">
@@ -2068,7 +2070,7 @@ function renderMastersView() {
       </div>
       ${masterCalcOpen ? `<div class="stat-note k50-more" id="masterCalcBox">
         <b style="color:var(--text)">k=50 베타-이항 통일안</b> · μ = 전체 팀 승률 <b style="color:var(--text)">${(mu * 100).toFixed(3)}%</b> (${W}/${N}) · α = 50μ + 승, β = 50(1−μ) + 패<br>
-        <b style="color:var(--text)">바닥 승률(P)</b> = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90 · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
+        <b style="color:var(--text)">바닥 승률(P)</b> = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90(고정 컷, 위 μ와 별개) · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
         <b style="color:var(--text)">확신(D)</b> = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
         <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
       </div>` : ""}
@@ -2646,7 +2648,7 @@ function renderSaberView(){
       </div>
       <div class="sb2-foot">
         🎭 <b style="color:#fcd34d">가상 연봉은 재미로 만든 스토브리그 값(실제 연봉 아님!)</b> · 기준은 v2 시간가중 k=35, 팀 전체가 기준선보다 −1.18%p라 절대치보다 순위로 읽기.<br>
-        Adj-WR+ = 시간가중 보정 승률(기준선 54.9%) · 출전율 = 858판 중 출전 비율 · OW-WAA = 기대 승수(시간가중 초과 승수)
+        Adj-WR+ = 시간가중 보정 승률(기준선 54.9% · 858판 기준) · 출전율 = 858판 중 출전 비율 · OW-WAA = 기대 승수(시간가중 초과 승수)
       </div>
     </div>
 
@@ -2943,8 +2945,8 @@ function renderDeep174View(){
         승리 판 ${M.sample_wins}판 / 패배 판 ${M.sample_losses}판을 따로 합산해 각각 시간가중(기록 × 600 ÷ 경기 시간)한 10분당 값이야 · 백필·민감도 격리·결측 판 제외한 클린 5v5 174판.
       </div>
     </div>
-    <div class="ds-banner">⚠️ 스샷 생존편향 +${Number(M.survival_bias_pp).toFixed(1)}%p 주의 · 실력 서열은 858판 원장(k=50) 기준
-      <span>클린 174판 스샷 승률 ${Number(M.sample_wr_pct).toFixed(2)}% vs 858판 원장 5v5 승률 ${Number(M.ledger_5v5_wr_pct).toFixed(1)}% — 이기고 캡처한 판이 더 많아서 개인 스탯은 승·패 분리로만 읽어야 해.</span>
+    <div class="ds-banner">⚠️ 스샷 표본 생존편향 주의 · 스샷 승률 65.6% vs 원장 54.98% · 실력 서열은 858판 원장(k=50) 기준
+      <span>스샷 세부데이터 5v5 183판 승률 65.6% vs 전체 원장 864판 승률 54.98% — 이기고 캡처한 판이 더 많아. 이 카드 개인 스탯은 클린 5v5 174판 스샷에서 뽑은 거라 승·패 분리로만 읽어야 해.</span>
     </div>
     <div class="panel" id="deep174Panel">
       <div class="panel-head">

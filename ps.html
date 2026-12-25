@@ -806,6 +806,8 @@
   .psc-rbtn { border: 1px solid rgba(148,163,184,0.2); background: rgba(10,15,26,0.5); color: var(--muted); border-radius: 8px; padding: 4px 2px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
   .psc-rbtn i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 2px; }
   .psc-rbtn.active { border-color: var(--acc-line); color: var(--acc); background: var(--acc-tint); }
+  .psc-radarwrap { margin: 2px auto 4px; max-width: 460px; }
+  .psc-radarwrap .psc-radar { width: 100%; max-width: 460px; }
 </style>
 </head>
 <body>
@@ -892,6 +894,7 @@
 <script src="data.js"></script>
 <script src="deep_v3.js"></script>
 <script src="ps_cards_v4.js"></script>
+<script src="ps_axis_extra_v2.js"></script>
 <script src="stats20.js"></script>
 <script src="saber.js"></script>
 <script>
@@ -2713,7 +2716,7 @@ window.setPsDetailRole = function(r){ if (PSC && PSC.roles.indexOf(r) >= 0) { ps
 window.setPsDetailMode = function(m){ psDetailMode = (m === "r20") ? "r20" : "all"; render(); };
 window.setPsCardRole = function(mem, r){ if (PSC && PSC.cards[mem] && PSC.cards[mem][r]) { psCardRole[mem] = r; render(); } };
 
-const PSC_AXIS_SHORT = { "교전력": "처치×피해", "버티기": "10분당 경감", "결정력": "처치÷피해", "치유력": "10분당 치유", "생존력": "데스 적을수록", "연계력": "10분당 도움", "안정성": "6인 안 상대" };
+const PSC_AXIS_SHORT = { "교전력": "처치×피해", "피해": "10분당 피해", "버티기": "10분당 경감", "결정력": "처치÷피해", "치유력": "10분당 치유", "생존력": "데스 적을수록", "연계력": "10분당 도움", "관여율": "처치 관여율", "안정성": "6인 안 상대" };
 // 2층 카드 FM 11항목 — k: ps_cards_v4 fm 키 · role: 그 역할에서만 펼침(null = 세 역할 공통, 나머지는 접힘)
 const PSC_FM = [
   { k: "e10",   lab: "10분당 처치(E)", dig: 1, role: null,   hint: "Σ처치 ÷ Σ분 × 10" },
@@ -2785,37 +2788,70 @@ function pscMainRole(mem){
   return best;
 }
 
-// 5각 레이더 — 눈금 60~140 고정(100 = 같은 영웅 평균선) · 최근 20판 모드에서 안정성은 NULL(판정 안 함)
-function pscRadarSvg(mem, role, mode){
-  const c = PSC.cards[mem][role], axes = PSC.axes[role];
-  const r20 = mode === "r20";
-  const vals = c.axes.map(a => r20 ? (a[0] === "안정성" ? null : a[4]) : a[2]);
-  const cx = 104, cy = 90, R = 54, MIN = 60, MAX = 140, N = 5;
-  const frac = v => Math.max(0.03, Math.min(1, (v - MIN) / (MAX - MIN)));
-  const pt = (i, f) => { const a = (-90 + i * 360 / N) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
-  let g = "";
-  [[0.25, 80], [0.5, 100], [0.75, 120], [1, 140]].forEach(([f, lv]) => {
-    const p = axes.map((_, i) => pt(i, f).map(n => n.toFixed(1)).join(",")).join(" ");
-    const avg = lv === 100;
-    g += `<polygon class="psc-ring${avg ? " psc-ring-avg" : ""}" data-ring="${lv}" points="${p}" fill="none" stroke="${avg ? "rgba(148,163,184,0.55)" : "rgba(148,163,184,0.18)"}" stroke-width="${avg ? 1.2 : 0.8}"${avg ? ' stroke-dasharray="3 2.5"' : ""}/>`;
+// ══ OW2.PS 5각 v2 (B안 = 안정성 빼고 축 교체 · 눈금 70~130 고정 · 멤버 고정색) ══
+// 근거: 2026-12-25 5각 축 상관·재현성 확인(02_상관확인_결과.txt). A = 구 확정안(안정성 포함 · 60~140) / B = 축 교체안
+const PSC_LAYOUT = "B";
+const PSC_HALF = { A: 40, B: 30 }[PSC_LAYOUT];   // half-width in index points: A 60~140, B 70~130 (100 = 같은 영웅 평균선)
+const PSC_COLOR = { "주정": "#ef5148", "남극": "#58a8f2", "여니": "#f6cb2e", "거북": "#5ec46c", "정성": "#a98bf0", "바움": "#f2914a" }; // 2026-12-25 정현 확정: 주정 빨강 · 여니 노랑 · 거북 초록 · 남극 파랑 / 정성 보라 · 바움 주황
+const PSC_AXES2 = {
+  A: { "돌격": ["교전력", "버티기", "생존력", "연계력", "안정성"], "공격": ["교전력", "결정력", "생존력", "연계력", "안정성"], "지원": ["교전력", "치유력", "생존력", "연계력", "안정성"] },
+  B: { "돌격": ["피해", "결정력", "생존력", "연계력", "버티기"], "공격": ["피해", "결정력", "생존력", "연계력", "관여율"], "지원": ["교전력", "결정력", "생존력", "연계력", "치유력"] }
+}[PSC_LAYOUT];
+const PSC_AXIS_DESC2 = {
+  "교전력": "√(10분당 처치 지수 × 10분당 피해 지수) (지원) — 처치와 피해를 함께 봐서 공동 처치 부풀림을 줄임",
+  "피해": "10분당 피해 지수 (돌격·공격)",
+  "버티기": "10분당 경감 지수 (돌격)",
+  "결정력": "처치 ÷ (피해/1000) 지수 — 같은 피해로 처치에 얼마나 많이 관여하나 (돌격·공격·지원)",
+  "치유력": "10분당 치유 지수 (지원)",
+  "생존력": "100 × 100 ÷ 10분당 데스 지수 — 데스가 영웅 평균보다 적을수록 높음",
+  "연계력": "10분당 도움 지수",
+  "관여율": "처치 관여율 지수 — Σ처치 ÷ Σ(그 판 상대 데스 합) × 100 % (공격)"
+};
+// 값이 없으면 null. 최근 20판 칸에 통산 값을 대신 넣지 말 것. (B안은 안정성 축이 없어 최근 20판도 다섯 축 모두 값이 있음)
+function pscVal(mem, role, name, r20) {
+  const c = PSC && PSC.cards[mem] && PSC.cards[mem][role];
+  if (!c) return null;
+  const a = c.axes.find(x => x[0] === name);
+  if (a) return r20 ? (name === "안정성" ? null : a[4]) : a[2];
+  const e = ((((window.OW2_PS_AXIS_EXTRA || {})[mem] || {})[role]) || {})[name];
+  return e ? e[r20 ? 1 : 0] : null;
+}
+// #특성 배지 — B안 다섯 축의 축소 보정 값 기준. 112 이상 높은 순 최대 2개 · 없고 최고−최저 < 12면 #균형형 · 30판 미만 카드엔 안 붙임
+function pscBadges(mem, role) {
+  const c = PSC && PSC.cards[mem] && PSC.cards[mem][role];
+  if (!c) return [];
+  if (c.n < 30) return [];
+  const pairs = PSC_AXES2[role].map(n => [pscVal(mem, role, n, false), n]).filter(x => x[0] != null);
+  if (pairs.length < 5) return c.badges || [];
+  const hi = pairs.filter(x => x[0] >= 112).sort((a, b) => b[0] - a[0]);
+  if (hi.length) return hi.slice(0, 2).map(x => "#" + x[1]);
+  const vs = pairs.map(x => x[0]);
+  if (Math.max(...vs) - Math.min(...vs) < 12) return ["#균형형"];
+  return [];
+}
+// 5각 레이더 v2 — 눈금 70~130 고정(100 = 같은 영웅 평균선) · 130 위는 자르지 않고 테두리 밖으로 튀어나감(최대 반지름 130%) · 70 아래는 안쪽 4%
+function pscRadarSvg(mem, role, mode) {
+  if (!PSC || !PSC.cards[mem] || !PSC.cards[mem][role]) return "";
+  const r20 = mode === "r20", ax = PSC_AXES2[role], N = 5, HALF = PSC_HALF;
+  const col = PSC_COLOR[mem] || "#58a8f2", sg = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v);
+  const d = ax.map(n => { const v = pscVal(mem, role, n, r20); return v == null ? null : v - 100; });
+  const pt = (i, r) => { const t = i * 2 * Math.PI / N; return [Math.sin(t) * r, -Math.cos(t) * r].map(n => n.toFixed(1)); };
+  const ring = r => ax.map((_, i) => pt(i, r).join()).join(" ");
+  const rad = v => Math.max(4, Math.min(130, (v + HALF) / (2 * HALF) * 100)); // 100 = 테두리. 넘으면 밖으로 나감
+  const ok = d.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
+  const top = ok.reduce((m, i) => m < 0 || d[i] > d[m] ? i : m, -1);
+  let g = `<polygon points="${ring(100)}" fill="#070b14" stroke="#33415c"/>` + ax.map((_, i) => `<path d="M0 0L${pt(i, 100).join(" ")}" stroke="#fff" stroke-opacity=".1"/>`).join("");
+  if (ok.length >= 3) g += `<polygon points="${ok.map(i => pt(i, rad(d[i])).join()).join(" ")}" fill="${col}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g += `<polygon points="${ring(50)}" fill="none" stroke="#070b14" stroke-width="3.4" stroke-opacity=".6"/><polygon points="${ring(50)}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3.5"/>`;
+  if (top >= 0 && Math.round(d[top]) > 0) { const [x, y] = pt(top, rad(d[top])); g += `<circle cx="${x}" cy="${y}" r="6.5" fill="#e9ff2f" stroke="#070b14" stroke-width="2"/>`; }
+  ax.forEach((n, i) => {
+    const v = d[i] == null ? null : Math.round(d[i]), hot = i === top && v > 0;
+    const num = `<tspan font-size="${hot ? 20 : 15}" font-weight="900" fill="${hot ? "#e9ff2f" : v > 0 ? "#fff" : "#8a97b0"}">${v == null ? "—" : sg(v)}</tspan>`;
+    if (i === 1 || i === 4) { const x = i === 1 ? 103 : -103, an = i === 1 ? "start" : "end"; g += `<text x="${x}" y="-46" text-anchor="${an}">${esc(n)}</text><text x="${x}" y="-20" text-anchor="${an}">${num}</text>`; }
+    else g += `<text x="${[0, 0, 74, -74][i]}" y="${i ? 112 : -108}" text-anchor="middle">${esc(n)} ${num}</text>`;
   });
-  axes.forEach((_, i) => { const [x, y] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="0.8"/>`; });
-  const idx = vals.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
-  if (idx.length >= 3) {
-    const poly = idx.map(i => pt(i, frac(vals[i])).map(n => n.toFixed(1)).join(",")).join(" ");
-    g += `<polygon points="${poly}" fill="var(--acc-fill)" stroke="var(--acc)" stroke-width="1.9" stroke-linejoin="round"/>`;
-  }
-  vals.forEach((v, i) => { if (v == null) return; const [x, y] = pt(i, frac(v)); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="var(--acc)" stroke="#0b0f19" stroke-width="1.1"/>`; });
-  axes.forEach((lab, i) => {
-    const a = (-90 + i * 360 / N) * Math.PI / 180, lr = R + 14;
-    const lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr;
-    const anchor = i === 0 ? "middle" : ((i === 1 || i === 2) ? "start" : "end");
-    const off = vals[i] == null;
-    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.6" font-weight="800" fill="${off ? "#5b6a82" : "#a8b6cc"}" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
-  });
-  const labTxt = axes.map((lab, i) => `${lab} ${vals[i] == null ? "—" : Number(vals[i]).toFixed(1)}`).join(" · ");
-  const modeTxt = r20 ? "최근 20판" : "통산";
-  return `<svg class="fm-radar psc-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(mem)} ${esc(role)} 5각 레이더(${modeTxt}) — ${esc(labTxt)}"><title>${esc(mem)} ${esc(role)} 5각 레이더(${modeTxt}) — ${esc(labTxt)}</title>${g}</svg>`;
+  const lab = `${mem} ${role} 5각(${r20 ? "최근 20판" : "통산"}), 영웅 평균 대비 ` + ax.map((n, i) => `${n} ${d[i] == null ? "없음" : sg(Math.round(d[i])) + "%"}`).join(", ");
+  return `<svg class="fm-radar psc-radar" style="max-width:460px;overflow:visible" viewBox="-162 -128 324 250" role="img" aria-label="${esc(lab)}"><title>${esc(lab)}</title><g font-size="13" font-weight="700" fill="#fff" font-family="Pretendard Variable, Pretendard, sans-serif">${g}</g></svg>`;
 }
 
 // 2D 사분면 SVG — domain [-2,2], 6인 점·라벨 오프셋으로 360px에서도 겹침 0
@@ -2889,22 +2925,26 @@ function renderDeepQuadrant(){
   </div>`;
 }
 
-// 📋 요약·카드용 5각 범례 (새 5각 체계 — 100 = 같은 영웅 평균 · 눈금 60~140)
+// 📋 요약·카드용 5각 범례 (5각 B안 — 100 = 같은 영웅 평균 · 눈금 70~130 · 안정성 축은 5각에서 뺌)
 function deepLegendHtml(){
   const ax = [
-    ["교전력", "√(10분당 처치 지수 × 10분당 피해 지수) — 처치와 피해를 함께 봐서 공동 처치 부풀림을 줄임"],
-    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
+    ["피해", "10분당 피해 지수 — 돌격·공격의 첫 축"],
+    ["교전력", "√(10분당 처치 지수 × 10분당 피해 지수) — 지원의 첫 축 · 처치와 피해를 함께 봐서 공동 처치 부풀림을 줄임"],
+    ["결정력", "처치 ÷ (피해/1000) 지수 — 같은 피해로 처치에 얼마나 많이 관여하나 (돌격·공격·지원 공통)"],
+    ["관여율", "처치 관여율 지수 — Σ처치 ÷ Σ(그 판 상대 데스 합) × 100 % (공격)"],
+    ["버티기·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 지원 치유력(10분당 치유)"],
     ["생존력", "100 × 100 ÷ 10분당 데스 지수 — 데스가 영웅 평균보다 적을수록 높음"],
     ["연계력", "10분당 도움 지수"],
-    ["안정성", "6인 합동 판별 기복 ÷ 이 멤버 판별 기복 — 6인 안 상대값(외부 랜덤 유저 기준 아님) · 판마다 들쭉날쭉할수록 낮음"],
+    ["역할별 5축", "돌격 = 피해·결정력·생존력·연계력·버티기 · 공격 = 피해·결정력·생존력·연계력·관여율 · 지원 = 교전력·결정력·생존력·연계력·치유력"],
+    ["안정성", "5각에서 뺐어 — 판을 반씩 갈라 100번 다시 재 보니 절반에서 높던 멤버가 나머지 절반에서 높지 않았어(재현성 −0.28) · 최근 20판에서 값이 비어 오각형이 사각형이 되던 축"],
   ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   return `
   <details class="fm-legend" id="deepLegend">
     <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 세부 수치)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">5각 레이더 (100 = 같은 영웅 평균 · 눈금 60~140 고정)</div>
+      <div class="fm-lg-sec">5각 레이더 (100 = 같은 영웅 평균 · 눈금 70~130 고정 · 130 위는 자르지 않고 테두리 밖으로)</div>
       ${ax}
-      <div class="fm-lg-row wide"><b>100의 의미</b><span>같은 영웅을 평소 하는 사람들 평균 = 100 · 100보다 크면 그 영웅 평균보다 많음 <em>멤버 순위·총점 아님 · 표본 보정 K=${PSC ? PSC.k : 20}</em></span></div>
+      <div class="fm-lg-row wide"><b>100의 의미</b><span>같은 영웅을 평소 하는 사람들 평균 = 100 · 100보다 크면 그 영웅 평균보다 많음 · 130 위는 테두리 밖으로 튀어나감(반지름 130%까지) <em>멤버 순위·총점 아님 · 표본 보정 K=${PSC ? PSC.k : 20}</em></span></div>
       <div class="fm-lg-sec">세부 수치</div>
       <div class="fm-lg-row wide"><b>Q20 / Q50 / Q80 / IQR</b><span>하위 20%(바닥) / 중간 / 상위 20%(고점) / 기복 폭(작을수록 꾸준) <em>5v5 클린 174판 스샷 기준 기존 참고치</em></span></div>
     </div>
@@ -2916,12 +2956,9 @@ function deepMemberCard(m){
   const hasPsc = !!(PSC && PSC.cards[m.id]);
   const role = hasPsc ? ((psCardRole[m.id] && PSC.cards[m.id][psCardRole[m.id]]) ? psCardRole[m.id] : pscMainRole(m.id)) : null;
   const c = hasPsc ? PSC.cards[m.id][role] : null;
-  const statRows = c ? c.axes.map(a => {
-    const sh = PSC_AXIS_SHORT[a[0]] || "";
-    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${a[1]} · ${c.n}판 보정 후 ${a[2]})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${Number(a[2]).toFixed(1)}</b></div>`;
-  }).join("") : "";
   const roleBtns = hasPsc ? `<div class="psc-rolesw">${PSC.roles.map(r => `<button type="button" class="psc-rbtn${r === role ? " active" : ""}" onclick="setPsCardRole('${esc(m.id)}','${r}')">${r}<i>${PSC.cards[m.id][r].n}</i></button>`).join("")}</div>` : "";
-  const badges = c && c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
+  const bdg = hasPsc ? pscBadges(m.id, role) : [];
+  const badges = bdg.length ? bdg.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
   const ledger = pscLedgerMember(m.id);
   const rolePills = m.rolePills.map(p => {
     const rl = pscLedgerRole(m.id, p.role);
@@ -2950,11 +2987,10 @@ function deepMemberCard(m){
       <p class="fm-tagline">${esc(m.tagline)}</p>
       <div class="fm-sec-label" style="margin-top:2px">5각 레이더 역할 <span>· 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 역할별 판수</span></div>
       ${roleBtns}
-      <div class="fm-visual">
+      <div class="psc-radarwrap">
         ${c ? pscRadarSvg(m.id, role, "all") : ""}
-        <div class="fm-stats">${statRows}</div>
       </div>
-      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC ? PSC.k : 20} · ※ 멤버 순위 아님</div>
+      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 70~130 고정 · 표본 보정 K=${PSC ? PSC.k : 20} · ※ 멤버 순위 아님</div>
       <div class="fm-sec-label" style="margin-top:7px">포지션별 변신 <span>· 원장 역할 승률</span></div>
       <div class="fm-rpills">${rolePills}</div>
       ${excl}
@@ -3037,7 +3073,7 @@ function renderDeepCardsView(){
         <span class="stats-badge">📅 ${PSC ? PSC.sets.ledger : 864}판 원장 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        카드의 5각 레이더는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">100 = 같은 영웅 평균</b>(눈금 60~140 고정)이야 · 멤버 서열·총점은 없어 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
+        카드의 5각 레이더는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">100 = 같은 영웅 평균</b>(눈금 70~130 고정 · 안정성 빼고 역할별 축 교체)이야 · 멤버 서열·총점은 없어 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
       </div>
     </div>
     ${renderDeepExternal()}
@@ -3051,21 +3087,25 @@ function renderDeepCardsView(){
 // ═══════════════ 📈 상세 스탯 (ps_cards_v4.js · 5각 + 2층 카드) ═══════════════
 function pscLegendHtml(){
   const ax = [
-    ["교전력", PSC.axesDesc["교전력"]],
-    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
-    ["생존력", PSC.axesDesc["생존력"]],
-    ["연계력", PSC.axesDesc["연계력"]],
-    ["안정성", PSC.axesDesc["안정성"]]
+    ["교전력", PSC_AXIS_DESC2["교전력"]],
+    ["피해", PSC_AXIS_DESC2["피해"]],
+    ["결정력", PSC_AXIS_DESC2["결정력"]],
+    ["관여율", PSC_AXIS_DESC2["관여율"]],
+    ["버티기·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 지원 치유력(10분당 치유)"],
+    ["생존력", PSC_AXIS_DESC2["생존력"]],
+    ["연계력", PSC_AXIS_DESC2["연계력"]],
+    ["역할별 5축", "돌격 = 피해·결정력·생존력·연계력·버티기 · 공격 = 피해·결정력·생존력·연계력·관여율 · 지원 = 교전력·결정력·생존력·연계력·치유력"],
+    ["안정성", "5각에서 뺐어 — 판을 반씩 갈라 100번 다시 재 보니 절반에서 높던 멤버가 나머지 절반에서 높지 않았어(재현성 −0.28) · 최근 20판에서 값이 비어 오각형이 사각형이 되던 축"]
   ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   const fm = PSC_FM.map(f => `<div class="fm-lg-row wide"><b>${esc(f.lab)}</b><span>${esc(f.hint)}${f.role ? ` <em>${f.role} 카드에서 펼침</em>` : ""}${f.low ? " <em>낮을수록 좋음</em>" : ""}</span></div>`).join("");
   return `
   <details class="fm-legend" id="pscLegend">
     <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 2층 카드 FM · 맞라이너 Δ · 판당 합계)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">5각 축 — 100 = 같은 영웅을 평소 하는 사람들 평균 · 눈금 60~140 고정 · 100보다 크면 그 영웅 평균보다 많음 · 멤버 순위 아님</div>
+      <div class="fm-lg-sec">5각 축(5각 B안) — 100 = 같은 영웅을 평소 하는 사람들 평균 · 눈금 70~130 고정 · 100보다 크면 그 영웅 평균보다 많음 · 130 위는 테두리 밖으로 · 멤버 순위 아님</div>
       ${ax}
       <div class="fm-lg-row wide"><b>표본 보정 K=${PSC.k}</b><span>표시값 = 100 + (지수 − 100) × n ÷ (n + ${PSC.k}) · n = 그 역할 판수 · 표본이 적을수록 100 쪽으로 당김 <em>역할 판수 10판 미만 카드 없음 · 30판 미만 "소표본" 표시</em></span></div>
-      <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 (기준선은 통산 기준율 그대로 · 보정 n=20) <em>최근 모드에서 안정성은 판정 안 함(NULL)</em></span></div>
+      <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 (기준선은 통산 기준율 그대로 · 보정 n=20) <em>B안 다섯 축 모두 최근 20판 값으로 계산 · 130 위는 자르지 않고 테두리 밖으로</em></span></div>
       <div class="fm-lg-sec">2층 카드 FM ${PSC_FM.length}항목 (5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 대비 ±% = 영웅 보정 지수 − 100, 축소 보정 전)</div>
       ${fm}
       <div class="fm-lg-sec">맞라이너 Δ (incl_enemy_compare ${PSC.sets.enemy_compare}판)</div>
@@ -3073,7 +3113,7 @@ function pscLegendHtml(){
       <div class="fm-lg-sec">판당 합계 (incl_totals ${PSC.sets.totals}판)</div>
       <div class="fm-lg-row wide"><b>판당 처치 · 데스 · 피해 · 치유 · 경감</b><span>Σ값 ÷ 판수 · 10분당 칸(526판)과 분모가 달라 한 표에 섞지 않음</span></div>
       <div class="fm-lg-sec">#특성 배지</div>
-      <div class="fm-lg-row wide"><b>축소 보정 값 112 이상</b><span>높은 순 최대 2개 → "#교전력" 식 · 112 이상이 없고 5축 최고−최저 차이가 12 미만이면 "#균형형" · 30판 미만 카드엔 안 붙임</span></div>
+      <div class="fm-lg-row wide"><b>축소 보정 값 112 이상</b><span>5각 B안 다섯 축 기준 · 높은 순 최대 2개 → "#피해" 식 · 112 이상이 없고 5축 최고−최저 차이가 12 미만이면 "#균형형" · 30판 미만 카드엔 안 붙임</span></div>
     </div>
   </details>`;
 }
@@ -3091,13 +3131,8 @@ function pscDetailCard(mem, role, mode){
   const c = PSC.cards[mem][role];
   if (!c || c.n < 10) return "";
   const r20 = mode === "r20" && c.n >= 20;
-  const badges = c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
-  const statRows = c.axes.map(a => {
-    const v = r20 ? (a[0] === "안정성" ? null : a[4]) : a[2];
-    const raw = r20 ? a[3] : a[1];
-    const sh = PSC_AXIS_SHORT[a[0]] || "";
-    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${raw == null ? "—" : raw} · ${r20 ? "최근 20판" : c.n + "판"} 보정 ${v == null ? "없음(최근 20판은 안정성 판정 안 함)" : "후 " + v})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${v == null ? "—" : Number(v).toFixed(1)}</b></div>`;
-  }).join("");
+  const bdg = pscBadges(mem, role);
+  const badges = bdg.length ? bdg.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
   const fmMain = PSC_FM.filter(f => f.role === null || f.role === role);
   const fmFold = PSC_FM.filter(f => !(f.role === null || f.role === role));
   const d = c.delta;
@@ -3123,11 +3158,10 @@ function pscDetailCard(mem, role, mode){
       </div>
     </div>
     <div class="fm-body">
-      <div class="fm-visual psc-visual">
+      <div class="psc-radarwrap">
         ${pscRadarSvg(mem, role, r20 ? "r20" : "all")}
-        <div class="fm-stats">${statRows}</div>
       </div>
-      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC.k} · 안정성 = 6인 안 상대값</div>
+      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 70~130 고정 · 표본 보정 K=${PSC.k} · 5각 B안(안정성 빼고 역할별 축 교체) · 멤버 순위 아님</div>
       <div class="psc-sec">2층 카드 · 10분당 (5v5 분당 ${PSC.sets.per_min}판) <span>영웅 평균 대비 ±%</span></div>
       <div class="psc-fmgrid">${fmMain.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div>
       <details class="psc-fold"><summary>접힘 · 이 역할 밖 FM ${fmFold.length}항목</summary><div class="psc-fmgrid">${fmFold.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div></details>
@@ -3202,7 +3236,7 @@ function renderPsDetailView(){
         <span class="stats-badge">📅 5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 = 100</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        100 = 같은 영웅을 평소 하는 사람들 평균 · 레이더 눈금 <b>60~140 고정</b> · 표본 보정 <b>K=${PSC.k}</b> · <b>안정성은 6인 안 상대값</b> · 멤버 순위·총점 아님.
+        100 = 같은 영웅을 평소 하는 사람들 평균 · 레이더 눈금 <b>70~130 고정</b> · 표본 보정 <b>K=${PSC.k}</b> · <b>5각 B안</b> = 안정성 빼고 역할별 축 교체(돌격 = 피해·결정력·생존력·연계력·버티기 / 공격 = 피해·결정력·생존력·연계력·관여율 / 지원 = 교전력·결정력·생존력·연계력·치유력) · 멤버 순위·총점 아님.
       </div>
     </div>
     <div class="psc-ctl">
@@ -3212,7 +3246,7 @@ function renderPsDetailView(){
         <button type="button" class="psc-mbtn${r20 ? " active" : ""}" onclick="setPsDetailMode('r20')">최근 20판</button>
       </div>
     </div>
-    ${r20 ? `<div class="stat-note" style="padding:0 2px 8px">최근 20판 = 그 역할 incl_per_min 판 중 날짜 최신 20판 · 기준선은 통산 기준율 그대로 · 보정 n=20 · <b>최근 모드에서 안정성 축은 NULL(최근 20판으로는 기복 판정 안 함)</b> · 2층 카드·맞라이너 Δ·판당 합계는 통산 값.</div>` : ""}
+    ${r20 ? `<div class="stat-note" style="padding:0 2px 8px">최근 20판 = 그 역할 incl_per_min 판 중 날짜 최신 20판 · 기준선은 통산 기준율 그대로 · 보정 n=20 · <b>5각 B안의 다섯 축 모두 최근 20판 값으로 계산</b> · 2층 카드·맞라이너 Δ·판당 합계는 통산 값.</div>` : ""}
     ${pscLegendHtml()}
     <div class="fm-grid psc-grid">${cards}</div>
     ${pscPerMinTable(role)}

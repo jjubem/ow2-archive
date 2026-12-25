@@ -771,6 +771,41 @@
   .sp-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 9px 12px 4px; }
   .sp-chip { font-size: 10px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 3px 7px; color: var(--muted); }
   .sp-chip b { color: var(--text); font-family: "Barlow Condensed", sans-serif; font-size: 12.5px; }
+
+  /* ── OW2.PS 5각·2층 카드 v4 (ps_cards_v4.js) ── */
+  .psc-ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+  .psc-tabs, .psc-modes { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .psc-tab, .psc-mbtn { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .psc-tab.active, .psc-mbtn.active { background: rgba(59,130,246,0.22); color: var(--ps-cyan); }
+  .psc-badge { display: inline-block; font-size: 10px; font-weight: 800; color: #fde68a; background: rgba(245,158,11,0.16); border: 1px solid rgba(251,191,36,0.45); border-radius: 999px; padding: 1px 7px; margin-left: 3px; }
+  .psc-flag { display: inline-block; font-size: 9.5px; font-weight: 800; color: #cbd5e1; background: rgba(148,163,184,0.16); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
+  .psc-sec { font-size: 10.5px; font-weight: 800; color: var(--muted); margin: 9px 0 4px; }
+  .psc-sec span { font-weight: 600; color: #8b9bb4; }
+  .psc-fmgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .psc-fmi { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: baseline; gap: 4px; background: rgba(10,15,26,0.62); border: 1px solid rgba(148,163,184,0.14); border-radius: 7px; padding: 3px 6px; }
+  .psc-fmi-k { font-size: 10px; font-weight: 800; color: #d7e0ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .psc-fmi b { font-family: "Barlow Condensed", sans-serif; font-size: 15px; font-weight: 800; color: var(--acc); line-height: 1.1; }
+  .psc-fmi i { font-style: normal; font-size: 9.5px; font-weight: 800; }
+  .psc-up { color: #34d399; }
+  .psc-dn { color: #fb7185; }
+  .psc-fold { margin-top: 4px; border: 1px solid rgba(148,163,184,0.16); border-radius: 8px; background: rgba(10,15,26,0.4); overflow: hidden; }
+  .psc-fold summary { cursor: pointer; padding: 5px 8px; font-size: 10px; font-weight: 800; color: var(--muted); }
+  .psc-fold .psc-fmgrid { padding: 0 6px 6px; }
+  .psc-dt { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .psc-dt th { font-size: 9.5px; color: var(--muted); text-align: right; font-weight: 700; padding: 3px 4px; border-bottom: 1px solid rgba(148,163,184,0.16); }
+  .psc-dt th:first-child, .psc-dt td:first-child { text-align: left; }
+  .psc-dt td { text-align: right; padding: 3px 4px; border-bottom: 1px solid rgba(148,163,184,0.07); font-weight: 700; }
+  .psc-dt td:first-child { font-size: 10px; color: #cbd5e1; }
+  .psc-dt td.num { font-size: 13px; }
+  .psc-dnote { font-size: 9.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+  .psc-tot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .psc-tot span { display: flex; flex-direction: column; background: rgba(10,15,26,0.62); border: 1px solid rgba(148,163,184,0.14); border-radius: 7px; padding: 3px 5px; text-align: center; }
+  .psc-tot i { font-style: normal; font-size: 9px; color: var(--muted); font-weight: 700; }
+  .psc-tot b { font-family: "Barlow Condensed", sans-serif; font-size: 14.5px; font-weight: 800; }
+  .psc-rolesw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 4px; }
+  .psc-rbtn { border: 1px solid rgba(148,163,184,0.2); background: rgba(10,15,26,0.5); color: var(--muted); border-radius: 8px; padding: 4px 2px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .psc-rbtn i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .psc-rbtn.active { border-color: var(--acc-line); color: var(--acc); background: var(--acc-tint); }
 </style>
 </head>
 <body>
@@ -780,7 +815,7 @@
       <span class="logo-badge">OW2.PS</span>
       <div class="brand-text">
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
-        <div class="brand-sub" id="topSub">858판 실전 데이터 기반</div>
+        <div class="brand-sub" id="topSub">864판 실전 데이터 기반</div>
       </div>
     </div>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()">
@@ -856,6 +891,7 @@
 
 <script src="data.js"></script>
 <script src="deep_v3.js"></script>
+<script src="ps_cards_v4.js"></script>
 <script src="stats20.js"></script>
 <script src="saber.js"></script>
 <script>
@@ -1080,11 +1116,11 @@ window.setMasterStatus = function(s){
   else masterStatusFilter = s;
   hideQPop(); render();
 };
-window.setDeepTab = function(t){ deepTab = (t === "saber") ? "saber" : (t === "stats174") ? "stats174" : "cards"; hideQPop(); render(); };
+window.setDeepTab = function(t){ deepTab = (t === "saber") ? "saber" : (t === "stats") ? "stats" : "cards"; hideQPop(); render(); };
 window.setStRate = function(r){ stRate = r === "game" ? "game" : "ten"; hideQPop(); render(); };
 
 let viewTab = "hero";
-let deepTab = "cards";          // 심화 데이터 3단 스위치: "cards"(📋 요약·카드) | "stats174"(📈 174판 스탯) | "saber"(🧪 세이버 v2)
+let deepTab = "cards";          // 심화 데이터 3단 스위치: "cards"(📋 요약·카드) | "stats"(📈 상세 스탯) | "saber"(🧪 세이버 v2)
 let masterStatusFilter = "전체";  // 영웅별 장인 상태 배지 필터
 let fRole = "전체";
 let fSeason = "all";
@@ -1892,7 +1928,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
   `;
 }
 
-// ══ 👑 영웅별 장인 (전체 858판 · 후보 10판+ · 순위·배지 모두 P 기준 일원화) ══
+// ══ 👑 영웅별 장인 (전체 원장 · 후보 10판+ · 순위·배지 모두 P 기준 일원화) ══
 function buildMasterTable() {
   const ms = MATCHES;
   const N = ms.length;
@@ -2116,7 +2152,7 @@ function statsLabel(){
   return parts.join(" · ") || (STATS_META.label || "스탯");
 }
 (function syncStatsTabLabel(){
-  // 4번째 탭 이름은 '📊 심화 데이터' 하나로 고정 — 안에 [📋 요약·카드] / [📈 174판 스탯] / [🧪 세이버 v2] 3단 스위치
+  // 4번째 탭 이름은 '📊 심화 데이터' 하나로 고정 — 안에 [📋 요약·카드] / [📈 상세 스탯] / [🧪 세이버 v2] 3단 스위치
   const btn = document.querySelector('#modeTabs .mode-tab[data-m="stats"]');
   if (btn) btn.textContent = "📊 심화 데이터";
 })();
@@ -2381,7 +2417,7 @@ function renderStatsHeroes(roleRows){
 }
 
 function sbStatCellsHtml(v){
-  return `<span><i>K</i><b>${stInt(v.k)}</b></span><span><i>D</i><b>${stInt(v.d)}</b></span><span><i>A</i><b>${stInt(v.a)}</b></span>`
+  return `<span><i>E</i><b>${stInt(v.k)}</b></span><span><i>D</i><b>${stInt(v.d)}</b></span><span><i>A</i><b>${stInt(v.a)}</b></span>`
     + `<span><i>피해</i><b>${stInt(v.dmg)}</b></span><span><i>치유</i><b>${stInt(v.heal)}</b></span><span><i>경감</i><b>${stInt(v.mit)}</b></span>`;
 }
 
@@ -2666,33 +2702,120 @@ function renderSaberView(){
   `;
 }
 
-// ══ 📊 심화 데이터 v3 (deep_v3.js) — 📋 요약·카드 / 📈 174판 스탯 ═══════════════
+// ══ 📊 심화 데이터 — 📋 요약·카드(deep_v3.js) / 📈 상세 스탯(ps_cards_v4.js) / 🧪 세이버 v2 ═══════════
 const DEEP_V3 = window.OW2_DEEP_V3 || null;
 const DEEP_QUAD_COLOR = { gold: "#fbbf24", cyan: "#38bdf8", green: "#34d399", violet: "#c084fc" };
-// 5각 FM/FC 레이더(오각형) — 반지름 45~100 스케일(점수 55~97이 바닥에 붙지 않게)
-function deepRadarSvg(m){
-  const vals = m.radar, axes = DEEP_V3.meta.radarAxes;
-  const cx = 104, cy = 90, R = 54, MIN = 45, MAX = 100, N = axes.length;
-  const frac = v => Math.max(0.12, Math.min(1, (v - MIN) / (MAX - MIN)));
+const PSC = window.OW2_PS_CARDS || null;
+let psDetailRole = "돌격";     // 📈 상세 스탯 역할 탭
+let psDetailMode = "all";      // "all" = 통산(526판) | "r20" = 최근 20판
+let psCardRole = {};           // 📋 요약·카드 멤버 카드 역할 선택
+window.setPsDetailRole = function(r){ if (PSC && PSC.roles.indexOf(r) >= 0) { psDetailRole = r; render(); } };
+window.setPsDetailMode = function(m){ psDetailMode = (m === "r20") ? "r20" : "all"; render(); };
+window.setPsCardRole = function(mem, r){ if (PSC && PSC.cards[mem] && PSC.cards[mem][r]) { psCardRole[mem] = r; render(); } };
+
+const PSC_AXIS_SHORT = { "교전력": "처치×피해", "버티기": "10분당 경감", "결정력": "처치÷피해", "치유력": "10분당 치유", "생존력": "데스 적을수록", "연계력": "10분당 도움", "안정성": "6인 안 상대" };
+// 2층 카드 FM 11항목 — k: ps_cards_v4 fm 키 · role: 그 역할에서만 펼침(null = 세 역할 공통, 나머지는 접힘)
+const PSC_FM = [
+  { k: "e10",   lab: "10분당 처치(E)", dig: 1, role: null,   hint: "Σ처치 ÷ Σ분 × 10" },
+  { k: "dmg10", lab: "10분당 피해",     dig: 0, role: null,   hint: "Σ피해 ÷ Σ분 × 10" },
+  { k: "a10",   lab: "10분당 도움",     dig: 1, role: null,   hint: "Σ도움 ÷ Σ분 × 10" },
+  { k: "d10",   lab: "10분당 데스",     dig: 2, role: null, low: true, hint: "Σ데스 ÷ Σ분 × 10 · 낮을수록 좋음" },
+  { k: "mit10", lab: "10분당 경감",     dig: 0, role: "돌격", hint: "Σ경감 ÷ Σ분 × 10" },
+  { k: "h10",   lab: "10분당 치유",     dig: 0, role: "지원", hint: "Σ치유 ÷ Σ분 × 10" },
+  { k: "kp",    lab: "처치 관여율",     dig: 1, pct: true, role: null,  hint: "Σ처치 ÷ Σ(그 판 상대 데스 합) × 100 %" },
+  { k: "fin",   lab: "결정력",          dig: 2, role: "공격", hint: "Σ처치 ÷ (Σ피해/1000)" },
+  { k: "hf",    lab: "힐 집중",          dig: 1, pct: true, role: "지원", hint: "Σ치유 ÷ (Σ치유+Σ피해) × 100 %" },
+  { k: "ds",    lab: "팀 내 딜 비중",    dig: 1, pct: true, role: null,  hint: "Σ내 피해 ÷ Σ아군 5명 피해 × 100 %" },
+  { k: "hs",    lab: "팀 내 힐 비중",    dig: 1, pct: true, role: "지원", hint: "Σ내 치유 ÷ Σ아군 5명 치유 × 100 %" }
+];
+const PSC_DELTA = [
+  { k: "e",   lab: "Δ처치", dig: 2 },
+  { k: "d",   lab: "Δ데스", dig: 2, low: true },
+  { k: "dmg", lab: "Δ피해", dig: 0 },
+  { k: "mit", lab: "Δ경감", dig: 0, role: "돌격" },
+  { k: "h",   lab: "Δ치유", dig: 1, role: "지원" }
+];
+
+function pscNum(v, dig){
+  if (v == null || isNaN(v)) return "—";
+  return Number(v).toLocaleString("en-US", { minimumFractionDigits: dig, maximumFractionDigits: dig });
+}
+function pscSigned(v, dig){
+  if (v == null || isNaN(v)) return "—";
+  const s = Math.abs(Number(v)).toLocaleString("en-US", { minimumFractionDigits: dig, maximumFractionDigits: dig });
+  if (Number(v) > 0) return "+" + s;
+  if (Number(v) < 0) return "−" + s;
+  return s;
+}
+function pscPctTxt(p){
+  if (p == null || isNaN(p)) return "";
+  const sign = p > 0 ? "+" : (p < 0 ? "−" : "");
+  return sign + pscNum(Math.abs(p), 1) + "%";
+}
+function pscMemberId(name){
+  const mm = SEED.members.find(x => x.label === name || x.id === name);
+  return mm ? mm.id : name;
+}
+let PSC_MU = null;
+function pscK50(w, g){
+  if (PSC_MU == null) { const tw = MATCHES.reduce((s, m) => s + (m.w ? 1 : 0), 0); PSC_MU = MATCHES.length ? tw / MATCHES.length : 0.5; }
+  if (!g) return 0;
+  const a = 50 * PSC_MU + w, b = 50 * (1 - PSC_MU) + (g - w);
+  return a / (a + b) * 100;
+}
+function pscLedgerMember(name){
+  const id = pscMemberId(name);
+  let g = 0, w = 0;
+  for (const mt of MATCHES) { if (mt.p && Object.prototype.hasOwnProperty.call(mt.p, id)) { g++; if (mt.w) w++; } }
+  return { g, w, l: g - w, k50: pscK50(w, g) };
+}
+function pscLedgerRole(name, role){
+  const id = pscMemberId(name);
+  let g = 0, w = 0;
+  for (const mt of MATCHES) {
+    const h = mt.p && mt.p[id];
+    if (!h) continue;
+    if (roleLabel(HERO_ROLE[h] || "") === role) { g++; if (mt.w) w++; }
+  }
+  return { g, w, wr: g ? w / g * 100 : 0 };
+}
+function pscMainRole(mem){
+  let best = PSC.roles[0], bn = -1;
+  for (const r of PSC.roles) { const n = PSC.cards[mem][r].n; if (n > bn) { bn = n; best = r; } }
+  return best;
+}
+
+// 5각 레이더 — 눈금 60~140 고정(100 = 같은 영웅 평균선) · 최근 20판 모드에서 안정성은 NULL(판정 안 함)
+function pscRadarSvg(mem, role, mode){
+  const c = PSC.cards[mem][role], axes = PSC.axes[role];
+  const r20 = mode === "r20";
+  const vals = c.axes.map(a => r20 ? (a[0] === "안정성" ? null : a[4]) : a[2]);
+  const cx = 104, cy = 90, R = 54, MIN = 60, MAX = 140, N = 5;
+  const frac = v => Math.max(0.03, Math.min(1, (v - MIN) / (MAX - MIN)));
   const pt = (i, f) => { const a = (-90 + i * 360 / N) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
   let g = "";
-  [0.25, 0.5, 0.75, 1].forEach(f => {
+  [[0.25, 80], [0.5, 100], [0.75, 120], [1, 140]].forEach(([f, lv]) => {
     const p = axes.map((_, i) => pt(i, f).map(n => n.toFixed(1)).join(",")).join(" ");
-    g += `<polygon points="${p}" fill="none" stroke="rgba(148,163,184,${f === 1 ? 0.4 : 0.17})" stroke-width="${f === 1 ? 1.1 : 0.8}"/>`;
+    const avg = lv === 100;
+    g += `<polygon class="psc-ring${avg ? " psc-ring-avg" : ""}" data-ring="${lv}" points="${p}" fill="none" stroke="${avg ? "rgba(148,163,184,0.55)" : "rgba(148,163,184,0.18)"}" stroke-width="${avg ? 1.2 : 0.8}"${avg ? ' stroke-dasharray="3 2.5"' : ""}/>`;
   });
   axes.forEach((_, i) => { const [x, y] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="0.8"/>`; });
-  const poly = vals.map((v, i) => pt(i, frac(v)).map(n => n.toFixed(1)).join(",")).join(" ");
-  g += `<polygon points="${poly}" fill="var(--acc-fill)" stroke="var(--acc)" stroke-width="1.9" stroke-linejoin="round"/>`;
-  vals.forEach((v, i) => { const [x, y] = pt(i, frac(v)); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="var(--acc)" stroke="#0b0f19" stroke-width="1.1"/>`; });
+  const idx = vals.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
+  if (idx.length >= 3) {
+    const poly = idx.map(i => pt(i, frac(vals[i])).map(n => n.toFixed(1)).join(",")).join(" ");
+    g += `<polygon points="${poly}" fill="var(--acc-fill)" stroke="var(--acc)" stroke-width="1.9" stroke-linejoin="round"/>`;
+  }
+  vals.forEach((v, i) => { if (v == null) return; const [x, y] = pt(i, frac(v)); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="var(--acc)" stroke="#0b0f19" stroke-width="1.1"/>`; });
   axes.forEach((lab, i) => {
-    const a = (-90 + i * 360 / N) * Math.PI / 180;
-    const lr = R + 14;
+    const a = (-90 + i * 360 / N) * Math.PI / 180, lr = R + 14;
     const lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr;
     const anchor = i === 0 ? "middle" : ((i === 1 || i === 2) ? "start" : "end");
-    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.6" font-weight="800" fill="#a8b6cc" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
+    const off = vals[i] == null;
+    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="9.6" font-weight="800" fill="${off ? "#5b6a82" : "#a8b6cc"}" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(lab)}</text>`;
   });
-  const labTxt = axes.map((lab, i) => `${lab} ${vals[i]}`).join(" · ");
-  return `<svg class="fm-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(m.id)} 5각 레이더 — ${esc(labTxt)}"><title>${esc(m.id)} 5각 레이더 — ${esc(labTxt)}</title>${g}</svg>`;
+  const labTxt = axes.map((lab, i) => `${lab} ${vals[i] == null ? "—" : Number(vals[i]).toFixed(1)}`).join(" · ");
+  const modeTxt = r20 ? "최근 20판" : "통산";
+  return `<svg class="fm-radar psc-radar" viewBox="0 0 208 184" role="img" aria-label="${esc(mem)} ${esc(role)} 5각 레이더(${modeTxt}) — ${esc(labTxt)}"><title>${esc(mem)} ${esc(role)} 5각 레이더(${modeTxt}) — ${esc(labTxt)}</title>${g}</svg>`;
 }
 
 // 2D 사분면 SVG — domain [-2,2], 6인 점·라벨 오프셋으로 360px에서도 겹침 0
@@ -2750,6 +2873,7 @@ function renderDeepExternal(){
   </div>`;
 }
 
+// (사분면·어워드는 174판 기준이라 이번 화면에서 내림 — 함수는 남김)
 function renderDeepQuadrant(){
   const legend = [["gold", "폭발·기복 × 전투형"], ["cyan", "안정 × 전투형"], ["green", "안정 × 살림·생존형"], ["violet", "폭발·기복 × 살림·생존형"]]
     .map(([k, l]) => `<span><i style="background:${DEEP_QUAD_COLOR[k]}"></i>${l}</span>`).join("");
@@ -2765,66 +2889,76 @@ function renderDeepQuadrant(){
   </div>`;
 }
 
-// 5각 지표 한 줄 설명 — 카드 우측 알약(작은 글씨·툴팁)과 그리드 위 접이식 범례가 같이 쓴다.
-const DEEP_AXIS_HELP = [
-  ["기복·바닥", "못해도 기본값 하는 힘 (기복 작음 · 바닥 점수 · 패배 시 낙폭 방어)"],
-  ["고점·폭발", "잘 풀릴 때 판을 터뜨리는 힘 (고점 Q80 · 상위 10% 처치)"],
-  ["딜·킬·관여", "팀 내 화력과 킬 마무리 (딜 지분 · 10분당 처치 · 처치관여율)"],
-  ["데스 방어", "덜 죽고 잘 버티는 힘 (10분당 죽음 · 맞라인 상대 대비 죽음)"],
-  ["도움·치유", "팀원을 살리고 돕는 힘 (10분당 도움 · 치유 지분 · 지원 딜/힐 비중)"],
-];
+// 📋 요약·카드용 5각 범례 (새 5각 체계 — 100 = 같은 영웅 평균 · 눈금 60~140)
 function deepLegendHtml(){
-  const axRows = DEEP_AXIS_HELP.map((h, i) => `<div class="fm-lg-row"><b>${esc(DEEP_V3.meta.radarAxes[i])}</b><span>${esc(h[1])}</span></div>`).join("");
+  const ax = [
+    ["교전력", "√(10분당 처치 지수 × 10분당 피해 지수) — 처치와 피해를 함께 봐서 공동 처치 부풀림을 줄임"],
+    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
+    ["생존력", "100 × 100 ÷ 10분당 데스 지수 — 데스가 영웅 평균보다 적을수록 높음"],
+    ["연계력", "10분당 도움 지수"],
+    ["안정성", "6인 합동 판별 기복 ÷ 이 멤버 판별 기복 — 6인 안 상대값(외부 랜덤 유저 기준 아님) · 판마다 들쭉날쭉할수록 낮음"],
+  ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   return `
   <details class="fm-legend" id="deepLegend">
-    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 지표 · 세부 수치)</em></summary>
+    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 세부 수치)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">5각 레이더 점수 (55~97 · 높을수록 좋음)</div>
-      ${axRows}
+      <div class="fm-lg-sec">5각 레이더 (100 = 같은 영웅 평균 · 눈금 60~140 고정)</div>
+      ${ax}
+      <div class="fm-lg-row wide"><b>100의 의미</b><span>같은 영웅을 평소 하는 사람들 평균 = 100 · 100보다 크면 그 영웅 평균보다 많음 <em>멤버 순위·총점 아님 · 표본 보정 K=${PSC ? PSC.k : 20}</em></span></div>
       <div class="fm-lg-sec">세부 수치</div>
-      <div class="fm-lg-row wide"><b>Q20 / Q50 / Q80 / IQR</b><span>하위 20%(바닥) / 중간 / 상위 20%(고점) / 기복 폭(작을수록 꾸준)</span></div>
-      <div class="fm-lg-row wide"><b>55~97점 의미</b><span>6명 안에서의 상대 비교 숫자 <em>팀 평균 ≈ 77 · 실력 등급·서열 아님</em></span></div>
+      <div class="fm-lg-row wide"><b>Q20 / Q50 / Q80 / IQR</b><span>하위 20%(바닥) / 중간 / 상위 20%(고점) / 기복 폭(작을수록 꾸준) <em>5v5 클린 174판 스샷 기준 기존 참고치</em></span></div>
     </div>
   </details>`;
 }
+
 function deepMemberCard(m){
   const k = m.k50, d = m.details, duo = m.duo;
-  const statRows = m.radar.map((v, i) => {
-    const ax = DEEP_V3.meta.radarAxes[i], h = DEEP_AXIS_HELP[i] || ["", ""];
-    return `<div class="fm-stat" title="${esc(ax)} — ${esc(h[1])}"><span class="fm-stat-k"><span>${esc(ax)}</span><small>${esc(h[0])}</small></span><b>${v}</b></div>`;
+  const hasPsc = !!(PSC && PSC.cards[m.id]);
+  const role = hasPsc ? ((psCardRole[m.id] && PSC.cards[m.id][psCardRole[m.id]]) ? psCardRole[m.id] : pscMainRole(m.id)) : null;
+  const c = hasPsc ? PSC.cards[m.id][role] : null;
+  const statRows = c ? c.axes.map(a => {
+    const sh = PSC_AXIS_SHORT[a[0]] || "";
+    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${a[1]} · ${c.n}판 보정 후 ${a[2]})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${Number(a[2]).toFixed(1)}</b></div>`;
+  }).join("") : "";
+  const roleBtns = hasPsc ? `<div class="psc-rolesw">${PSC.roles.map(r => `<button type="button" class="psc-rbtn${r === role ? " active" : ""}" onclick="setPsCardRole('${esc(m.id)}','${r}')">${r}<i>${PSC.cards[m.id][r].n}</i></button>`).join("")}</div>` : "";
+  const badges = c && c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
+  const ledger = pscLedgerMember(m.id);
+  const rolePills = m.rolePills.map(p => {
+    const rl = pscLedgerRole(m.id, p.role);
+    return `<div class="fm-rpill">
+      <div class="fm-rp-top"><span class="role-dot r-${p.role}"></span><b>${esc(p.role)}</b><span class="fm-rp-wr">${rl.wr.toFixed(1)}%</span></div>
+      <div class="fm-rp-sub"><span>원장 ${rl.g}판</span></div>
+    </div>`;
   }).join("");
-  const rolePills = m.rolePills.map(p => `<div class="fm-rpill">
-      <div class="fm-rp-top"><span class="role-dot r-${p.role}"></span><b>${esc(p.role)}</b><span class="fm-rp-wr">${Number(p.wr_pct).toFixed(1)}%</span></div>
-      <div class="fm-rp-sub"><span>858 원장 ${p.games}판</span><span>174 Q50 ${p.q50 != null ? Number(p.q50).toFixed(1) : "-"}</span></div>
-    </div>`).join("");
   const excl = (m.roleExcluded && m.roleExcluded.length) ? `<div class="fm-role-excl">🚫 ${esc(m.roleExcluded.join("·"))} 투영·추천 제외 (로스터 불변 규칙)</div>` : "";
-  const roleRows = m.roleRows.map(r => `<tr><td>${esc(r.role)}</td><td class="num">${r.games}</td><td class="num">${Number(r.q20).toFixed(1)}</td><td class="num">${Number(r.q50).toFixed(1)}</td><td class="num">${Number(r.q80).toFixed(1)}</td><td class="num">${Number(r.iqr).toFixed(1)}</td></tr>`).join("");
   const ign = (m.nick && m.nick !== m.id) ? `<span class="fm-ign">${esc(m.nick)}</span>` : "";
   return `
-  <article class="fm-card q-${m.accent}" data-member="${esc(m.id)}">
+  <article class="fm-card q-${m.accent}" data-member="${esc(m.id)}" data-role="${esc(role || "")}">
     <div class="fm-head">
       <span class="fm-avatar" aria-hidden="true">${esc(m.id.slice(0, 1))}</span>
       <div class="fm-id">
         <div class="fm-toprow">
           <span class="fm-name-lg">${esc(m.id)}</span>${ign}
-          <span class="fm-pos">${esc(m.mainRole)}</span>
-          <span class="fm-arch">${esc(m.archetype)}</span>
+          <span class="fm-pos">${esc(role || m.mainRole)}</span>
+          <span class="fm-arch">${esc(m.archetype)}</span>${badges}
         </div>
         <div class="fm-title">${esc(m.title)}</div>
-        <div class="fm-ledger">858판 원장 ${k.wins}승 ${k.losses}패 · k=50 ${esc(k.wrTxt)}%</div>
+        <div class="fm-ledger">원장 ${ledger.g}판 ${ledger.w}승 ${ledger.l}패 · k=50 ${ledger.k50.toFixed(1)}%</div>
       </div>
     </div>
     <div class="fm-body">
       <p class="fm-tagline">${esc(m.tagline)}</p>
+      <div class="fm-sec-label" style="margin-top:2px">5각 레이더 역할 <span>· 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 역할별 판수</span></div>
+      ${roleBtns}
       <div class="fm-visual">
-        ${deepRadarSvg(m)}
+        ${c ? pscRadarSvg(m.id, role, "all") : ""}
         <div class="fm-stats">${statRows}</div>
       </div>
-      <div class="fm-note">※ 재미용 · 6인 내 상대 비교(모양 과장)</div>
-      <div class="fm-sec-label" style="margin-top:7px">포지션별 변신 <span>· 858 원장 역할 승률 + 174 Q50</span></div>
+      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC ? PSC.k : 20} · ※ 멤버 순위 아님</div>
+      <div class="fm-sec-label" style="margin-top:7px">포지션별 변신 <span>· 원장 역할 승률</span></div>
       <div class="fm-rpills">${rolePills}</div>
       ${excl}
-      <div class="fm-line"><span class="fm-ico">💘</span><span class="fm-line-k">영혼의 짝꿍</span><span class="fm-line-v"><b>${esc(duo.partner)}</b> · ${duo.games}판 ${Number(duo.wr_pct).toFixed(1)}% <i>(${duo.wins}승 · 858 원장 raw)</i></span></div>
+      <div class="fm-line"><span class="fm-ico">💘</span><span class="fm-line-k">영혼의 짝꿍</span><span class="fm-line-v"><b>${esc(duo.partner)}</b> · ${duo.games}판 ${Number(duo.wr_pct).toFixed(1)}% <i>(${duo.wins}승 · 원장 raw)</i></span></div>
       <div class="fm-line"><span class="fm-ico">🎮</span><span class="fm-line-k">사용설명서</span><span class="fm-line-v">${esc(m.howto)}</span></div>
       <details class="fm-details">
         <summary>세부 수치 · Q20 / Q50 / Q80 / IQR · 잘하는 순간 / 말리는 순간</summary>
@@ -2834,12 +2968,8 @@ function deepMemberCard(m){
           <div><span>Q80</span><b>${Number(d.q80).toFixed(1)}</b></div>
           <div><span>IQR</span><b>${Number(d.iqr).toFixed(1)}</b></div>
         </div>
-        <div class="fm-det-tag">${esc(d.floorTag)} · 174판 ${d.sample.games}판(${d.sample.wins}승 ${d.sample.losses}패) · 승패 낙폭 ${Number(d.dropoff.dropoff_pt).toFixed(1)}pt (${esc(d.dropoff.tag)})</div>
         <div class="fm-mom"><b>🔥 잘하는 순간</b><p>${esc(d.best)}</p></div>
         <div class="fm-mom"><b>🧊 말리는 순간</b><p>${esc(d.worst)}</p></div>
-        <div class="fm-sec-label" style="padding:8px 10px 0;margin:0">역할별 174판 분포</div>
-        <div class="fm-rtable-wrap"><table class="fm-rtable"><thead><tr><th>역할</th><th>판수</th><th>Q20</th><th>Q50</th><th>Q80</th><th>IQR</th></tr></thead><tbody>${roleRows}</tbody></table></div>
-        <div class="fm-det-note">※ 재미용 참고 지표 (5v5 클린 174판 스샷 기준) · 실력 서열은 858판 원장(k=50) 전담</div>
       </details>
     </div>
   </article>`;
@@ -2880,7 +3010,7 @@ function renderDeepAwards(){
     <div class="panel-head">
       <h2>🎭 재미용 어워드 &amp; 멘탈 온도계 <span class="aw-badge">※ 재미용 참고 지표 · 174판</span></h2>
     </div>
-    <div class="aw-row" style="background:rgba(148,163,184,0.05);font-size:10.5px;font-weight:800;color:var(--muted);padding:6px 12px">🪵 고통받는 통나무상 <span style="font-weight:600;margin-left:auto;font-size:9.5px;text-align:right">팀이 밀리는 판에서 혼자 끝까지 딜·킬 뽑은 횟수</span></div>
+    <div class="aw-row" style="background:rgba(148,163,184,0.05);font-size:10.5px;font-weight:800;color:var(--muted);padding:6px 12px">🪵 고통받는 통나무상 <span style="font-weight:600;margin-left:auto;font-size:9.5px;text-align:right">팀이 밀리는 판에서 혼자 끝까지 딜·처치 뽑은 횟수</span></div>
     ${suf}
     <div class="aw-row" style="background:rgba(148,163,184,0.05);font-size:10.5px;font-weight:800;color:var(--muted);padding:6px 12px;border-top:1px solid var(--border)">🪬 행운의 승리 토템상 <span style="font-weight:600;margin-left:auto;font-size:9.5px">누적 TOP 3</span></div>
     ${luck}
@@ -2901,82 +3031,206 @@ function renderDeepCardsView(){
     <div class="hero-header" style="padding:12px 14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · DEEP DATA v3</div>
-          <div style="font-size:19px;font-weight:800;margin-top:1px">📊 6인 스카우팅 카드 · 심화 요약</div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · PS CARDS v4</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">📊 6인 스카우팅 카드 · 요약</div>
         </div>
-        <span class="stats-badge">📅 858판 원장 k=50 + 클린 5v5 174판</span>
+        <span class="stats-badge">📅 ${PSC ? PSC.sets.ledger : 864}판 원장 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        <b style="color:var(--text)">진짜 실력 1~6위 서열 = 858판 원장(k=50 베타-이항) 전담.</b> 카드의 5각 레이더·Q20/Q50/Q80·어워드는 5v5 클린 174판 기준 <b style="color:#fcd34d">※ 재미용 참고 지표</b>야 · 5각 점수(55~97)는 6인 내 상대 비교(모양 과장) · 영혼의 짝꿍 = 858판 원장 공동출전 15판+ 최고 승률 파트너.
+        카드의 5각 레이더는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">100 = 같은 영웅 평균</b>(눈금 60~140 고정)이야 · 멤버 서열·총점은 없어 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
       </div>
     </div>
     ${renderDeepExternal()}
-    ${renderDeepQuadrant()}
-    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 재미용 참고 지표 · 클린 5v5 174판 · 858 원장 k=50은 카드 하단 참고치</span></div>
+    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 5각 = 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 · 원장 ${PSC ? PSC.sets.ledger : 864}판 k=50은 카드 하단 참고치</span></div>
     ${deepLegendHtml()}
     <div class="fm-grid">${DEEP_V3.members.map(deepMemberCard).join("")}</div>
     ${renderDeepGod()}
-    ${renderDeepAwards()}
   `;
 }
 
-function renderDeep174View(){
-  const M = DEEP_V3.meta;
-  const rows = DEEP_V3.memberSplitPer10;
-  const q50 = id => { const m = DEEP_V3.members.find(x => x.id === id); return m ? Number(m.details.q50).toFixed(1) : "-"; };
-  const cells = s => `<td class="num">${Number(s.e).toFixed(1)}</td><td class="num">${Number(s.d).toFixed(2)}</td><td class="num">${Number(s.a).toFixed(1)}</td><td class="num">${stInt(s.dmg)}</td><td class="num">${stInt(s.heal)}</td><td class="num">${stInt(s.mit)}</td>`;
-  const body = rows.map(r => {
-    const total = r.win.games + r.loss.games;
-    return `<tr class="win"><td rowspan="2" class="dst-mem"><b>${esc(r.id)}</b><span>${total}판 · Q50 ${q50(r.id)}</span></td><td class="dst-k win">승</td>${cells(r.win)}</tr>
-    <tr class="loss"><td class="dst-k loss">패</td>${cells(r.loss)}</tr>`;
+// ═══════════════ 📈 상세 스탯 (ps_cards_v4.js · 5각 + 2층 카드) ═══════════════
+function pscLegendHtml(){
+  const ax = [
+    ["교전력", PSC.axesDesc["교전력"]],
+    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
+    ["생존력", PSC.axesDesc["생존력"]],
+    ["연계력", PSC.axesDesc["연계력"]],
+    ["안정성", PSC.axesDesc["안정성"]]
+  ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+  const fm = PSC_FM.map(f => `<div class="fm-lg-row wide"><b>${esc(f.lab)}</b><span>${esc(f.hint)}${f.role ? ` <em>${f.role} 카드에서 펼침</em>` : ""}${f.low ? " <em>낮을수록 좋음</em>" : ""}</span></div>`).join("");
+  return `
+  <details class="fm-legend" id="pscLegend">
+    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 2층 카드 FM · 맞라이너 Δ · 판당 합계)</em></summary>
+    <div class="fm-lg-body">
+      <div class="fm-lg-sec">5각 축 — 100 = 같은 영웅을 평소 하는 사람들 평균 · 눈금 60~140 고정 · 100보다 크면 그 영웅 평균보다 많음 · 멤버 순위 아님</div>
+      ${ax}
+      <div class="fm-lg-row wide"><b>표본 보정 K=${PSC.k}</b><span>표시값 = 100 + (지수 − 100) × n ÷ (n + ${PSC.k}) · n = 그 역할 판수 · 표본이 적을수록 100 쪽으로 당김 <em>역할 판수 10판 미만 카드 없음 · 30판 미만 "소표본" 표시</em></span></div>
+      <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 (기준선은 통산 기준율 그대로 · 보정 n=20) <em>최근 모드에서 안정성은 판정 안 함(NULL)</em></span></div>
+      <div class="fm-lg-sec">2층 카드 FM ${PSC_FM.length}항목 (5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 대비 ±% = 영웅 보정 지수 − 100, 축소 보정 전)</div>
+      ${fm}
+      <div class="fm-lg-sec">맞라이너 Δ (incl_enemy_compare ${PSC.sets.enemy_compare}판)</div>
+      <div class="fm-lg-row wide"><b>Δ처치 · Δ데스 · Δ피해 (+Δ경감 돌격 · Δ치유 지원)</b><span>내 10분당 값 − 같은 판 상대 같은 역할 평균 10분당 값 (돌격 1명 vs 1명, 공격·지원 2명 평균) · 승리 판 / 패배 판 Δ를 반드시 나눠서 표시 · 영웅 보정 없는 원값 차이라 영웅 상성 포함 <em>결과 없는 판은 통산에만 들어가 승판+패판 &lt; 판수</em></span></div>
+      <div class="fm-lg-sec">판당 합계 (incl_totals ${PSC.sets.totals}판)</div>
+      <div class="fm-lg-row wide"><b>판당 처치 · 데스 · 피해 · 치유 · 경감</b><span>Σ값 ÷ 판수 · 10분당 칸(526판)과 분모가 달라 한 표에 섞지 않음</span></div>
+      <div class="fm-lg-sec">#특성 배지</div>
+      <div class="fm-lg-row wide"><b>축소 보정 값 112 이상</b><span>높은 순 최대 2개 → "#교전력" 식 · 112 이상이 없고 5축 최고−최저 차이가 12 미만이면 "#균형형" · 30판 미만 카드엔 안 붙임</span></div>
+    </div>
+  </details>`;
+}
+
+function pscFmCell(f, x){
+  if (!x) return "";
+  const val = f.pct ? pscNum(x[0], f.dig) + "%" : pscNum(x[0], f.dig);
+  const pct = x[1];
+  const good = f.low ? pct <= 0 : pct >= 0;
+  return `<div class="psc-fmi" title="${esc(f.lab)} — ${esc(f.hint)} (영웅 평균 대비 ${esc(pscPctTxt(pct))} · ${x[2]}판)"><span class="psc-fmi-k">${esc(f.lab)}</span><b>${val}</b><i class="${good ? "psc-up" : "psc-dn"}">${pscPctTxt(pct)}</i></div>`;
+}
+
+function pscDetailCard(mem, role, mode){
+  if (!PSC) return "";
+  const c = PSC.cards[mem][role];
+  if (!c || c.n < 10) return "";
+  const r20 = mode === "r20" && c.n >= 20;
+  const badges = c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
+  const statRows = c.axes.map(a => {
+    const v = r20 ? (a[0] === "안정성" ? null : a[4]) : a[2];
+    const raw = r20 ? a[3] : a[1];
+    const sh = PSC_AXIS_SHORT[a[0]] || "";
+    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${raw == null ? "—" : raw} · ${r20 ? "최근 20판" : c.n + "판"} 보정 ${v == null ? "없음(최근 20판은 안정성 판정 안 함)" : "후 " + v})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${v == null ? "—" : Number(v).toFixed(1)}</b></div>`;
   }).join("");
-  const supp = rows.map(r => `<span class="sp-chip">${esc(r.id)} 지원 딜·힐비 <b>${Number(r.supp.ratio).toFixed(3)}</b> (${r.supp.games}판)</span>`).join("");
-  const kpLine = rows.map(r => `${esc(r.id)} ${Number(r.win.kp).toFixed(1)}→${Number(r.loss.kp).toFixed(1)}%`).join(" · ");
+  const fmMain = PSC_FM.filter(f => f.role === null || f.role === role);
+  const fmFold = PSC_FM.filter(f => !(f.role === null || f.role === role));
+  const d = c.delta;
+  const dRows = PSC_DELTA.filter(x => !x.role || x.role === role).map(x => {
+    const v = d[x.k]; if (!v) return "";
+    const cls = val => val == null ? "" : (x.low ? (val < 0 ? "psc-up" : val > 0 ? "psc-dn" : "") : (val > 0 ? "psc-up" : val < 0 ? "psc-dn" : ""));
+    return `<tr><td>${x.lab}</td><td class="num ${cls(v[0])}">${pscSigned(v[0], x.dig)}</td><td class="num ${cls(v[1])}">${pscSigned(v[1], x.dig)}</td><td class="num ${cls(v[2])}">${pscSigned(v[2], x.dig)}</td></tr>`;
+  }).join("");
+  const t = c.tot;
+  const flag = c.flag ? `<span class="psc-flag">${esc(c.flag)}</span>` : "";
+  const sample = (c.n < 30) ? `<span class="psc-flag">${c.n}판 · 소표본</span>` : "";
+  const modeTxt = r20 ? `최근 20판 · ${esc(c.r20 ? c.r20[0] + "~" + c.r20[1] : "")}` : "통산";
+  return `
+  <article class="fm-card psc-card" data-member="${esc(mem)}" data-role="${esc(role)}">
+    <div class="fm-head">
+      <span class="fm-avatar" aria-hidden="true">${esc(mem.slice(0, 1))}</span>
+      <div class="fm-id">
+        <div class="fm-toprow">
+          <span class="fm-name-lg">${esc(mem)}</span>
+          <span class="fm-pos">${esc(role)}</span>${badges}${flag}${sample}
+        </div>
+        <div class="fm-ledger">5v5 분당 ${PSC.sets.per_min}판 중 ${c.n}판 · ${modeTxt}</div>
+      </div>
+    </div>
+    <div class="fm-body">
+      <div class="fm-visual psc-visual">
+        ${pscRadarSvg(mem, role, r20 ? "r20" : "all")}
+        <div class="fm-stats">${statRows}</div>
+      </div>
+      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC.k} · 안정성 = 6인 안 상대값</div>
+      <div class="psc-sec">2층 카드 · 10분당 (5v5 분당 ${PSC.sets.per_min}판) <span>영웅 평균 대비 ±%</span></div>
+      <div class="psc-fmgrid">${fmMain.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div>
+      <details class="psc-fold"><summary>접힘 · 이 역할 밖 FM ${fmFold.length}항목</summary><div class="psc-fmgrid">${fmFold.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div></details>
+      <div class="psc-sec">맞라이너 Δ · ${PSC.sets.enemy_compare}판 <span>내 10분당 − 같은 판 상대 같은 역할 평균</span></div>
+      <table class="psc-dt"><thead><tr><th>항목</th><th class="r">통산</th><th class="r">승</th><th class="r">패</th></tr></thead><tbody>${dRows}</tbody></table>
+      <div class="psc-dnote">통산 ${d.n}판 · 승판 ${d.wins} · 패판 ${d.losses} (승+패 &lt; 통산: 결과 없는 판은 통산에만) · 영웅 상성 포함 원값 차이</div>
+      <div class="psc-sec">판당 합계 · ${PSC.sets.totals}판 <span>incl_totals · 10분당(526판)과 분모가 달라 섞지 않음</span></div>
+      <div class="psc-tot">
+        <span><i>판당 처치</i><b>${pscNum(t.e, 1)}</b></span>
+        <span><i>판당 데스</i><b>${pscNum(t.d, 1)}</b></span>
+        <span><i>판당 피해</i><b>${pscNum(t.dmg, 1)}</b></span>
+        <span><i>판당 치유</i><b>${pscNum(t.h, 1)}</b></span>
+        <span><i>판당 경감</i><b>${pscNum(t.mit, 1)}</b></span>
+      </div>
+      <div class="psc-dnote">이 역할 판당 합계 ${t.n}판 기준 (incl_totals ${PSC.sets.totals}판)</div>
+    </div>
+  </article>`;
+}
+
+function pscPerMinTable(role){
+  const head = PSC_FM.map(f => `<th class="r">${esc(f.lab)}</th>`).join("");
+  const rows = PSC.members.map(mem => {
+    const c = PSC.cards[mem][role];
+    const cells = PSC_FM.map(f => {
+      const x = c.fm[f.k];
+      const t = x == null ? "—" : (f.pct ? pscNum(x[0], f.dig) + "%" : pscNum(x[0], f.dig));
+      const pc = x == null ? "" : pscPctTxt(x[1]);
+      return `<td class="num" title="${esc(f.lab)} · 영웅 평균 대비 ${esc(pc)}">${t}</td>`;
+    }).join("");
+    return `<tr><td class="dst-mem"><b>${esc(mem)}</b><span>${c.n}판${c.flag ? " · " + esc(c.flag) : ""}</span></td>${cells}</tr>`;
+  }).join("");
+  return `
+  <div class="panel" id="pscPerMinPanel">
+    <div class="panel-head">
+      <h2>📋 10분당 값 표 <span style="font-size:11px;color:var(--muted);font-weight:500">(5v5 분당 ${PSC.sets.per_min}판 · ${esc(role)} · FM ${PSC_FM.length}항목)</span></h2>
+      <span class="stats-badge">10분당 칸 · incl_per_min=Y</span>
+    </div>
+    <div class="dst-scroll"><table class="dst-table psc-tbl"><thead><tr><th>멤버</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="stat-note" style="padding:6px 12px 10px">집합 = incl_per_min=Y ${PSC.sets.per_min}판 · 영웅 평균 대비 ±%는 영웅 보정 지수 − 100(축소 보정 전) · 셀에 마우스를 올리면 보임.</div>
+  </div>`;
+}
+
+function pscTotalsTable(role){
+  const rows = PSC.members.map(mem => {
+    const t = PSC.cards[mem][role].tot;
+    return `<tr><td class="dst-mem"><b>${esc(mem)}</b></td><td class="num">${t.n}</td><td class="num">${pscNum(t.e, 1)}</td><td class="num">${pscNum(t.d, 1)}</td><td class="num">${pscNum(t.dmg, 1)}</td><td class="num">${pscNum(t.h, 1)}</td><td class="num">${pscNum(t.mit, 1)}</td></tr>`;
+  }).join("");
+  return `
+  <div class="panel" id="pscTotalsPanel">
+    <div class="panel-head">
+      <h2>📋 판당 합계 표 <span style="font-size:11px;color:var(--muted);font-weight:500">(5v5 ${PSC.sets.totals}판 · ${esc(role)})</span></h2>
+      <span class="stats-badge">판당 칸 · incl_totals=Y</span>
+    </div>
+    <div class="dst-scroll"><table class="dst-table psc-tbl"><thead><tr><th>멤버</th><th class="r">판수</th><th class="r">판당 처치</th><th class="r">판당 데스</th><th class="r">판당 피해</th><th class="r">판당 치유</th><th class="r">판당 경감</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="stat-note" style="padding:6px 12px 10px">집합 = incl_totals=Y ${PSC.sets.totals}판 (5v5 · 비백필 · 3~25분) · 위 10분당 표(526판)와 분모가 달라 한 표에 섞지 않음.</div>
+  </div>`;
+}
+
+function renderPsDetailView(){
+  if (!PSC) return `<div class="panel"><div class="panel-head"><h2>📈 상세 스탯</h2></div><div class="stat-note" style="padding:14px">ps_cards_v4.js 데이터를 읽지 못했어.</div></div>`;
+  const role = PSC.roles.indexOf(psDetailRole) >= 0 ? psDetailRole : PSC.roles[0];
+  const r20 = psDetailMode === "r20";
+  const roleBtns = PSC.roles.map(r => `<button type="button" class="psc-tab${r === role ? " active" : ""}" role="tab" aria-selected="${r === role}" onclick="setPsDetailRole('${r}')">${r}</button>`).join("");
+  const cards = PSC.members.map(mem => pscDetailCard(mem, role, r20 ? "r20" : "all")).join("");
   return `
     <div class="hero-header" style="padding:12px 14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · 174 CLEAN 5v5</div>
-          <div style="font-size:19px;font-weight:800;margin-top:1px">📈 승·패 분리 10분당 스탯</div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · 5각 상세 스탯</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">📈 멤버×역할 5각 카드 · 2층 카드</div>
         </div>
-        <span class="stats-badge">📅 클린 5v5 174판 · ${M.sample_wins}승 ${M.sample_losses}패</span>
+        <span class="stats-badge">📅 5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 = 100</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        승리 판 ${M.sample_wins}판 / 패배 판 ${M.sample_losses}판을 따로 합산해 각각 시간가중(기록 × 600 ÷ 경기 시간)한 10분당 값이야 · 백필·민감도 격리·결측 판 제외한 클린 5v5 174판.
+        100 = 같은 영웅을 평소 하는 사람들 평균 · 레이더 눈금 <b>60~140 고정</b> · 표본 보정 <b>K=${PSC.k}</b> · <b>안정성은 6인 안 상대값</b> · 멤버 순위·총점 아님.
       </div>
     </div>
-    <div class="ds-banner">⚠️ 스샷 표본 생존편향 주의 · 스샷 승률 65.6% vs 원장 54.98% · 실력 서열은 858판 원장(k=50) 기준
-      <span>스샷 세부데이터 5v5 183판 승률 65.6% vs 전체 원장 864판 승률 54.98% — 이기고 캡처한 판이 더 많아. 이 카드 개인 스탯은 클린 5v5 174판 스샷에서 뽑은 거라 승·패 분리로만 읽어야 해.</span>
+    <div class="psc-ctl">
+      <div class="psc-tabs" role="tablist" aria-label="역할 선택">${roleBtns}</div>
+      <div class="psc-modes" role="tablist" aria-label="기간 선택">
+        <button type="button" class="psc-mbtn${!r20 ? " active" : ""}" onclick="setPsDetailMode('all')">통산</button>
+        <button type="button" class="psc-mbtn${r20 ? " active" : ""}" onclick="setPsDetailMode('r20')">최근 20판</button>
+      </div>
     </div>
-    <div class="panel" id="deep174Panel">
-      <div class="panel-head">
-        <h2>📈 멤버별 승·패 분리 10분당 <span style="font-size:11px;color:var(--muted);font-weight:500">(승리 판 vs 패배 판)</span></h2>
-        <span class="stats-badge">※ 재미용 참고 지표</span>
-      </div>
-      <div class="dst-scroll">
-        <table class="dst-table">
-          <thead><tr><th>멤버</th><th>구분</th><th class="r">처치</th><th class="r">죽음</th><th class="r">도움</th><th class="r">피해</th><th class="r">치유</th><th class="r">경감</th></tr></thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-      <div class="sp-chips">${supp}</div>
-      <div class="stat-note" style="padding:2px 12px 10px">
-        킬관여 승→패: ${kpLine}<br>
-        경감은 스샷 판별 편향이 있을 수 있어 참고용 · 멤버별 판수는 클린 174판 기준(여니 75/42 · 주정 112/62 · 남극 106/59 · 거북 108/62 · 정성 35/18 · 바움 41/22) · 플레이어 1인 10분당 기준.
-      </div>
-    </div>`;
+    ${r20 ? `<div class="stat-note" style="padding:0 2px 8px">최근 20판 = 그 역할 incl_per_min 판 중 날짜 최신 20판 · 기준선은 통산 기준율 그대로 · 보정 n=20 · <b>최근 모드에서 안정성 축은 NULL(최근 20판으로는 기복 판정 안 함)</b> · 2층 카드·맞라이너 Δ·판당 합계는 통산 값.</div>` : ""}
+    ${pscLegendHtml()}
+    <div class="fm-grid psc-grid">${cards}</div>
+    ${pscPerMinTable(role)}
+    ${pscTotalsTable(role)}
+  `;
 }
 
 function renderDeepView(){
   const sw = `
     <div class="deep-switch three" role="tablist" aria-label="심화 데이터 선택">
       <button type="button" class="deep-sw-btn${deepTab === "cards" ? " active" : ""}" role="tab" aria-selected="${deepTab === "cards"}" onclick="setDeepTab('cards')">📋 요약·카드</button>
-      <button type="button" class="deep-sw-btn${deepTab === "stats174" ? " active" : ""}" role="tab" aria-selected="${deepTab === "stats174"}" onclick="setDeepTab('stats174')">📈 174판 스탯</button>
+      <button type="button" class="deep-sw-btn${deepTab === "stats" ? " active" : ""}" role="tab" aria-selected="${deepTab === "stats"}" onclick="setDeepTab('stats')">📈 상세 스탯</button>
       <button type="button" class="deep-sw-btn${deepTab === "saber" ? " active" : ""}" role="tab" aria-selected="${deepTab === "saber"}" onclick="setDeepTab('saber')">🧪 세이버 v2</button>
     </div>`;
   if (deepTab === "saber") return sw + renderSaberView();
+  if (deepTab === "stats") return sw + renderPsDetailView();
   if (!DEEP_V3) return sw + `<div class="panel"><div class="panel-head"><h2>📊 심화 데이터</h2></div><div class="stat-note" style="padding:14px">deep_v3.js 데이터를 읽지 못했어.</div></div>`;
-  return sw + (deepTab === "stats174" ? renderDeep174View() : renderDeepCardsView());
+  return sw + renderDeepCardsView();
 }
 
 function setSort(k) {
@@ -2999,8 +3253,8 @@ function render() {
   if (isStats) {
     document.getElementById("topSub").textContent = deepTab === "saber"
       ? "세이버메트릭스 v2 · 858판"
-      : deepTab === "stats174" ? "클린 5v5 174판 · 승·패 분리 10분당"
-      : "858판 원장 k=50 + 클린 5v5 174판";
+      : deepTab === "stats" ? "5v5 분당 526판 · 영웅 평균 = 100"
+      : `${PSC ? PSC.sets.ledger : 864}판 원장 승률 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판`;
     document.getElementById("mainView").innerHTML = renderDeepView();
     return;
   }

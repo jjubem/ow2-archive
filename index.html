@@ -155,6 +155,28 @@
   .card-ps  { --glow: rgba(56,189,248,.55);  --ring: rgba(56,189,248,.5); }
   .card-arc { --glow: rgba(251,191,36,.5);   --ring: rgba(251,191,36,.48); }
   .card-namu{ --glow: rgba(47,184,166,.5);   --ring: rgba(47,184,166,.48); }
+  .card-roles{ --glow: rgba(167,139,250,.42); --ring: rgba(167,139,250,.5); }
+
+  /* ── 하단 슬림 링크 카드: 우리 팀 역할군 기준 (기존 3카드 아래) ── */
+  .roles-link { margin: 12px 0 0; }
+  a.card.card-roles {
+    flex-direction: row; align-items: center; gap: 12px 14px;
+    padding: 13px 16px; border-radius: 16px;
+  }
+  a.card.card-roles .ic { margin-bottom: 0; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
+  a.card.card-roles .rc-body { flex: 1 1 auto; min-width: 0; }
+  a.card.card-roles h2 { font-size: 19px; letter-spacing: -0.3px; }
+  a.card.card-roles .en { margin-top: 2px; font-size: 10.5px; letter-spacing: 1.4px; }
+  a.card.card-roles p { margin: 4px 0 0; font-size: 12.4px; line-height: 1.55; }
+  a.card.card-roles .go { margin-top: 0; flex: 0 0 auto; white-space: nowrap; }
+  @media (max-width: 520px) {
+    a.card.card-roles { gap: 10px; padding: 12px 13px; }
+    a.card.card-roles .ic { width: 36px; height: 36px; font-size: 18px; border-radius: 11px; }
+    a.card.card-roles h2 { font-size: 17px; }
+    a.card.card-roles p { font-size: 11.6px; }
+    a.card.card-roles .go { font-size: 11.5px; }
+  }
+  @media (max-width: 340px) { a.card.card-roles p { display: none; } }
   .ic {
     width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
     font-size: 22px; background: rgba(148,163,184,0.1); border: 1px solid var(--border);
@@ -261,6 +283,18 @@
       <span class="go">위키 열기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
     </a>
   </main>
+
+  <div class="roles-link">
+    <a class="card card-roles" href="roles.html" aria-label="우리 팀 역할군 기준표 열기">
+      <div class="ic">🧭</div>
+      <div class="rc-body">
+        <h2>우리 팀 역할군 기준</h2>
+        <div class="en">Team Role Guide · 3-3-3 (+Mercy)</div>
+        <p>돌격·공격·지원 <b>3-3-3(+메르시) 분류</b>와 영웅별 공식 초상화. OW2.PS 옆에 두는 주정뱅이팀 전용 역할군 기준표.</p>
+      </div>
+      <span class="go">기준표 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
 
   <div class="note">
     <b>읽는 법:</b> 세 앱은 <b>같은 저장소·같은 원본(data.js)</b>을 써. 기록보관소에서 새 판을 넣으면 OW2.PS 티어도 같이 바뀌어.

@@ -568,14 +568,7 @@
   .sb2-tbl td { padding: 6px 6px; text-align: right; border-bottom: 1px solid rgba(148,163,184,0.08); white-space: nowrap; }
   .sb2-tbl tr:last-child td { border-bottom: none; }
   .sb2-tbl .num { font-size: 12.5px; }
-  .sb2-tbl.sb2-salary { min-width: 0; }
   .sb2-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); }
-  .sb2-salary td:first-child { font-weight: 800; }
-  .sb2-sal { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14px; color: #fcd34d; }
-  .sb2-fun {
-    display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 5px; font-size: 9px; font-weight: 800;
-    background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px dashed rgba(245,158,11,0.5); vertical-align: middle;
-  }
   .sb2-foot { padding: 8px 12px; border-top: 1px solid var(--border); background: #101624; font-size: 10.5px; color: var(--muted); line-height: 1.55; }
   .sb2-pair { display: inline-flex; align-items: center; gap: 4px; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
   .sb2-pair .a.pos, .sb2-pair .e.neg { color: #34d399; }
@@ -1028,14 +1021,14 @@ function jsq(s) {
 // ══ ? 도움말 — 중학생도 1초 만에 이해하는 쉬운 말 ══════════════════
 const Q_HELP = {
   score: ["점수", "100점이 우리 팀 평균({MU}). 높을수록 효자, 낮을수록 주의."],
-  delta: ["평균 대비", "우리 팀 평균({MU})보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
+  delta: ["평균 대비(%p)", "우리 팀 평균({MU})보다 얼마나 더 이기냐/지냐. +면 효자, -면 주의."],
   wr: ["승률", "나온 판 중 실제로 이긴 비율."],
   pr: ["픽률", "전체 판에서 이 영웅이 얼마나 자주 나왔어."],
   g: ["판수", "데이터 쌓인 횟수. 적으면 운빨이 클 수 있음."],
-  m: ["예상 승률", "판수 적을 때 거품을 빼고 추정한 진짜 승률."],
-  P: ["바닥 승률", "운이 좀 나빠도 최소 이만큼은 뽑아 주는 점수."],
-  q: ["평균 이상 확률", "이 영웅 진짜 실력이 팀 평균보다 높을 확률."],
-  D: ["1위 확신", "1등이 2등보다 진짜 잘할 확률."]
+  m: ["거품 뺀 승률", "판수가 적으면 팀 평균({MU}) 쪽으로 당겨서 다시 잰 승률. 10판 9승 같은 반짝 기록이 부풀지 않게 해 줘. (팀 평균 승률로 가상 50판을 먼저 깔고 실제 판을 더해서 계산)"],
+  P: ["운 나빠도 승률", "운이 꽤 나쁜 쪽으로 잡아도 이 정도는 이긴다는 승률. 10번 중 8번은 실제 실력이 이보다 높아. 최저값은 아니야. (하위 20% 지점)"],
+  q: ["평균 넘을 확률", "이 영웅으로 팀 평균({MU})보다 잘 이길 확률. 80% 넘으면 믿을 만한 효자, 50% 근처면 반반."],
+  D: ["1등 확실도", "1등이 2등보다 진짜로 잘할 확률. 63% 넘으면 1등 확실, 57% 아래면 사실상 공동 1등."]
 };
 function qBtn(k) {
   const label = (Q_HELP[k] || ["설명"])[0];
@@ -1131,7 +1124,7 @@ let sortKey = "delta";
 let sortDir = -1;
 let selectedHero = null;
 let selectedMemberHero = null;
-let showDetail = false;     // 상세 데이터 보기(예상 승률·바닥 승률·평균 이상 확률 열)
+let showDetail = false;     // 상세 데이터 보기(거품 뺀 승률·운 나빠도 승률·평균 넘을 확률 열)
 let calcOpen = false;       // 티어 기준·계산법 펼침
 let masterCalcOpen = false; // 장인 기준·계산법 펼침
 let adIdx = Math.random() < 0.5 ? 0 : 1;
@@ -1773,9 +1766,9 @@ function renderHeroDetail(heroName, ms, tableRows) {
       </div>
       <div class="kpi-grid k6">
         <div class="kpi"><div class="k">평균 대비${qBtn("delta")}</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
-        <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">거품 뺀 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">운 나빠도 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">평균 넘을 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
@@ -1899,9 +1892,9 @@ function renderMemberHeroDetail(key, ms, mhRows) {
       </div>
       <div class="kpi-grid k6">
         <div class="kpi"><div class="k">평균 대비${qBtn("delta")}</div><div class="v ${deltaCls(row.delta)}">${fmtDelta(row.delta)}<small>%p</small></div></div>
-        <div class="kpi"><div class="k">예상 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">바닥 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(2)}<small>%</small></div></div>
-        <div class="kpi"><div class="k">평균 이상 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">거품 뺀 승률${qBtn("m")}</div><div class="v">${row.m.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">운 나빠도 승률${qBtn("P")}</div><div class="v" style="color:var(--ps-cyan)">${row.P.toFixed(1)}<small>%</small></div></div>
+        <div class="kpi"><div class="k">평균 넘을 확률${qBtn("q")}</div><div class="v">${row.q.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
@@ -2026,10 +2019,10 @@ function masterRowHtml(r) {
   let winner = `<span class="met">10판 이상 후보 없음</span>`;
   if (c1) {
     winner = slim
-      ? `<span class="met">1위 <b>${esc(c1.member)}</b> · 바닥 <b>${c1.P.toFixed(2)}</b> · ${c1.g}판</span>`
+      ? `<span class="met">1위 <b>${esc(c1.member)}</b> · 운 나빠도 승률 <b>${c1.P.toFixed(1)}</b> · ${c1.g}판</span>`
       : `<span class="m-badge ${BADGE_CLASS[c1.badge]}">${c1.badge}</span>` +
         `<span class="who">${esc(c1.member)}</span>` +
-        `<span class="met">바닥 <b class="mc-p">${c1.P.toFixed(2)}</b>${qBtn("P")}</span>` +
+        `<span class="met">운 나빠도 승률 <b class="mc-p">${c1.P.toFixed(1)}</b>${qBtn("P")}</span>` +
         `<span class="met">${c1.g}판 · ${c1.wr.toFixed(1)}%</span>` +
         (c1.dormant && c1.badge === "장인" ? `<span class="m-honor">명예 장인(휴면) · ${c1.gap}판째</span>` : "");
   }
@@ -2040,10 +2033,10 @@ function masterRowHtml(r) {
         <span class="mc-rank">${i + 1}</span>
         <span class="m-badge ${BADGE_CLASS[c.badge]}">${c.badge}</span>
         <span class="mc-who">${esc(c.member)}${(c.dormant && c.badge === "장인") ? ` <span class="m-honor">명예 장인(휴면)</span>` : ""}</span>
-        <span class="mc-met">바닥 <b>${c.P.toFixed(2)}</b>${qBtn("P")} · 예상 ${c.m.toFixed(1)}%</span>
-        <span class="mc-met">평균 대비 ${fmtDelta(c.delta)} · 평균 이상 ${c.q.toFixed(1)}%</span>
+        <span class="mc-met">운 나빠도 승률 <b>${c.P.toFixed(1)}</b>${qBtn("P")} · 거품 뺀 승률 ${c.m.toFixed(1)}%</span>
+        <span class="mc-met">평균 대비 ${fmtDelta(c.delta)} · 평균 넘을 확률 ${c.q.toFixed(1)}%</span>
         <span class="mc-met">${c.g}판 ${c.w}승 · ${c.wr.toFixed(1)}%</span>
-        <span class="mc-d">${i === 0 ? "1위" : (d ? `확신 ${d.D.toFixed(1)}%${qBtn("D")}` : "")}</span>
+        <span class="mc-d">${i === 0 ? "1위" : (d ? `1등 확실도 ${d.D.toFixed(1)}%${qBtn("D")}` : "")}</span>
       </div>`;
   }).join("");
   return `
@@ -2055,9 +2048,9 @@ function masterRowHtml(r) {
           <span class="ms-pill ${MASTER_STATUS_CLASS[r.status] || "none"}">${esc(r.status)}</span>
         </div>
         <div class="m-winner">${winner}</div>
-        <div class="m-d">${r.D2 == null ? "" : `확신 ${r.D2.toFixed(1)}%${qBtn("D")}`}</div>
+        <div class="m-d">${r.D2 == null ? "" : `1등 확실도 ${r.D2.toFixed(1)}%${qBtn("D")}`}</div>
       </div>
-      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">확신(D) = 1등이 2등보다 진짜 잘할 확률이야. 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2명)</div></div>`
+      ${c1 ? `<div class="m-body">${candsHtml}<div class="stat-note" style="margin-top:6px">1등 확실도 = 1등이 2등보다 진짜 잘할 확률이야. 57% 미만이면 접전으로 묶고, 1·2위 모두 장인일 때 57% 미만이면 공동 장인 (최대 2명)</div></div>`
           : (slim ? `<div class="m-body"><div class="stat-note" style="padding-top:6px">이 영웅은 ${MASTER_MIN_G}판 이상 뽑은 멤버가 아직 없어서 장인 후보가 없어.</div></div>` : "")}
     </div>`;
 }
@@ -2101,13 +2094,13 @@ function renderMastersView() {
         <span class="stats-badge" id="mastersBadge">📅 전체 ${N}판 · 후보 ${MASTER_MIN_G}판+ · ${rows.length}영웅</span>
       </div>
       <div class="k50-line" style="margin-top:8px">
-        <span class="k50-sum">전체 <b>${N}판</b> 기준, 10판 이상 뛴 멤버 중 <b>바닥 승률</b>이 제일 높은 사람이 그 영웅의 장인이에요.</span>
+        <span class="k50-sum">전체 <b>${N}판</b> 기준, 10판 이상 뛴 멤버 중 <b>운 나빠도 승률</b>이 제일 높은 사람이 그 영웅의 장인이에요.</span>
         <button type="button" class="k50-toggle" id="masterCalcToggle" onclick="toggleMasterCalc()" aria-expanded="${masterCalcOpen ? "true" : "false"}">장인 기준·계산법 ${masterCalcOpen ? "▴" : "▾"}</button>
       </div>
       ${masterCalcOpen ? `<div class="stat-note k50-more" id="masterCalcBox">
         <b style="color:var(--text)">k=50 베타-이항 통일안</b> · μ = 전체 팀 승률 <b style="color:var(--text)">${(mu * 100).toFixed(3)}%</b> (${W}/${N}) · α = 50μ + 승, β = 50(1−μ) + 패<br>
-        <b style="color:var(--text)">바닥 승률(P)</b> = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90(고정 컷, 위 μ와 별개) · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
-        <b style="color:var(--text)">확신(D)</b> = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
+        <b style="color:var(--text)">운 나빠도 승률(P)</b> = 80% 하한 → <span class="m-badge master">장인</span> P ≥ 54.90(고정 컷, 위 μ와 별개) · <span class="m-badge likely">유력</span> 51.50 ≤ P &lt; 54.90 · <span class="m-badge temp">임시</span> P &lt; 51.50<br>
+        <b style="color:var(--text)">1등 확실도(D)</b> = P(p₁ &gt; p₂) 수치 적분 · 완충 구간 57% / 63% · 동점: P↓ → 총 판수↓ → 최근 시즌(${latestS}) 판수↓<br>
         <span class="m-honor">명예 장인(휴면)</span> = 장인 배지 보유자 중 전체 기간 마지막 출전 후 ${DORMANT_GAP}판 이상 미출전 (복귀 1판 시 즉시 현역)
       </div>` : ""}
       <div class="chips" style="margin-top:9px" id="masterStatusSummary">${statusChips}</div>
@@ -2539,7 +2532,6 @@ function renderStatsView(){
 // ══ 🧪 세이버 탭 (saber.js) — 세이버메트릭스 v2 4카드 ═══════════════════════
 const SABER_META = window.OW2_SABER_META || {};
 const SABER_HEROES = Array.isArray(window.OW2_SABER_HEROES) ? window.OW2_SABER_HEROES.slice() : [];
-const SABER_MEMBERS = Array.isArray(window.OW2_SABER_MEMBERS) ? window.OW2_SABER_MEMBERS.slice() : [];
 const SABER_MH_TOP = Array.isArray(window.OW2_SABER_MH_TOP) ? window.OW2_SABER_MH_TOP.slice() : [];
 const SABER_MH_BOT = Array.isArray(window.OW2_SABER_MH_BOT) ? window.OW2_SABER_MH_BOT.slice() : [];
 let saberQ = "";
@@ -2664,28 +2656,6 @@ function renderSaberView(){
       </div>
       <div id="saberAsymBody">${saberAsymHtml()}</div>
       <div class="sb2-foot">우리팀 = 우리가 이 영웅을 뽑았을 때 기대 승률 대비 초과(%p) · 적팀 = 적이 뽑았을 때 <b>적이</b> 기대보다 더 이긴 정도(%p, 부호 반전) · 둘 다 시간가중 k=35 · 격차 = 우리팀 − 적팀 (음수면 적이 쓸 때 더 무서운 영웅)</div>
-    </div>
-
-    <div class="panel" id="saberSalaryCard">
-      <div class="panel-head">
-        <h2>💰 멤버 6인 효율 + 2027 스토브리그 가상 연봉표 <span class="sb2-fun">가상 연봉 · 재미용</span></h2>
-      </div>
-      <div class="sb2-scroll">
-        <table class="sb2-tbl sb2-salary">
-          <thead><tr><th>멤버</th><th>가상 연봉</th><th>Adj-WR+</th><th>출전율</th><th>OW-WAA</th></tr></thead>
-          <tbody>${SABER_MEMBERS.map(m => `<tr>
-            <td>${esc(m.name)}</td>
-            <td class="num sb2-sal">${m.salary}억</td>
-            <td class="num">${Number(m.adjwr).toFixed(2)}%</td>
-            <td class="num">${Number(m.eff).toFixed(1)}% <span class="sb2-sub">(${m.n}판)</span></td>
-            <td class="num ${deltaCls(m.waa)}">${fmtSigned(m.waa, 2)}</td>
-          </tr>`).join("")}</tbody>
-        </table>
-      </div>
-      <div class="sb2-foot">
-        🎭 <b style="color:#fcd34d">가상 연봉은 재미로 만든 스토브리그 값(실제 연봉 아님!)</b> · 기준은 v2 시간가중 k=35, 팀 전체가 기준선보다 −1.18%p라 절대치보다 순위로 읽기.<br>
-        Adj-WR+ = 시간가중 보정 승률(기준선 54.9% · 858판 기준) · 출전율 = 858판 중 출전 비율 · OW-WAA = 기대 승수(시간가중 초과 승수)
-      </div>
     </div>
 
     <div class="sb2-grid">
@@ -3319,10 +3289,10 @@ function render() {
                 <th class="c" style="width:42px">티어</th>
                 <th>멤버 · 영웅</th>
                 <th class="r" onclick="setSort('delta')">점수${qBtn("score")}${arrow('delta')}</th>
-                <th class="r det-col" onclick="setSort('delta')">평균 대비${arrow('delta')}</th>
-                <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
-                <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
-                <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
+                <th class="r det-col" onclick="setSort('delta')">평균 대비(%p)${arrow('delta')}</th>
+                <th class="r det-col" onclick="setSort('m')">거품 뺀 승률${qBtn("m")}${arrow('m')}</th>
+                <th class="r det-col" onclick="setSort('P')">운 나빠도 승률${qBtn("P")}${arrow('P')}</th>
+                <th class="r det-col" onclick="setSort('q')">평균 넘을 확률${qBtn("q")}${arrow('q')}</th>
                 <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
                 <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
                 <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
@@ -3336,7 +3306,7 @@ function render() {
                   <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
                   <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
                   <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
-                  <td class="r num det-col">${r.P.toFixed(2)}</td>
+                  <td class="r num det-col">${r.P.toFixed(1)}</td>
                   <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                   <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
                   <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>
@@ -3372,10 +3342,10 @@ function render() {
               <th class="c" style="width:42px">티어</th>
               <th>영웅</th>
               <th class="r" onclick="setSort('delta')">점수${qBtn("score")}${arrow('delta')}</th>
-              <th class="r det-col" onclick="setSort('delta')">평균 대비${arrow('delta')}</th>
-              <th class="r det-col" onclick="setSort('m')">예상 승률${qBtn("m")}${arrow('m')}</th>
-              <th class="r det-col" onclick="setSort('P')">바닥 승률${qBtn("P")}${arrow('P')}</th>
-              <th class="r det-col" onclick="setSort('q')">평균 이상 확률${qBtn("q")}${arrow('q')}</th>
+              <th class="r det-col" onclick="setSort('delta')">평균 대비(%p)${arrow('delta')}</th>
+              <th class="r det-col" onclick="setSort('m')">거품 뺀 승률${qBtn("m")}${arrow('m')}</th>
+              <th class="r det-col" onclick="setSort('P')">운 나빠도 승률${qBtn("P")}${arrow('P')}</th>
+              <th class="r det-col" onclick="setSort('q')">평균 넘을 확률${qBtn("q")}${arrow('q')}</th>
               <th class="r" onclick="setSort('wr')">승률${arrow('wr')}</th>
               <th class="r" onclick="setSort('pr')">픽률${arrow('pr')}</th>
               <th class="r" onclick="setSort('g')">판수${arrow('g')}</th>
@@ -3389,7 +3359,7 @@ function render() {
                 <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
                 <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
                 <td class="r num det-col" style="color:var(--muted)">${r.m.toFixed(1)}%</td>
-                <td class="r num det-col">${r.P.toFixed(2)}</td>
+                <td class="r num det-col">${r.P.toFixed(1)}</td>
                 <td class="r num det-col" style="color:var(--muted)">${r.q.toFixed(1)}%</td>
                 <td class="r num ${wrCls(r.wr)}">${r.wr.toFixed(1)}%</td>
                 <td class="r num" style="color:var(--muted)">${r.pr.toFixed(1)}%</td>

@@ -254,7 +254,7 @@
   }
   /* ── 4페이지 공통 내비 (허브 · OW2.PS · 기록보관소 · 나무위키) ── */
   .sitenav {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
     margin: 0 0 10px;
   }
   .sitenav a {
@@ -267,6 +267,7 @@
   .sitenav a.cur { background: rgba(56,189,248,0.14); border-color: var(--ps-cyan); color: var(--ps-cyan); font-weight: 800; }
   .sitenav a:active { transform: scale(0.97); }
   @media (max-width: 400px) { .sitenav { gap: 4px; } .sitenav a { font-size: 11.5px; } }
+  @media (max-width: 360px) { .sitenav { gap: 3px; } .sitenav a { font-size: 10.5px; letter-spacing: -0.3px; padding: 6px 0; } }
 
   /* ── 📊 스탯 탭 ── */
   .mode-tabs { flex-wrap: wrap; }
@@ -843,11 +844,12 @@
 </header>
 
 <div class="wrap">
-  <nav class="sitenav" aria-label="주정팸 앱 4종">
+  <nav class="sitenav" aria-label="주정팸 앱 5종">
     <a href="https://jjubem.github.io/ow2-archive/">허브</a>
     <a href="https://jjubem.github.io/ow2-archive/ps.html" class="cur" aria-current="page">OW2.PS</a>
     <a href="https://jjubem.github.io/ow2-archive/archive.html">기록보관소</a>
     <a href="https://jjubem.github.io/ow2-archive/namuwiki.html">나무위키</a>
+    <a href="roles.html">역할군 기준</a>
   </nav>
   <div class="parody-ad" id="parodyAd" onclick="nextParodyAd()"></div>
   <div class="mode-tabs" id="modeTabs">

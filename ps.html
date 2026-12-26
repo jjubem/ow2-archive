@@ -799,6 +799,27 @@
   .psc-rbtn { border: 1px solid rgba(148,163,184,0.2); background: rgba(10,15,26,0.5); color: var(--muted); border-radius: 8px; padding: 4px 2px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
   .psc-rbtn i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 2px; }
   .psc-rbtn.active { border-color: var(--acc-line); color: var(--acc); background: var(--acc-tint); }
+
+  /* ── OW2.PS 5각 3안 순수 모양 + 세부역할군 비중 (ps_shape3_v1.js) ── */
+  .ps3-mdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 2px rgba(10,15,26,0.72); flex-shrink: 0; }
+  .ps3-rep { display: inline-block; font-size: 10px; font-weight: 800; color: #dbe7f7; background: rgba(10,15,26,0.62); border: 1px solid rgba(148,163,184,0.38); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .ps3-rep i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+  .ps3-radar { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+  .ps3-sum { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: center; font-size: 10.5px; font-weight: 700; color: #cbd5e1; margin: 3px 0 2px; line-height: 1.4; }
+  .ps3-sum b { font-weight: 800; color: #f1f5f9; }
+  .ps3-sum .ps3-hi b { color: #86efac; }
+  .ps3-sum .ps3-lo b { color: #fda4af; }
+  .ps3-sub { margin-top: 7px; border: 1px solid rgba(148,163,184,0.16); border-radius: 10px; background: rgba(10,15,26,0.45); padding: 7px 9px 8px; }
+  .ps3-sub-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+  .ps3-sub-title { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.1px; }
+  .ps3-sub-meta { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .ps3-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: rgba(148,163,184,0.14); gap: 2px; }
+  .ps3-bar i { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+  .ps3-legend { display: flex; flex-wrap: wrap; gap: 3px 9px; margin-top: 5px; font-size: 10px; font-weight: 700; color: #cbd5e1; }
+  .ps3-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .ps3-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+  .ps3-legend b { font-weight: 800; color: #eef2f7; }
+  .ps3-legend .ps3-unk { color: var(--muted); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -885,6 +906,7 @@
 <script src="data.js"></script>
 <script src="deep_v3.js"></script>
 <script src="ps_cards_v4.js"></script>
+<script src="ps_shape3_v1.js"></script>
 <script src="stats20.js"></script>
 <script src="saber.js"></script>
 <script>
@@ -2676,6 +2698,7 @@ function renderSaberView(){
 const DEEP_V3 = window.OW2_DEEP_V3 || null;
 const DEEP_QUAD_COLOR = { gold: "#fbbf24", cyan: "#38bdf8", green: "#34d399", violet: "#c084fc" };
 const PSC = window.OW2_PS_CARDS || null;
+const PSS3 = window.OW2_PS_SHAPE3 || null;   // 5각 3안 '순수 모양' + 세부역할군 비중 (ps_shape3_v1.js)
 let psDetailRole = "돌격";     // 📈 상세 스탯 역할 탭
 let psDetailMode = "all";      // "all" = 통산(526판) | "r20" = 최근 20판
 let psCardRole = {};           // 📋 요약·카드 멤버 카드 역할 선택
@@ -2753,6 +2776,115 @@ function pscMainRole(mem){
   let best = PSC.roles[0], bn = -1;
   for (const r of PSC.roles) { const n = PSC.cards[mem][r].n; if (n > bn) { bn = n; best = r; } }
   return best;
+}
+
+// ═══════════ 5각 3안 '순수 모양' + 세부역할군 비중 (ps_shape3_v1.js) ═══════════
+// 편차 = 영웅별 10분당 기대값 대비 ±% − 그 5축 평균(순수 모양 · 5축 평균 = 0) · OVR/총점/순위 없음
+function pss3Ctx(mem, role, mode){
+  if (!PSS3) return null;
+  const c = PSS3.cards && PSS3.cards[mem] && PSS3.cards[mem][role];
+  if (!c) return null;
+  const r20 = mode === "r20" && !!c.r20;
+  const d = r20 ? c.r20 : c;
+  return {
+    mem, role, c, r20, n: d.n, unk: c.unk,
+    shape: d.shape, raw: d.raw, mean: d.mean,
+    sub: d.sub || c.sub,
+    lim: (PSS3.roleLimit && PSS3.roleLimit[role]) || 25,
+    axes: PSS3.axes[role], defs: PSS3.subroles[role],
+    color: (PSS3.colors && PSS3.colors[mem]) || "#38bdf8"
+  };
+}
+function pss3Signed(v, dig){
+  if (v == null || isNaN(v)) return "—";
+  const n = Number(v), a = Math.abs(n).toFixed(dig == null ? 1 : dig);
+  return n > 0 ? "+" + a : (n < 0 ? "−" + a : a);
+}
+function pss3Dot(mem){
+  const col = PSS3 && PSS3.colors && PSS3.colors[mem];
+  return col ? `<span class="ps3-mdot" style="background:${col}" aria-hidden="true"></span>` : "";
+}
+// 3안 순수 모양 5각 — 가운데 점선 오각형 = 0(평균) · 역할별 고정 눈금(−lim ~ +lim) · 반지름만 clamp, 숫자는 원래 편차 그대로
+function pss3RadarSvg(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const cx = 120, cy = 104, R = 58, lim = x.lim;
+  const pt = (i, f) => { const a = (-90 + i * 72) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
+  const poly = f => [0, 1, 2, 3, 4].map(i => pt(i, f).map(n => n.toFixed(1)).join(",")).join(" ");
+  let g = "";
+  [[0.25, "rgba(148,163,184,0.13)", 0.7, ""], [0.5, "rgba(148,163,184,0.62)", 1.1, ' stroke-dasharray="3 2.5"'], [0.75, "rgba(148,163,184,0.16)", 0.7, ""], [1, "rgba(148,163,184,0.42)", 0.9, ""]].forEach(([f, s, w, dash]) => {
+    g += `<polygon class="ps3-ring${f === 0.5 ? " ps3-zero-ring" : ""}" data-ring="${f === 0.5 ? 0 : Math.round((f * 2 - 1) * lim)}" points="${poly(f)}" fill="none" stroke="${s}" stroke-width="${w}"${dash}/>`;
+  });
+  [0, 1, 2, 3, 4].forEach(i => { const [px, py] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="rgba(148,163,184,0.2)" stroke-width="0.8"/>`; });
+  const fOf = v => Math.max(0.02, Math.min(1, (Number(v) + lim) / (2 * lim)));
+  const pts = x.shape.map((v, i) => pt(i, fOf(v)));
+  g += `<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="${x.color}" fill-opacity="0.2" stroke="${x.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach(([px, py]) => { g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${x.color}" stroke="#0b0f19" stroke-width="1.1"/>`; });
+  const lab = [["middle", cx, 13, 29.5], ["start", 186, 80, 95.5], ["start", 165, 145, 160.5], ["end", 75, 145, 160.5], ["end", 54, 80, 95.5]];
+  x.axes.forEach((a, i) => {
+    const [anchor, lx, ay, vy] = lab[i], v = x.shape[i];
+    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="#a8b6cc" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
+    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "#e8f0fb" : (v < 0 ? "#8b9bb4" : "#cbd5e1")}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text>`;
+  });
+  const txt = x.axes.map((a, i) => `${a.k} ${pss3Signed(x.shape[i])}`).join(" · ");
+  const modeTxt = x.r20 ? "최근 20판" : `통산 ${x.n}판`;
+  return `<svg class="fm-radar ps3-radar" viewBox="0 0 240 172" role="img" aria-label="${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}"><title>${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}</title>${g}</svg>`;
+}
+function pss3StatRows(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const modeTxt = x.r20 ? "최근 20판" : x.n + "판";
+  return x.axes.map((a, i) => {
+    const v = x.shape[i], raw = x.raw[i];
+    const tip = `${a.k} — ${a.desc} 축${a.inv ? " (데스가 적을수록 +)" : ""} · 영웅 평균 대비 ${pss3Signed(raw)}% · 5축 평균 ${pss3Signed(x.mean)}% 뺀 순수 모양 ${pss3Signed(v)}%p (${modeTxt})`;
+    return `<div class="fm-stat" title="${esc(tip)}"><span class="fm-stat-k"><span>${esc(a.k)}</span><small>${esc(a.desc)}</small></span><b>${esc(pss3Signed(v))}</b></div>`;
+  }).join("");
+}
+function pss3Summary(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const order = x.shape.map((v, i) => i).sort((a, b) => x.shape[b] - x.shape[a]);
+  let hi = order.slice(0, 2).filter((i, n) => n === 0 || x.shape[i] >= 3);
+  if (!hi.length) hi = [order[0]];
+  const lo = order[order.length - 1];
+  const hiHtml = hi.map(i => `<b>${esc(x.axes[i].k)} ${esc(pss3Signed(x.shape[i]))}</b>`).join(" · ");
+  return `<div class="ps3-sum"><span class="ps3-hi">⭐ 강점 ${hiHtml}</span><span class="ps3-lo">🧊 낮음 <b>${esc(x.axes[lo].k)} ${esc(pss3Signed(x.shape[lo]))}</b></span></div>`;
+}
+function pss3RepBadge(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const g = x.sub.groups[x.sub.rep], col = x.defs[x.sub.rep].color;
+  return `<span class="ps3-rep" title="대표 세부역할군 — ${esc(g.k)} ${g.pct}% (${g.n}판)"><i style="background:${col}"></i>대표 ${esc(g.short)} ${g.pct}%</span>`;
+}
+function pss3SubHtml(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const sub = x.sub;
+  const segs = sub.groups.map((g, i) => ({ k: g.k, short: g.short, n: g.n, pct: g.pct, color: x.defs[i].color })).filter(g => g.pct > 0);
+  const bar = segs.map(g => `<i style="width:${g.pct}%;background:${g.color}" title="${esc(g.k)} ${g.pct}% · ${g.n}판"></i>`).join("");
+  const leg = segs.map(g => `<span><i style="background:${g.color}"></i>${esc(g.short)} <b>${g.pct}%</b></span>`).join("");
+  const unkTxt = sub.unk ? `<span class="ps3-unk">영웅 미확인 ${sub.unk}판 제외</span>` : "";
+  const modeTxt = x.r20 ? "최근 20판" : `${role} ${sub.total}판`;
+  return `<div class="ps3-sub">
+    <div class="ps3-sub-head"><span class="ps3-sub-title">세부역할군 비중</span><span class="ps3-sub-meta">${esc(modeTxt)}</span></div>
+    <div class="ps3-bar" role="img" aria-label="세부역할군 비중 — ${esc(segs.map(g => g.k + " " + g.pct + "%").join(" · "))}">${bar}</div>
+    <div class="ps3-legend">${leg}${unkTxt}</div>
+  </div>`;
+}
+function pss3Note(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode); if (!x) return "";
+  const modeTxt = x.r20 ? "최근 20판 · r20" : `영웅 확인 ${x.n}판(526판 중)`;
+  return `3안 순수 모양 · ${modeTxt} · 점선 = 0(5축 평균) · 눈금 −${x.lim}~+${x.lim}%p · 크기·순위 아님`;
+}
+function pss3AxisLegendHtml(){
+  if (!PSS3) return "";
+  return PSS3.roles.map(r => {
+    const lim = PSS3.roleLimit[r];
+    const ax = PSS3.axes[r].map(a => `${a.k}(${a.desc}${a.inv ? "↓" : ""})`).join(" · ");
+    return `<div class="fm-lg-row"><b>${esc(r)}</b><span>${esc(ax)} <em>눈금 −${lim} ~ +${lim}%p</em></span></div>`;
+  }).join("");
+}
+function pss3SubLegendHtml(){
+  if (!PSS3) return "";
+  return PSS3.roles.map(r => {
+    const gs = PSS3.subroles[r].map(g => `${g.short}(${(g.disp || g.heroes).join("·")})`).join(" / ");
+    return `<div class="fm-lg-row wide"><b>${esc(r)}</b><span>${esc(gs)}</span></div>`;
+  }).join("");
 }
 
 // 5각 레이더 — 눈금 60~140 고정(100 = 같은 영웅 평균선) · 최근 20판 모드에서 안정성은 NULL(판정 안 함)
@@ -2859,22 +2991,17 @@ function renderDeepQuadrant(){
   </div>`;
 }
 
-// 📋 요약·카드용 5각 범례 (새 5각 체계 — 100 = 같은 영웅 평균 · 눈금 60~140)
+// 📋 요약·카드용 범례 (5각 3안 순수 모양 + 세부역할군 + 세부 수치)
 function deepLegendHtml(){
-  const ax = [
-    ["교전력", "√(10분당 처치 지수 × 10분당 피해 지수) — 처치와 피해를 함께 봐서 공동 처치 부풀림을 줄임"],
-    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
-    ["생존력", "100 × 100 ÷ 10분당 데스 지수 — 데스가 영웅 평균보다 적을수록 높음"],
-    ["연계력", "10분당 도움 지수"],
-    ["안정성", "6인 합동 판별 기복 ÷ 이 멤버 판별 기복 — 6인 안 상대값(외부 랜덤 유저 기준 아님) · 판마다 들쭉날쭉할수록 낮음"],
-  ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   return `
   <details class="fm-legend" id="deepLegend">
-    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 세부 수치)</em></summary>
+    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(3안 순수 모양 5각 · 세부역할군 · 세부 수치)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">5각 레이더 (100 = 같은 영웅 평균 · 눈금 60~140 고정)</div>
-      ${ax}
-      <div class="fm-lg-row wide"><b>100의 의미</b><span>같은 영웅을 평소 하는 사람들 평균 = 100 · 100보다 크면 그 영웅 평균보다 많음 <em>멤버 순위·총점 아님 · 표본 보정 K=${PSC ? PSC.k : 20}</em></span></div>
+      <div class="fm-lg-sec">3안 순수 모양 5각 — 영웅 평균 대비 ±%p에서 5축 평균을 뺀 편차 · 5축 평균 = 0 · 크기·총점 아님</div>
+      ${pss3AxisLegendHtml()}
+      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSS3 ? PSS3.sets.per_min : 526}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
+      ${pss3SubLegendHtml()}
       <div class="fm-lg-sec">세부 수치</div>
       <div class="fm-lg-row wide"><b>Q20 / Q50 / Q80 / IQR</b><span>하위 20%(바닥) / 중간 / 상위 20%(고점) / 기복 폭(작을수록 꾸준) <em>5v5 클린 174판 스샷 기준 기존 참고치</em></span></div>
     </div>
@@ -2886,12 +3013,9 @@ function deepMemberCard(m){
   const hasPsc = !!(PSC && PSC.cards[m.id]);
   const role = hasPsc ? ((psCardRole[m.id] && PSC.cards[m.id][psCardRole[m.id]]) ? psCardRole[m.id] : pscMainRole(m.id)) : null;
   const c = hasPsc ? PSC.cards[m.id][role] : null;
-  const statRows = c ? c.axes.map(a => {
-    const sh = PSC_AXIS_SHORT[a[0]] || "";
-    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${a[1]} · ${c.n}판 보정 후 ${a[2]})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${Number(a[2]).toFixed(1)}</b></div>`;
-  }).join("") : "";
+  const hasS3 = !!(PSS3 && role && pss3Ctx(m.id, role, "all"));
   const roleBtns = hasPsc ? `<div class="psc-rolesw">${PSC.roles.map(r => `<button type="button" class="psc-rbtn${r === role ? " active" : ""}" onclick="setPsCardRole('${esc(m.id)}','${r}')">${r}<i>${PSC.cards[m.id][r].n}</i></button>`).join("")}</div>` : "";
-  const badges = c && c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
+  const badges = hasS3 ? pss3RepBadge(m.id, role, "all") : "";
   const ledger = pscLedgerMember(m.id);
   const rolePills = m.rolePills.map(p => {
     const rl = pscLedgerRole(m.id, p.role);
@@ -2908,7 +3032,7 @@ function deepMemberCard(m){
       <span class="fm-avatar" aria-hidden="true">${esc(m.id.slice(0, 1))}</span>
       <div class="fm-id">
         <div class="fm-toprow">
-          <span class="fm-name-lg">${esc(m.id)}</span>${ign}
+          <span class="fm-name-lg">${pss3Dot(m.id)}${esc(m.id)}</span>${ign}
           <span class="fm-pos">${esc(role || m.mainRole)}</span>
           <span class="fm-arch">${esc(m.archetype)}</span>${badges}
         </div>
@@ -2918,13 +3042,14 @@ function deepMemberCard(m){
     </div>
     <div class="fm-body">
       <p class="fm-tagline">${esc(m.tagline)}</p>
-      <div class="fm-sec-label" style="margin-top:2px">5각 레이더 역할 <span>· 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 역할별 판수</span></div>
+      <div class="fm-sec-label" style="margin-top:2px">3안 순수 모양 5각 역할 <span>· 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 · 5축 평균 = 0</span></div>
       ${roleBtns}
       <div class="fm-visual">
-        ${c ? pscRadarSvg(m.id, role, "all") : ""}
-        <div class="fm-stats">${statRows}</div>
+        ${hasS3 ? pss3RadarSvg(m.id, role, "all") : (c ? pscRadarSvg(m.id, role, "all") : "")}
+        <div class="fm-stats">${hasS3 ? pss3StatRows(m.id, role, "all") : ""}</div>
       </div>
-      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC ? PSC.k : 20} · ※ 멤버 순위 아님</div>
+      <div class="fm-note">${hasS3 ? pss3Note(m.id, role, "all") : "100 = 같은 영웅 평균 · 눈금 60~140 고정 · ※ 멤버 순위 아님"}</div>
+      ${hasS3 ? pss3Summary(m.id, role, "all") + pss3SubHtml(m.id, role, "all") : ""}
       <div class="fm-sec-label" style="margin-top:7px">포지션별 변신 <span>· 원장 역할 승률</span></div>
       <div class="fm-rpills">${rolePills}</div>
       ${excl}
@@ -3007,43 +3132,36 @@ function renderDeepCardsView(){
         <span class="stats-badge">📅 ${PSC ? PSC.sets.ledger : 864}판 원장 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        카드의 5각 레이더는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">100 = 같은 영웅 평균</b>(눈금 60~140 고정)이야 · 멤버 서열·총점은 없어 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
+        카드의 5각은 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">3안 순수 모양</b>(영웅 평균 대비 ±%p − 5축 평균 · 5축 평균 = 0 · 크기·서열·총점 없음)이야 · 아래 막대 = 세부역할군 비중 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
       </div>
     </div>
     ${renderDeepExternal()}
-    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 5각 = 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 · 원장 ${PSC ? PSC.sets.ledger : 864}판 k=50은 카드 하단 참고치</span></div>
+    <div class="stat-note" style="padding:0 2px 7px;display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap"><b style="color:var(--text);font-size:12px">🃏 6인 캐릭터 카드 확장판</b><span>※ 5각 = 3안 순수 모양 · 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 · 원장 ${PSC ? PSC.sets.ledger : 864}판 k=50은 카드 하단 참고치</span></div>
     ${deepLegendHtml()}
     <div class="fm-grid">${DEEP_V3.members.map(deepMemberCard).join("")}</div>
     ${renderDeepGod()}
   `;
 }
 
-// ═══════════════ 📈 상세 스탯 (ps_cards_v4.js · 5각 + 2층 카드) ═══════════════
+// ═══════════════ 📈 상세 스탯 (ps_cards_v4.js 2층 카드 + ps_shape3_v1.js 3안 순수 모양 5각) ═══════════════
 function pscLegendHtml(){
-  const ax = [
-    ["교전력", PSC.axesDesc["교전력"]],
-    ["버티기·결정력·치유력", "역할별 다섯 번째 축 — 돌격 버티기(10분당 경감) · 공격 결정력(처치 ÷ 피해/1000) · 지원 치유력(10분당 치유)"],
-    ["생존력", PSC.axesDesc["생존력"]],
-    ["연계력", PSC.axesDesc["연계력"]],
-    ["안정성", PSC.axesDesc["안정성"]]
-  ].map(([a, b]) => `<div class="fm-lg-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   const fm = PSC_FM.map(f => `<div class="fm-lg-row wide"><b>${esc(f.lab)}</b><span>${esc(f.hint)}${f.role ? ` <em>${f.role} 카드에서 펼침</em>` : ""}${f.low ? " <em>낮을수록 좋음</em>" : ""}</span></div>`).join("");
   return `
   <details class="fm-legend" id="pscLegend">
-    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(5각 축 · 2층 카드 FM · 맞라이너 Δ · 판당 합계)</em></summary>
+    <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(3안 순수 모양 5각 · 세부역할군 · 2층 카드 FM · 맞라이너 Δ · 판당 합계)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">5각 축 — 100 = 같은 영웅을 평소 하는 사람들 평균 · 눈금 60~140 고정 · 100보다 크면 그 영웅 평균보다 많음 · 멤버 순위 아님</div>
-      ${ax}
-      <div class="fm-lg-row wide"><b>표본 보정 K=${PSC.k}</b><span>표시값 = 100 + (지수 − 100) × n ÷ (n + ${PSC.k}) · n = 그 역할 판수 · 표본이 적을수록 100 쪽으로 당김 <em>역할 판수 10판 미만 카드 없음 · 30판 미만 "소표본" 표시</em></span></div>
-      <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 (기준선은 통산 기준율 그대로 · 보정 n=20) <em>최근 모드에서 안정성은 판정 안 함(NULL)</em></span></div>
+      <div class="fm-lg-sec">3안 순수 모양 5각 — 영웅 평균 대비 ±%p에서 5축 평균을 뺀 편차 · 5축 평균 = 0 · 크기·총점 아님</div>
+      ${pss3AxisLegendHtml()}
+      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 — 모양 5각·세부역할군 비중도 최근 20판 기준 <em>2층 카드·맞라이너 Δ·판당 합계는 통산 값 · 30판 미만 "소표본" 표시</em></span></div>
+      <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSC.sets.per_min}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
+      ${pss3SubLegendHtml()}
       <div class="fm-lg-sec">2층 카드 FM ${PSC_FM.length}항목 (5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 대비 ±% = 영웅 보정 지수 − 100, 축소 보정 전)</div>
       ${fm}
       <div class="fm-lg-sec">맞라이너 Δ (incl_enemy_compare ${PSC.sets.enemy_compare}판)</div>
       <div class="fm-lg-row wide"><b>Δ처치 · Δ데스 · Δ피해 (+Δ경감 돌격 · Δ치유 지원)</b><span>내 10분당 값 − 같은 판 상대 같은 역할 평균 10분당 값 (돌격 1명 vs 1명, 공격·지원 2명 평균) · 승리 판 / 패배 판 Δ를 반드시 나눠서 표시 · 영웅 보정 없는 원값 차이라 영웅 상성 포함 <em>결과 없는 판은 통산에만 들어가 승판+패판 &lt; 판수</em></span></div>
       <div class="fm-lg-sec">판당 합계 (incl_totals ${PSC.sets.totals}판)</div>
       <div class="fm-lg-row wide"><b>판당 처치 · 데스 · 피해 · 치유 · 경감</b><span>Σ값 ÷ 판수 · 10분당 칸(526판)과 분모가 달라 한 표에 섞지 않음</span></div>
-      <div class="fm-lg-sec">#특성 배지</div>
-      <div class="fm-lg-row wide"><b>축소 보정 값 112 이상</b><span>높은 순 최대 2개 → "#교전력" 식 · 112 이상이 없고 5축 최고−최저 차이가 12 미만이면 "#균형형" · 30판 미만 카드엔 안 붙임</span></div>
     </div>
   </details>`;
 }
@@ -3061,13 +3179,9 @@ function pscDetailCard(mem, role, mode){
   const c = PSC.cards[mem][role];
   if (!c || c.n < 10) return "";
   const r20 = mode === "r20" && c.n >= 20;
-  const badges = c.badges && c.badges.length ? c.badges.map(b => `<span class="psc-badge">${esc(b)}</span>`).join("") : "";
-  const statRows = c.axes.map(a => {
-    const v = r20 ? (a[0] === "안정성" ? null : a[4]) : a[2];
-    const raw = r20 ? a[3] : a[1];
-    const sh = PSC_AXIS_SHORT[a[0]] || "";
-    return `<div class="fm-stat" title="${esc(a[0])} — ${esc(PSC.axesDesc[a[0]] || "")} (지수 원값 ${raw == null ? "—" : raw} · ${r20 ? "최근 20판" : c.n + "판"} 보정 ${v == null ? "없음(최근 20판은 안정성 판정 안 함)" : "후 " + v})"><span class="fm-stat-k"><span>${esc(a[0])}</span><small>${esc(sh)}</small></span><b>${v == null ? "—" : Number(v).toFixed(1)}</b></div>`;
-  }).join("");
+  const smode = r20 ? "r20" : "all";
+  const hasS3 = !!pss3Ctx(mem, role, smode);
+  const badges = hasS3 ? pss3RepBadge(mem, role, smode) : "";
   const fmMain = PSC_FM.filter(f => f.role === null || f.role === role);
   const fmFold = PSC_FM.filter(f => !(f.role === null || f.role === role));
   const d = c.delta;
@@ -3086,7 +3200,7 @@ function pscDetailCard(mem, role, mode){
       <span class="fm-avatar" aria-hidden="true">${esc(mem.slice(0, 1))}</span>
       <div class="fm-id">
         <div class="fm-toprow">
-          <span class="fm-name-lg">${esc(mem)}</span>
+          <span class="fm-name-lg">${pss3Dot(mem)}${esc(mem)}</span>
           <span class="fm-pos">${esc(role)}</span>${badges}${flag}${sample}
         </div>
         <div class="fm-ledger">5v5 분당 ${PSC.sets.per_min}판 중 ${c.n}판 · ${modeTxt}</div>
@@ -3094,10 +3208,11 @@ function pscDetailCard(mem, role, mode){
     </div>
     <div class="fm-body">
       <div class="fm-visual psc-visual">
-        ${pscRadarSvg(mem, role, r20 ? "r20" : "all")}
-        <div class="fm-stats">${statRows}</div>
+        ${hasS3 ? pss3RadarSvg(mem, role, smode) : pscRadarSvg(mem, role, smode)}
+        <div class="fm-stats">${hasS3 ? pss3StatRows(mem, role, smode) : ""}</div>
       </div>
-      <div class="fm-note">100 = 같은 영웅 평균 · 눈금 60~140 고정 · 표본 보정 K=${PSC.k} · 안정성 = 6인 안 상대값</div>
+      <div class="fm-note">${hasS3 ? pss3Note(mem, role, smode) : ""}</div>
+      ${hasS3 ? pss3Summary(mem, role, smode) + pss3SubHtml(mem, role, smode) : ""}
       <div class="psc-sec">2층 카드 · 10분당 (5v5 분당 ${PSC.sets.per_min}판) <span>영웅 평균 대비 ±%</span></div>
       <div class="psc-fmgrid">${fmMain.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div>
       <details class="psc-fold"><summary>접힘 · 이 역할 밖 FM ${fmFold.length}항목</summary><div class="psc-fmgrid">${fmFold.map(f => pscFmCell(f, c.fm[f.k])).join("")}</div></details>
@@ -3166,13 +3281,13 @@ function renderPsDetailView(){
     <div class="hero-header" style="padding:12px 14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · 5각 상세 스탯</div>
-          <div style="font-size:19px;font-weight:800;margin-top:1px">📈 멤버×역할 5각 카드 · 2층 카드</div>
+          <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · 3안 순수 모양 5각 상세 스탯</div>
+          <div style="font-size:19px;font-weight:800;margin-top:1px">📈 멤버×역할 3안 순수 모양 5각 · 2층 카드</div>
         </div>
-        <span class="stats-badge">📅 5v5 분당 ${PSC.sets.per_min}판 · 영웅 평균 = 100</span>
+        <span class="stats-badge">📅 5v5 분당 ${PSC.sets.per_min}판 · 5축 평균 = 0</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        100 = 같은 영웅을 평소 하는 사람들 평균 · 레이더 눈금 <b>60~140 고정</b> · 표본 보정 <b>K=${PSC.k}</b> · <b>안정성은 6인 안 상대값</b> · 멤버 순위·총점 아님.
+        5각 = <b style="color:var(--text)">3안 순수 모양</b>(영웅 평균 대비 ±%p − 5축 평균 · 5축 평균 = 0 · 크기 없음) · 레이더 눈금은 <b>역할별 고정</b>(돌격 ±20 · 공격 ±35 · 지원 ±30%p) · 점선 오각형 = 0 · 멤버 순위·총점 아님.
       </div>
     </div>
     <div class="psc-ctl">
@@ -3182,7 +3297,7 @@ function renderPsDetailView(){
         <button type="button" class="psc-mbtn${r20 ? " active" : ""}" onclick="setPsDetailMode('r20')">최근 20판</button>
       </div>
     </div>
-    ${r20 ? `<div class="stat-note" style="padding:0 2px 8px">최근 20판 = 그 역할 incl_per_min 판 중 날짜 최신 20판 · 기준선은 통산 기준율 그대로 · 보정 n=20 · <b>최근 모드에서 안정성 축은 NULL(최근 20판으로는 기복 판정 안 함)</b> · 2층 카드·맞라이너 Δ·판당 합계는 통산 값.</div>` : ""}
+    ${r20 ? `<div class="stat-note" style="padding:0 2px 8px">최근 20판 = 그 역할 incl_per_min 판 중 날짜 최신 20판 · 모양 5각·세부역할군 비중도 최근 20판 기준 · 2층 카드·맞라이너 Δ·판당 합계는 통산 값.</div>` : ""}
     ${pscLegendHtml()}
     <div class="fm-grid psc-grid">${cards}</div>
     ${pscPerMinTable(role)}
@@ -3223,7 +3338,7 @@ function render() {
   if (isStats) {
     document.getElementById("topSub").textContent = deepTab === "saber"
       ? "세이버메트릭스 v2 · 858판"
-      : deepTab === "stats" ? "5v5 분당 526판 · 영웅 평균 = 100"
+      : deepTab === "stats" ? "3안 순수 모양 5각 · 5v5 분당 526판 · 5축 평균 = 0"
       : `${PSC ? PSC.sets.ledger : 864}판 원장 승률 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판`;
     document.getElementById("mainView").innerHTML = renderDeepView();
     return;

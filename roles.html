@@ -69,6 +69,27 @@
   }
   .wrap { max-width: 980px; margin: 0 auto; padding: 12px 12px 0; }
 
+  /* ── 수정 중 · 초안 배너 ── */
+  .draft-banner {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 10px; padding: 10px 13px; min-width: 0;
+    background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(245,158,11,0.06));
+    border: 1px solid rgba(245,158,11,0.42); border-radius: 12px;
+  }
+  .draft-banner .db-ic { font-size: 20px; line-height: 1; flex: 0 0 auto; }
+  .draft-banner .db-txt { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
+  .draft-banner .db-main {
+    font-size: 13.5px; font-weight: 900; color: #fbbf24; letter-spacing: -0.1px; white-space: nowrap;
+  }
+  .draft-banner .db-dot { color: rgba(251,191,36,0.6); font-weight: 800; }
+  .draft-banner .db-sub { font-size: 12px; font-weight: 600; color: #fde68a; line-height: 1.45; }
+  @media (max-width: 480px) {
+    .draft-banner { padding: 9px 11px; gap: 8px; }
+    .draft-banner .db-ic { font-size: 18px; }
+    .draft-banner .db-main { font-size: 12.5px; }
+    .draft-banner .db-sub { font-size: 11.5px; }
+  }
+
   /* ── 상단 내비 (허브 · OW2.PS · 기록보관소 · 나무위키 · 역할군 기준) ── */
   .sitenav {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
@@ -292,6 +313,15 @@
 </header>
 
 <div class="wrap">
+  <div class="draft-banner" role="note" aria-label="수정 중 초안 안내">
+    <span class="db-ic" aria-hidden="true">🚧</span>
+    <div class="db-txt">
+      <b class="db-main">수정 중 · 초안</b>
+      <span class="db-dot" aria-hidden="true">—</span>
+      <span class="db-sub">팀 내부 의견 수렴 중 · 내용은 바뀔 수 있어요</span>
+    </div>
+  </div>
+
   <nav class="sitenav" aria-label="주정팸 앱 5종">
     <a href="index.html">허브</a>
     <a href="ps.html">OW2.PS</a>

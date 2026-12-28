@@ -133,7 +133,8 @@
 
   /* ── 카드 ── */
   .cards { display: grid; gap: 12px; grid-template-columns: 1fr; }
-  @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 620px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 940px) { .cards { grid-template-columns: repeat(4, 1fr); } }
   a.card {
     position: relative; display: flex; flex-direction: column; min-width: 0;
     background: linear-gradient(165deg, var(--surface-2), var(--surface) 46%);
@@ -155,9 +156,10 @@
   .card-ps  { --glow: rgba(56,189,248,.55);  --ring: rgba(56,189,248,.5); }
   .card-arc { --glow: rgba(251,191,36,.5);   --ring: rgba(251,191,36,.48); }
   .card-namu{ --glow: rgba(47,184,166,.5);   --ring: rgba(47,184,166,.48); }
+  .card-opgg{ --glow: rgba(124,108,240,.5);  --ring: rgba(150,138,255,.62); }
   .card-roles{ --glow: rgba(167,139,250,.42); --ring: rgba(167,139,250,.5); }
 
-  /* ── 하단 슬림 링크 카드: 우리 팀 역할군 기준 (기존 3카드 아래) ── */
+  /* ── 하단 슬림 링크 카드: 우리 팀 역할군 기준 (4카드 아래) ── */
   .roles-link { margin: 12px 0 0; }
   a.card.card-roles {
     flex-direction: row; align-items: center; gap: 12px 14px;
@@ -256,7 +258,7 @@
     <h1>오버워치 2 <span style="color:var(--ow)">기록 허브</span>
       <span class="thin">고정팟 주정뱅이팀 · 864판</span>
     </h1>
-    <p class="lead">티어 통계 · 전적 기록보관소 · 드립 위키. 카드 한 번 누르면 바로 열려.</p>
+    <p class="lead">티어 통계 · 전적 기록보관소 · 드립 위키 · 개인 전적. 카드 한 번 누르면 바로 열려.</p>
   </header>
 
   <div class="strip" id="strip">
@@ -292,6 +294,15 @@
       <div class="tags"><span>11문서</span><span>각주·취소선</span><span>유튜브 11부작 팩트</span></div>
       <span class="go">위키 열기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
     </a>
+
+    <a class="card card-opgg" href="opgg.html">
+      <div class="ic">🔎</div>
+      <h2>OP.GG · 개인 전적</h2>
+      <div class="en">Player Search</div>
+      <p>멤버 이름으로 찾는 <b>개인 전적</b>. 최근 판부터 쭉 내려 보고, 누르면 판별 상세까지.</p>
+      <div class="tags"><span>최근 전적</span><span>캐리력</span><span>영웅·역할</span></div>
+      <span class="go">전적 검색 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+    </a>
   </main>
 
   <div class="roles-link">
@@ -310,7 +321,7 @@
   </div>
 
   <div class="note">
-    <b>읽는 법:</b> 세 앱은 <b>같은 저장소·같은 원본(data.js)</b>을 써. 기록보관소에서 새 판을 넣으면 OW2.PS 티어도 같이 바뀌어.
+    <b>읽는 법:</b> 기록보관소·OW2.PS·나무위키는 <b>같은 원본(data.js)</b>을 써. 기록보관소에서 새 판을 넣으면 OW2.PS 티어도 같이 바뀌어. OP.GG 개인 전적은 12/20 경기부터 <b>따로 모은 상세 기록</b>이라 판수가 달라.
   </div>
 
   <footer>

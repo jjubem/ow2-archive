@@ -100,6 +100,11 @@
   .donut { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 5px; background: radial-gradient(closest-side, var(--surface) 72%, transparent 74%), conic-gradient(var(--win) calc(var(--p) * 1%), var(--loss) 0); }
   .donut .num { font-size: 18px; color: var(--text); }
   .prof .axes { margin-top: 12px; }
+  .cguide { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .cguide li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 3px; text-align: center; }
+  .cguide b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+  .cguide span { display: block; font-size: 11px; line-height: 1.3; color: var(--muted); word-break: keep-all; }
+  .cguide .one { border-color: var(--mc); box-shadow: inset 0 0 0 1px var(--mc); }
   .p-note { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
   .sb { font-size: 11.5px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
   .p-score .sb.few { color: #7f4c00; background: #fff4dd; border: 1px solid #e8b75d; }
@@ -666,7 +671,9 @@ function pss3SubHtml(mem, role, mode){
 
 // ═══ 캐리력 v1 계산 (고정 기준선 mu · axisMu는 carry_v1.js) ═══
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
-const toScore = logs => logs.length ? 100 * Math.exp(mean(logs)) : null;   // 로그 평균 → 점수. 점수끼리 산술평균 금지
+const ONE = 1.05;   // 화면 점수 배율 — 100 = 1인분선. 원자료·mu·MVP/ACE 판정은 그대로, 표시할 때만 전원 같은 배율
+const score = v => 100 * ONE * Math.exp(v);   // 로그값 → 화면 점수. 캐리력·3축·판별 점수 전부 이 함수만 사용
+const toScore = logs => logs.length ? score(mean(logs)) : null;   // 로그 평균 → 점수. 점수끼리 산술평균 금지
 function calcRow(r){
   const L = r.a.map((v, i) => Math.log((v + CARRY.c[i]) / (r.e[i] + CARRY.c[i])) * (i === 4 ? -1 : 1));
   const sup = r.r === "지원", m = CARRY.axisMu[r.r];
@@ -695,7 +702,7 @@ GAME_MAP.forEach((list, key) => {
   const win = (w ? ally : enemy).slice().sort(awardOrder), lose = (w ? enemy : ally).slice().sort(awardOrder);
   if (!win.length || !lose.length) return;
   const pending = gone.length > 0 && gone.some(x => (x.p === "상대") === (w === 1));   // 중도 이탈 행이 진 팀 쪽일 때만 (20일 8판 상대 ACE)
-  const gap = lose.length > 1 ? 100 * Math.exp(calcRow(lose[0]).v) - 100 * Math.exp(calcRow(lose[1]).v) : 0;
+  const gap = lose.length > 1 ? score(calcRow(lose[0]).v) - score(calcRow(lose[1]).v) : 0;
   AWARDS.set(key, { mvp: win[0], ace: lose[0], pending, gap });
 });
 // 이 판에서 그 행(선수)이 MVP / ACE인지 — 원자료 행 객체 동일성으로 판별 (판정 보류 ACE는 배지 없음)
@@ -731,6 +738,8 @@ function agg(rows){
   return { n, w, l: n - w, v: toScore(rows.map(r => r.v)), fire: toScore(rows.map(r => r.fire)), live: toScore(rows.map(r => r.live)),
     supp: toScore(rows.filter(r => r.supp !== null).map(r => r.supp)) };
 }
+const CARRY_WORDS = [[90, "거의 1인분"], [100, "1인분"], [120, "꽤 잘했음"], [150, "오늘 좀 치는데?"], [170, "멱살 캐리 인정"]];
+const guideHtml = () => `<ul class="cguide" aria-label="캐리력 점수 읽는 법">${CARRY_WORDS.map(([n, t]) => `<li${n === 100 ? ' class="one"' : ""}><b class="num">${n}</b><span>${t}</span></li>`).join("")}</ul>`;
 const f1 = v => v === null ? "—" : v.toFixed(1);
 const fmtN = v => v.toLocaleString("ko-KR");
 const wlTxt = a => `${a.n}판 ${a.w}승 ${a.l}패`;
@@ -792,7 +801,7 @@ function profile(){
     <div class="p-id">${faceHtml(state.mem)}<h1>${esc(dispName(state.mem))}</h1></div>
     <div class="p-score"><span>전체 캐리력 v1</span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
     <div class="p-wr"><div class="donut" style="--p:${wr.toFixed(1)}"><b class="num">${wr.toFixed(0)}%</b></div>${a.n}판<br>${a.w}승 ${a.l}패</div>
-  </div>${awHtml}${axes(a)}<p class="p-note">${note}</p></section>`;
+  </div>${awHtml}${axes(a)}${guideHtml()}<p class="p-note">${note}</p></section>`;
 }
 
 /* ── 최근 전적 ── */
@@ -828,7 +837,7 @@ function showMore(){
 function sbRowHtml(x, label, meName, aw){
   const ex = !!x.x, me = !ex && x.p === meName, isEnemy = x.p === "상대", isGuest = x.p === GUEST;
   const cls = ["sb-row", me ? "me" : "", ex ? "ex" : "", (isGuest && !me) ? "guest" : ""].filter(Boolean).join(" ");
-  const sc = ex ? `<span class="sb-x">확인불가</span>` : `<b class="num">${f1(100 * Math.exp(calcRow(x).v))}</b>`;
+  const sc = ex ? `<span class="sb-x">확인불가</span>` : `<b class="num">${f1(score(calcRow(x).v))}</b>`;
   const nk = ex ? "확인불가" : (x.n || label);   // x:1 행은 닉네임을 표시하지 않음
   const rem = ex ? null : REMATCH.get(nk);
   const memTag = (!isEnemy && !isGuest && x.p !== nk) ? x.p : null;
@@ -878,11 +887,11 @@ function cardAwHtml(r){
 function matchHtml(r, meName){
   if (typeof meName !== "string") meName = state.mem === RANDOM ? GUEST : state.mem;
   const k = r.d + "|" + r.g, open = state.game === k, s = "<i>/</i>";
-  const one = { fire: 100 * Math.exp(r.fire), live: 100 * Math.exp(r.live), supp: r.supp === null ? null : 100 * Math.exp(r.supp) };
+  const one = { fire: score(r.fire), live: score(r.live), supp: r.supp === null ? null : score(r.supp) };
   return `<article class="match ${r.w ? "w" : "l"}${open ? " open" : ""}"><button class="mrow" data-game="${k}" aria-expanded="${open}">
     <span class="res">${r.w ? "승" : "패"}</span>${heroFace(r.h)}
     <span class="m-b"><span class="m-1">${esc(heroName(r.h))}</span><span class="m-2"><span class="num">${r.a[0]}${s}${r.a[3]}${s}${r.a[4]}</span><small>딜 ${fmtN(r.a[1])}</small><small>힐 ${fmtN(r.a[2])}</small></span><span class="m-3">${phaseBadge(r)} ${dateTxt(r.d)} ${r.g}판 · <span class="m-maw">${esc(r.m)}${cardAwHtml(r)}</span></span></span>
-    <span class="m-s"><span class="num">${f1(100 * Math.exp(r.v))}</span><small>캐리력</small><span class="chev"></span></span></button>
+    <span class="m-s"><span class="num">${f1(score(r.v))}</span><small>캐리력</small><span class="chev"></span></span></button>
     ${open ? `<div class="fold">${scoreboardHtml(r, meName)}
       <div class="my-detail"><div class="md-h"><b>${esc(meName === GUEST ? "게스트 (랜덤 5번째 자리)" : meName)}</b> 실제 vs 기준 <span>· 3축</span></div>
         <div class="md-grid"><div class="md-ax">${axes(one, r.r !== "지원")}</div><div class="md-tb">${cmpTable(r.a, r.e, r.r, 0)}</div></div>
@@ -907,7 +916,7 @@ function styleView(){
   ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
   <div class="help"><b>보는 법</b> 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
 }
-const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
+const helpHtml = () => `<div class="help"><b>캐리력 100 = 1인분</b>이에요. 그 판의 맵과 영웅에 맞춰 실제 기록을 점수로 바꿨고, 100을 넘으면 제 몫을 다 하고도 더 한 거예요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
 /* ── 🎲 랜덤·용병: 6인 프로필과 같은 .prof 헤더 + 3탭(최근 전적 · 영웅·역할 · 용병 전적) ── */
 const guestRows = () => ROWS.filter(r => r.p === GUEST);
@@ -1200,7 +1209,7 @@ function showRematch(nk){
       <span class="rm-side ${en ? "en" : "al"}">${en ? "상대" : "아군"}</span>
       ${heroFace(r.h)}
       <span class="rm-mid"><b>${esc(heroName(r.h))}</b><span class="rm-res ${r.w ? "w" : "l"}">${r.w ? "우리 승" : "우리 패"}</span>${phaseBadge(r)}<small>${dateTxt(r.d)} ${r.g}판 · ${esc(r.m)}${who}</small></span>
-      <span class="rm-num num">${r.a[0]}/${r.a[3]}/${r.a[4]}<small>캐리력 ${f1(100 * Math.exp(r.v))}</small></span>
+      <span class="rm-num num">${r.a[0]}/${r.a[3]}/${r.a[4]}<small>캐리력 ${f1(score(r.v))}</small></span>
     </div>`;
   }).join("");
   rmBody.innerHTML = `<h3 class="rm-t" id="rmTitle">${esc(nk)} · ${o.n}판</h3>

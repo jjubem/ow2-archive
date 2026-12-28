@@ -122,6 +122,10 @@
   .empty { padding: 26px 12px; text-align: center; font-size: 13.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; line-height: 1.7; }
   .linkbtn { display: block; width: 100%; min-height: 42px; margin-top: 12px; border-radius: 10px; background: var(--win-bg); border: 1px solid #b5cbf5; font-size: 13.5px; font-weight: 800; color: var(--win-deep); }
   .empty .linkbtn { width: auto; padding: 0 18px; margin: 10px auto 0; }
+  .morebtn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; font-weight: 800; color: var(--win-deep); box-shadow: 0 1px 3px rgba(32,45,55,0.05); }
+  .morebtn:hover { background: var(--win-bg); border-color: var(--accent); }
+  .morebtn:active { border-color: var(--accent-strong); }
+  .morebtn::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 
   /* 100 기준 좌우 막대 */
   .ax { display: grid; grid-template-columns: 30px minmax(0, 1fr) 40px; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #3e5062; min-height: 21px; }
@@ -461,7 +465,8 @@ const dateTxt = d => { const p = d.split("-"); return `${+p[1]}/${+p[2]}`; };
 const sampleBadge = n => n < 30 ? '<span class="sb few">표본 매우 적음</span>' : n < 100 ? '<span class="sb some">표본 부족</span>' : "";
 const ALIAS = { "주정": ["주정뱅이"], "남극": ["눈이빨감"], "여니": ["명상"], "거북": ["게으른거북이", "거북이"], "정성": [], "바움": ["바움쿠헨"] };
 const TABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["style", "스타일"]];
-const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all" };
+const PAGE = 30;   // 최근 전적 처음 표시 / 더보기 한 번에 30판
+const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", limit: PAGE };
 
 function faceHtml(m){
   return PORTRAIT[m] ? `<span class="face"><img src="img/players/${PORTRAIT[m]}.webp" alt="" width="512" height="512" decoding="async"></span>`
@@ -602,10 +607,19 @@ function recentView(){
   const rows = all.filter(r => (state.res === "all" || r.w === (state.res === "w" ? 1 : 0)) && (!state.hf || keyOf(r) === state.hf))
     .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.g - a.g);
   const a = agg(rows);
+  const shown = rows.slice(0, state.limit), left = rows.length - shown.length;
   return `<div class="filters"><div class="seg" role="group" aria-label="승패 필터">${pressed("res", "all", state.res, "전체")}${pressed("res", "w", state.res, "승")}${pressed("res", "l", state.res, "패")}</div>
     <select id="hf" aria-label="영웅 선택" class="${state.hf ? "on" : ""}"><option value="">영웅 전체</option>${heroGroups().map(x => `<option value="${esc(x.k)}"${x.k === state.hf ? " selected" : ""}>${esc(heroName(x.h))} (${x.a.n}판)</option>`).join("")}</select></div>
   ${rows.length ? `<div class="fsum"><span><b>${a.n}판</b> ${a.w}승 ${a.l}패 · 캐리력 <b>${f1(a.v)}</b></span><span>처치 / 도움 / 죽음</span></div>
-  <div>${rows.map(matchHtml).join("")}</div>` : `<div class="empty">이 조건에 맞는 판이 없어요.<button class="linkbtn" data-reset>필터 지우기</button></div>`}`;
+  <div>${shown.map(matchHtml).join("")}</div>${left > 0 ? `<button class="morebtn" data-more>더보기 (남은 ${left}판)</button>` : ""}` : `<div class="empty">이 조건에 맞는 판이 없어요.<button class="linkbtn" data-reset>필터 지우기</button></div>`}`;
+}
+function showMore(){
+  const before = document.querySelectorAll("#tab .mrow").length;   // 펼치기 전에 보이던 판 수 → 새로 드러난 첫 판의 위치
+  state.limit += PAGE;
+  renderTab();
+  const nb = document.querySelector("#tab [data-more]");
+  const el = nb || document.querySelectorAll("#tab .mrow")[before];
+  if (el) el.focus({ preventScroll: true });
 }
 /* ── 판별 10명 점수판 (우리 팀 5명 vs 상대 팀 5명) ── */
 function sbRowHtml(x, label, meName){
@@ -688,7 +702,7 @@ function render(){
 function route(){
   let p = []; try { p = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {}
   const mem = MEMBERS.includes(p[0]) ? p[0] : "주정";
-  if (mem !== state.mem) Object.assign(state, { res: "all", hf: "", game: null, hero: null });
+  if (mem !== state.mem) Object.assign(state, { res: "all", hf: "", game: null, hero: null, limit: PAGE });
   state.mem = mem; state.tab = VIEW[p[1]] ? p[1] : "recent";
   render();
 }
@@ -732,15 +746,16 @@ document.addEventListener("click", ev => {
   if (d.pick) pick(d.pick);
   else if (d.mem) go(d.mem, state.tab);
   else if (d.tab) { go(state.mem, d.tab); $("#t-" + d.tab).focus({ preventScroll: true }); }
-  else if (d.res) { state.res = d.res; state.game = null; redraw("res", d.res); }
+  else if (d.res) { state.res = d.res; state.game = null; state.limit = PAGE; redraw("res", d.res); }
   else if (d.game) { state.game = state.game === d.game ? null : d.game; redraw("game", d.game, true); }
-  else if ("reset" in d) { state.res = "all"; state.hf = ""; renderTab(); }
+  else if ("more" in d) showMore();
+  else if ("reset" in d) { state.res = "all"; state.hf = ""; state.limit = PAGE; renderTab(); }
   else if (d.sort) { state.sort = d.sort; redraw("sort", d.sort); }
   else if (d.hero) { state.hero = state.hero === d.hero ? null : d.hero; redraw("hero", d.hero, true); }
-  else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
+  else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
   else if (d.mode) { state.mode = d.mode; redraw("mode", d.mode); }
 });
-document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; renderTab(); $("#hf").focus({ preventScroll: true }); } });
+document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#hf").focus({ preventScroll: true }); } });
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
 route();

@@ -1517,10 +1517,10 @@ function buildGroup(){
   <p class="small">멤버 이름을 누르면 각자의 문서로 넘어간다. 이 위키의 진짜 재미는 거기서 시작된다.</p>`;
 
   /* 2. 구성원 */
-  const BIG4_PIC = { 주정:'jujeong', 남극:'namgeuk', 명상:'yeoni', 거북:'geobuk' };
+  const MEM_PIC = { 주정:'jujeong', 남극:'namgeuk', 명상:'yeoni', 거북:'geobuk', 정성:'jeongseong', 바움:'baum' };
   const memBlock = (mem, i) => {
     const top = mem.heroes.slice(0,3);
-    const pic = BIG4_PIC[mem.id];
+    const pic = MEM_PIC[mem.id];
     return `<h3 class="sub memhead${pic?' has-pic':''}" id="sec-2-${i+1}"><span class="num">2.${i+1}.</span>${pic?`<span class="mempic"><img src="img/players/${pic}.webp" alt="${mem.label} 초상화" width="38" height="38" loading="lazy" decoding="async"></span>`:''}${wl(mem.label)}</h3>
     <div class="tw"><table class="w">
       <thead><tr><th>합계</th><th>출전</th><th>전적</th><th>승률</th></tr></thead>

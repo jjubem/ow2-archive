@@ -2893,7 +2893,7 @@ function pss3StatRows(mem, role, mode){
   return x.axes.map((a, i) => {
     const v = x.shape[i], raw = x.raw[i];
     const tip = `${a.k} — ${a.desc} 축${a.inv ? " (데스가 적을수록 +)" : ""} · 영웅 평균 대비 ${pss3Signed(raw)}% · 5축 평균 ${pss3Signed(x.mean)}% 뺀 순수 모양 ${pss3Signed(v)}%p (${modeTxt})`;
-    return `<div class="fm-stat" title="${esc(tip)}"><span class="fm-stat-k"><span>${esc(a.k)}</span><small>${esc(a.desc)}</small></span><b>${esc(pss3Signed(v))}</b></div>`;
+    return `<div class="fm-stat" title="${esc(tip)}"><span class="fm-stat-k"><span>${esc(a.k)}</span>${a.k === a.desc ? "" : `<small>${esc(a.desc)}</small>`}</span><b>${esc(pss3Signed(v))}</b></div>`;
   }).join("");
 }
 function pss3Summary(mem, role, mode){
@@ -2933,7 +2933,7 @@ function pss3AxisLegendHtml(){
   if (!PSS3) return "";
   return PSS3.roles.map(r => {
     const lim = PSS3.roleLimit[r];
-    const ax = PSS3.axes[r].map(a => `${a.k}(${a.desc}${a.inv ? "↓" : ""})`).join(" · ");
+    const ax = PSS3.axes[r].map(a => `${a.k}${a.k === a.desc ? "" : `(${a.desc}${a.inv ? "↓" : ""})`}`).join(" · ");
     return `<div class="fm-lg-row"><b>${esc(r)}</b><span>${esc(ax)} <em>눈금 −${lim} ~ +${lim}%p</em></span></div>`;
   }).join("");
 }

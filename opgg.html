@@ -288,6 +288,14 @@
   .style-head small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
   .style-card .ps3-radar { max-width: 330px; margin-top: 4px; }
   .style-card .ps3-sum { font-size: 12px; }
+  .ps3-ax { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  .ps3-ax:hover .ps3-hit { fill: rgba(83,131,232,0.08); }
+  .ps3-ax[aria-expanded="true"] .ps3-hit { fill: rgba(83,131,232,0.14); }
+  .ps3-ax:focus-visible .ps3-hit { stroke: var(--accent); stroke-width: 1.5; }
+  .ax-help { position: relative; margin: 4px 0 8px; padding: 9px 40px 10px 11px; border: 1px solid #c9d8f8; border-radius: 10px; background: var(--win-bg); font-size: 13px; line-height: 1.6; color: #33475a; word-break: keep-all; }
+  .ax-help b { color: var(--text); }
+  .ax-help p + p { margin-top: 3px; }
+  .ax-help button { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; background: none; font-size: 15px; color: var(--muted); cursor: pointer; }
   .style-card .ps3-sub-title, .style-card .ps3-sub-meta, .style-card .ps3-legend, .style-card .ps3-rep { font-size: 11.5px; }
   .help { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
   .help b { color: #33475a; font-weight: 700; }
@@ -618,13 +626,15 @@ function pss3RadarSvg(mem, role, mode){
   pts.forEach(([px, py]) => { g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${x.color}" stroke="#ffffff" stroke-width="1.1"/>`; });
   const lab = [["middle", cx, 13, 29.5], ["start", 186, 80, 95.5], ["start", 165, 145, 160.5], ["end", 75, 145, 160.5], ["end", 54, 80, 95.5]];
   x.axes.forEach((a, i) => {
-    const [anchor, lx, ay, vy] = lab[i], v = x.shape[i];
-    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="#5c6c7b" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
-    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "#202d37" : "#5c6c7b"}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text>`;
+    const [anchor, lx, ay, vy] = lab[i], v = x.shape[i], key = role + ":" + a.col;
+    const bx = anchor === "middle" ? lx - 27 : anchor === "start" ? lx - 5 : lx - 49;
+    g += `<g class="ps3-ax" role="button" tabindex="0" data-ax="${esc(key)}" aria-expanded="${state.ax === key}" aria-label="${esc(a.k)} ${esc(pss3Signed(v))} 설명"><rect class="ps3-hit" x="${bx}" y="${ay - 12}" width="54" height="32" rx="6" fill="transparent"/>`;
+    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="#5c6c7b" text-decoration="underline dotted" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
+    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "#202d37" : "#5c6c7b"}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text></g>`;
   });
   const txt = x.axes.map((a, i) => `${a.k} ${pss3Signed(x.shape[i])}`).join(" · ");
   const modeTxt = x.r20 ? "최근 20판" : `통산 ${x.n}판`;
-  return `<svg class="fm-radar ps3-radar" viewBox="0 0 240 172" role="img" aria-label="${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}"><title>${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}</title>${g}</svg>`;
+  return `<svg class="fm-radar ps3-radar" viewBox="0 0 240 172" role="group" aria-label="${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}">${g}</svg>`;
 }
 function pss3StatRows(mem, role, mode){
   const x = pss3Ctx(mem, role, mode); if (!x) return "";
@@ -745,7 +755,7 @@ const ALIAS = { "주정": ["주정뱅이"], "남극": ["눈이빨감"], "여니"
 const TABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["style", "스타일"]];
 const RTABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["merc", "용병 전적"]];
 const PAGE = 30;   // 최근 전적 처음 표시 / 더보기 한 번에 30판
-const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", limit: PAGE };
+const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", ax: null, limit: PAGE };
 
 function faceHtml(m){
   if (m === RANDOM) return `<span class="face chip dice" aria-hidden="true">🎲</span>`;
@@ -902,12 +912,28 @@ function heroView(){
 }
 
 /* ── 스타일 ── */
+// 축 설명: 이름이 아니라 실제로 잰 항목(col) 기준. 이름이 바뀌어도 설명은 따라감
+const AX_HELP = {
+  damage: "적에게 넣은 피해량이에요.",
+  healing: "아군을 치유한 양이에요.",
+  mitigation: "방벽이나 방어 기술 등으로 막아 낸 피해량(경감)이에요.",
+  eliminations: "점수판의 처치 수예요. 결정타만 센 게 아니라, 내가 피해를 준 적이 쓰러진 것까지 들어가요.",
+  assists: "점수판의 도움 수예요. 직접 때려서 잡은 것 말고, 힐·강화·방해 같은 걸로 아군의 처치를 거든 횟수예요.",
+  deaths: "얼마나 덜 죽었는지예요. 죽은 횟수가 적을수록 숫자가 커져요."
+};
+function axHelpHtml(mem, role, mode){
+  const x = pss3Ctx(mem, role, mode), a = x.axes.find(a => role + ":" + a.col === state.ax);
+  if (!a) return "";
+  const v = x.shape[x.axes.indexOf(a)];
+  const read = Math.abs(v) < 0.05 ? "본인의 다섯 스탯 평균과 같다는 뜻이에요." : `본인의 다섯 스탯 평균보다 ${Math.abs(v).toFixed(1)}%p ${v > 0 ? "높다는" : "낮다는"} 뜻이에요.`;
+  return `<div class="ax-help" role="status"><p><b>${esc(a.k)}</b> ${AX_HELP[a.col]}</p><p>10분당 기록을 같은 영웅의 평소 기록과 비교했어요. <b>${esc(pss3Signed(v))}</b> 표시는 ${read}</p><button data-ax-close="${esc(state.ax)}" aria-label="설명 닫기">✕</button></div>`;
+}
 function styleView(){
   if (!PSS3) return `<p class="err">스타일 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`;
   const m = state.mem, md = state.mode;
   return `<div class="sec-h"><h2>플레이 모양</h2><div class="seg" role="group" aria-label="기간">${pressed("mode", "all", md, "526판")}${pressed("mode", "r20", md, "최근 20판")}</div></div>
-  ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
-  <div class="help"><b>보는 법</b> 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
+  ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${axHelpHtml(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
+  <div class="help"><b>보는 법</b> 스탯 이름을 누르면 뭘 잰 건지 나와요. 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
 }
 const helpHtml = () => `<div class="help"><b>캐리력 100 = 1인분</b>이에요. 그 판의 맵과 영웅에 맞춰 실제 기록을 점수로 바꿨고, 100을 넘으면 제 몫을 다 하고도 더 한 거예요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
@@ -1132,6 +1158,13 @@ function redraw(attr, val, keep){
   if (keep) scrollBy(0, el.getBoundingClientRect().top - y);
 }
 
+// 스타일 탭: 스탯 이름을 누르면 설명 열기/닫기 (키보드 Enter·Space 포함)
+function toggleAx(k){ state.ax = state.ax === k ? null : k; redraw("ax", k, true); }
+document.addEventListener("keydown", ev => {
+  const ax = (ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-ax]");
+  if (ax) { ev.preventDefault(); toggleAx(ax.dataset.ax); }
+});
+
 /* ── 검색 ── */
 const q = $("#q"), sugg = $("#sugg");
 const norm = s => s.replace(/\s+/g, "").toLowerCase();
@@ -1158,6 +1191,7 @@ $("#search").addEventListener("keydown", e => { if (e.key === "Escape") { sugg.h
 
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#search")) sugg.hidden = true;
+  const ax = ev.target.closest("[data-ax]"); if (ax) return toggleAx(ax.dataset.ax);
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.pick) pick(d.pick);
   else if (d.mem) go(d.mem, state.tab);
@@ -1170,6 +1204,7 @@ document.addEventListener("click", ev => {
   else if (d.sort) { state.sort = d.sort; redraw("sort", d.sort); }
   else if (d.hero) { state.hero = state.hero === d.hero ? null : d.hero; redraw("hero", d.hero, true); }
   else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
+  else if (d.axClose) toggleAx(d.axClose);
   else if (d.mode) { state.mode = d.mode; redraw("mode", d.mode); }
   else if (d.rematch) openRematchConfirm(d.rematch);
   else if ("rmOk" in d) showRematch(rmNick);

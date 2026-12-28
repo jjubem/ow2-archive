@@ -2097,7 +2097,7 @@ function renderAdd(matches) {
 
     <div class="card">
       <div class="card-title"><span>내보내기 · 백업</span><span>추가 기록 ${added.length}건</span></div>
-      <p class="sub" style="margin-top:0">새 판은 브라우저에 저장되고 기존 858판과 합쳐져 티어·시너지에 바로 반영돼.</p>
+      <p class="sub" style="margin-top:0">새 판은 브라우저에 저장되고 기존 ${SEED.matches.length}판과 합쳐져 티어·시너지에 바로 반영돼.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-sec" onclick="exportJSON()">📤 JSON 백업 (추가 기록·설정)</button>
         <button class="btn-sec" onclick="openImportModal()">📥 JSON 복원</button>
@@ -2674,7 +2674,7 @@ function setColumnStatus(msg, kind) {
 function colRound(x) { return Math.round(Number(x) * 10) / 10; }
 function colPct(w, t) { return t ? colRound((w / t) * 100) : 0; }
 
-// ── 압축 팩트 JSON: 858판 + 추가 판 전체를 칼럼 재료로 요약한다
+// ── 압축 팩트 JSON: 기본 판 + 추가 판 전체를 칼럼 재료로 요약한다
 // ① 시즌별 승률(최근 2시즌 vs 통산) ② 맵 극단값 ③ 영웅·멤버 승률 급등·급락 ④ 콤보 시너지
 function buildColumnFacts() {
   refreshCustomData();
@@ -2836,7 +2836,7 @@ function columnFewShots() {
 function columnStage1Prompt(facts) {
   return [
     "너는 오버워치2 6인 고정팟 '주정뱅이 팟' 기록보관소의 데이터 분석가야.",
-    "아래 [팩트 JSON]은 기본 858판 + 직접 추가한 판을 집계한 압축 요약이야.",
+    `아래 [팩트 JSON]은 기본 ${SEED.matches.length}판 + 직접 추가한 판을 집계한 압축 요약이야.`,
     "여기 없는 수치는 절대 만들지 말고, JSON 안의 숫자만 근거로 써.",
     "",
     "[팩트 JSON]",
@@ -2992,7 +2992,7 @@ function renderColumnSection() {
   return `
     <div class="card" style="grid-column:1 / -1" id="aiColumnBox">
       <div class="card-title"><span>📰 칼럼 갱신</span><span>${hasBody ? `<span class="col-time">${esc(fmtColumnTime(col.updatedAt))} 갱신됨</span>` : "기본 시즌 칼럼 사용 중"}</span></div>
-      <p class="sub" style="margin-top:0">기본 858판 + 추가 판에서 시즌·맵·영웅·콤보 팩트를 뽑아 <b>2단계</b>(① 브리핑 → ② 칼럼)로 써. Gemini API 키가 있으면 초안을 잡고, 없어도 아래 편집기에서 직접 써서 저장하면 돼. 저장하면 📅 시즌 정리 맨 위와 폰·웹 동기화에 바로 올라가.</p>
+      <p class="sub" style="margin-top:0">기본 ${SEED.matches.length}판 + 추가 판에서 시즌·맵·영웅·콤보 팩트를 뽑아 <b>2단계</b>(① 브리핑 → ② 칼럼)로 써. Gemini API 키가 있으면 초안을 잡고, 없어도 아래 편집기에서 직접 써서 저장하면 돼. 저장하면 📅 시즌 정리 맨 위와 폰·웹 동기화에 바로 올라가.</p>
       <div class="grid grid-2" style="gap:8px">
         <div class="form-group" style="margin-bottom:8px">
           <label>Gemini API 키 (선택 · 이 기기에만 저장)</label>
@@ -3150,7 +3150,7 @@ function renderManage() {
 
     <div class="card" style="grid-column:1 / -1">
       <div class="card-title"><span>💾 JSON 백업 · 복원</span><span>추가 기록 ${loadAddedMatches().length}건 · 직접 등록 영웅 ${heroEntries.length}개</span></div>
-      <p class="sub" style="margin-top:0">새 판·직접 등록 영웅/맵·역할/이름 변경을 JSON 한 파일로 백업하고 다른 기기(APK·웹)에서 되살려. 기본 858판은 앱에 들어 있어서 백업엔 추가 기록과 설정만 담겨.</p>
+      <p class="sub" style="margin-top:0">새 판·직접 등록 영웅/맵·역할/이름 변경을 JSON 한 파일로 백업하고 다른 기기(APK·웹)에서 되살려. 기본 ${SEED.matches.length}판은 앱에 들어 있어서 백업엔 추가 기록과 설정만 담겨.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-sec" onclick="exportJSON()">📤 JSON 내보내기</button>
         <button class="btn-sec" onclick="openImportModal()">📥 JSON 불러오기</button>

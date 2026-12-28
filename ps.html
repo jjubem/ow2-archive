@@ -867,7 +867,7 @@
       <span class="logo-badge">OW2.PS</span>
       <div class="brand-text">
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
-        <div class="brand-sub" id="topSub">864판 실전 데이터 기반</div>
+        <div class="brand-sub" id="topSub">882판 실전 데이터 기반</div>
       </div>
     </div>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()">
@@ -1241,7 +1241,7 @@ const PARODY_ADS = [
   { tag: "AD", text: "🐢 거북님 '오늘 무슨 영웅 할까?' 룰렛 — 리퍼 나오면 당첨!", cta: "돌리기", title: "🎰 거북 전용 OP 픽 추천 룰렛", body: "90% 리퍼를 뽑을 것인가, 87.5% 젠야타를 뽑을 것인가! 룰렛을 돌리는 순간 오늘 밤 고정팟 승률이 +15%p 수직 상승합니다.", review: "★★★★★ '룰렛이 리퍼를 가리키자 적 돌격이 나갔습니다' — 관전자", toast: "당첨! 오늘 밤 거북님 추천 픽: 💀 리퍼 (90.0%)" },
   { tag: "AD", text: "🥤 '빠대인데 뭐 어때' vs '이건 진짜 이겼어야 했는데' 토론장", cta: "참여하기", title: "🗣️ 디코 통화방 새벽 1시 명장면 다시듣기", body: "'즐겜하자'고 해놓고 한타 지면 제일 진지해지는 6인 고정팟의 이중성! 오늘 밤도 마이크 볼륨을 높여 보세요.", review: "★★★★★ '이게 빠대 고정팟의 참맛이죠 ㅋㅋ' — 6인 전원", toast: "입장 완료: 이미 '다음 판 빡겜 가자' 선언이 나왔습니다" },
   { tag: "AD", text: "💎 OW2.PS 프리미엄(무료) — 광고 제거 기능은 절대 없습니다", cta: "결제하기", title: "💳 OW2.PS 광고 제거권 (₩999,900)", body: "이 쓸데없이 고퀄리티인 패러디 광고를 영구히 지우고 싶으신가요? 아쉽게도 제작자가 재밌어서 삭제 버튼을 안 만들었습니다.", review: "★★★★★ '광고 보려고 티어표 들어오는 사람 여기 있습니다' — 주정뱅이", toast: "결제 실패: 어차피 공짜 앱이고 광고도 10초마다 계속 바뀝니다 ㅋ" },
-  { tag: "AD", text: "🏆 다음 1,000판 돌파 기념 이벤트! 1,000번째 판 주인공은 누구?", cta: "예약하기", title: "🎉 838판 → 1,000판 카운트다운", body: "앞으로 단 162판! 대망의 1,000번째 판에서는 과연 어떤 영웅 조합과 맵이 나올지 지금부터 예언해 보세요.", review: "★★★★★ '1,000판째도 분명 지브롤터에 안란+키리코일 듯' — AI 분석가", toast: "예약 완료: 엑셀 파일만 주시면 1,000판 데이터도 바로 반영해 드릴게요!" }
+  { tag: "AD", text: "🏆 다음 1,000판 돌파 기념 이벤트! 1,000번째 판 주인공은 누구?", cta: "예약하기", title: `🎉 ${MATCHES.length}판 → 1,000판 카운트다운`, body: `앞으로 단 ${Math.max(0, 1000 - MATCHES.length)}판! 대망의 1,000번째 판에서는 과연 어떤 영웅 조합과 맵이 나올지 지금부터 예언해 보세요.`, review: "★★★★★ '1,000판째도 분명 지브롤터에 안란+키리코일 듯' — AI 분석가", toast: "예약 완료: 엑셀 파일만 주시면 1,000판 데이터도 바로 반영해 드릴게요!" }
 ];
 
 let toastTimer = null;
@@ -1557,20 +1557,20 @@ function getFilteredMatches() {
 }
 
 // ══ 베타-이항 통일안 — 외부 라이브러리 없는 순수 JS 수학 유틸 ══════════
-// μ = 기간 실제 팀 승률, k = 기간 연동(전체 864판 k=50 고정 · 짧은 기간 k = clamp(round(판수×0.1), 10, 50))
+// μ = 기간 실제 팀 승률, k = 기간 연동(전체 기간 k=50 고정 · 짧은 기간 k = clamp(round(판수×0.1), 10, 50))
 // α = kμ + 승, β = k(1−μ) + 패
 // 사후평균 m = α/(α+β), Δ = 100(m−μ)
 // 80% 하한 P = 100·BetaInv(0.20, α, β), μ 초과 확률 q = 100·(1−BetaCDF(μ, α, β))
 // D = P(p1 > p2) = ∫₀¹ f_(a1,b1)(x)·F_(a2,b2)(x) dx (수치 적분)
 const BB_K = 50;
 const BB_K_MIN = 10;
-// 기간(판수) 연동 k — 전체 864판은 기존 k=50 그대로, 기간 필터로 판수가 줄면 k를 판수에 맞춰 줄여(최소 10) 짧은 기간에도 상위 2~3개가 OP로 뜨게.
-// k = clamp(round(판수 × 0.1), 10, 50) → 864판 k=50 · 최근 2시즌 197판 k=20
+// 기간(판수) 연동 k — 전체 기간(500판 이상)은 k=50 그대로, 기간 필터로 판수가 줄면 k를 판수에 맞춰 줄여(최소 10) 짧은 기간에도 상위 2~3개가 OP로 뜨게.
+// k = clamp(round(판수 × 0.1), 10, 50) → 882판 k=50 · 197판 k=20
 function bbKFor(ms) {
   const n = ms.length || 0;
   return Math.min(BB_K, Math.max(BB_K_MIN, Math.round(n * 0.1)));
 }
-const BB_MU_FALLBACK = 0.549769; // 864판 475승 (원장 csv 재계산)
+const BB_MU_FALLBACK = 0.547619; // 882판 483승 (원장 재계산)
 let CUR_MU = BB_MU_FALLBACK; // 배너(k50NoteHtml)와 ? 도움말이 같은 값을 쓰도록 공유
 let CUR_K = BB_K;             // 현재 기간에 적용된 k (k50NoteHtml가 갱신)
 const MASTER_MIN_G = 10;
@@ -1751,7 +1751,7 @@ function k50NoteHtml(ms) {
   const mu = n ? w / n : BB_MU_FALLBACK;
   const k = bbKFor(ms);
   CUR_MU = mu; CUR_K = k;
-  const kWhy = k === BB_K ? "전체 기간 <b>k = 50</b> 고정" : `짧은 기간은 판수에 맞춰 k를 줄여요 (${n}판 × 0.1 → <b>k = ${k}</b> · 최소 10 · 전체 864판은 k = 50 유지)`;
+  const kWhy = k === BB_K ? "전체 기간 <b>k = 50</b> 고정" : `짧은 기간은 판수에 맞춰 k를 줄여요 (${n}판 × 0.1 → <b>k = ${k}</b> · 최소 10 · 전체 ${MATCHES.length}판은 k = 50 유지)`;
   return `
     <div class="k50-note">
       <div class="k50-line">

@@ -821,6 +821,59 @@
   .ps3-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
   .ps3-legend b { font-weight: 800; color: #eef2f7; }
   .ps3-legend .ps3-unk { color: var(--muted); font-weight: 600; }
+
+  /* ── 🧊 마법의 3연승 타이머 · 6시(하단) 고정 앵커 광고 (다크 페이지 위 화이트 반전) ── */
+  body { padding-bottom: calc(var(--psAnchorH, 0px) + 28px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(var(--psAnchorH, 0px) + 20px + env(safe-area-inset-bottom)); }
+  .psad-anchor {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    background: #ffffff; color: #172033;
+    border-top: 1px solid #d5dce8; box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  .psad-in { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr) 246px; min-height: 126px; }
+  .psad-copy { padding: 26px 18px 14px 22px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .psad-brand { font-size: 12.5px; font-weight: 800; color: #2563eb; }
+  .psad-title { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.25; margin: 3px 0 4px; color: #0b1220; text-wrap: balance; }
+  .psad-desc { font-size: 13.5px; color: #475569; margin: 0 0 10px; }
+  .psad-cta { display: inline-block; margin-top: auto; padding: 8px 14px; border: 0; border-radius: 6px; background: #0b1220; color: #ffffff; font-size: 13px; font-weight: 800; text-decoration: none; }
+  .psad-cta:focus-visible, .psad-bar button:focus-visible, .psad-power:focus-visible, .psad-note button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .psad-vis { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; background: #eef3fb; border-left: 1px solid #dbe3ef; padding: 26px 8px 10px; transition: background .4s; }
+  .psad-faces { display: flex; }
+  .psad-faces img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(15,25,45,0.25); margin-left: -7px; background: #dbe3ef; }
+  .psad-faces img:first-child { margin-left: 0; }
+  .psad-lamps { display: flex; gap: 6px; }
+  .psad-lamps i { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; background: #dbe3ef; color: #64748b; font-style: normal; font-weight: 800; font-size: 15px; transition: background .25s, color .25s; }
+  .psad-lamps i.on { background: #2563eb; color: #ffffff; }
+  .psad-power { border: 1px solid #b6c2d4; background: #ffffff; color: #172033; border-radius: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .psad-anchor.off .psad-vis { background: #0b1220; border-left-color: #0b1220; }
+  .psad-anchor.off .psad-lamps { visibility: hidden; }
+  .psad-anchor.off .psad-faces img { opacity: 0.22; }
+  .psad-anchor.off .psad-power { color: #e2e8f0; border-color: #475569; background: transparent; }
+  .psad-bar { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 0 22px; font-size: 11px; font-weight: 700; color: #64748b; }
+  .psad-bar button { border: 0; background: none; width: 30px; height: 28px; padding: 0; font-size: 15px; line-height: 1; color: #475569; cursor: pointer; }
+  .psad-note { position: absolute; z-index: 3; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; text-align: center; font-size: 14.5px; font-weight: 800; background: #ffffff; color: #172033; }
+  .psad-note.on { display: flex; }
+  .psad-note div { display: flex; gap: 8px; }
+  .psad-note button { border: 1px solid #c5ccd6; background: #ffffff; color: #172033; border-radius: 6px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  @media (max-width: 600px) {
+    .psad-in { grid-template-columns: minmax(0,1fr) 122px; min-height: 130px; }
+    .psad-copy { padding: 25px 8px 9px 12px; }
+    .psad-brand { font-size: 11.5px; }
+    .psad-title { font-size: 17px; letter-spacing: -0.4px; }
+    .psad-desc { font-size: 12px; margin-bottom: 8px; }
+    .psad-cta { font-size: 12px; padding: 6px 10px; }
+    .psad-vis { padding: 24px 4px 7px; gap: 6px; }
+    .psad-faces img { width: 22px; height: 22px; margin-left: -6px; }
+    .psad-lamps { gap: 4px; }
+    .psad-lamps i { width: 26px; height: 26px; font-size: 12.5px; }
+    .psad-power { font-size: 11px; padding: 5px 7px; }
+    .psad-bar { padding-left: 12px; }
+    .psad-note { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .psad-vis, .psad-lamps i { transition: none; } }
 </style>
 </head>
 <body>
@@ -855,7 +908,7 @@
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>
     <button class="mode-tab" data-m="memberHero" onclick="setViewTab('memberHero')">👤 멤버×영웅 티어</button>
     <button class="mode-tab" data-m="masters" onclick="setViewTab('masters')">👑 영웅별 장인</button>
-    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">📊 심화 데이터</button>
+    <button class="mode-tab" data-m="stats" onclick="setViewTab('stats')">🧪 세이버</button>
   </div>
   <div class="filter-bar" id="tierFilterBar">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
@@ -883,6 +936,23 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<aside class="psad-anchor" id="psAnchorAd" data-why="방금 3연승을 하셨기 때문입니다." aria-label="패러디 광고: 마법의 3연승 타이머">
+  <div class="psad-in">
+    <div class="psad-copy">
+      <span class="psad-brand">마법의 3연승 타이머</span>
+      <strong class="psad-title">3연승 하면 PC가 저절로 꺼집니다</strong>
+      <p class="psad-desc">“한 판만 더”를 막아 주는 단 하나의 제품</p>
+      <a class="psad-cta" href="https://jjubem.github.io/ow2-archive/namuwiki.html">하나 들여놓기</a>
+    </div>
+    <div class="psad-vis" aria-live="polite">
+      <div class="psad-faces"><img src="img/players/jujeong.webp" alt="주정 초상화" width="30" height="30"><img src="img/players/namgeuk.webp" alt="남극 초상화" width="30" height="30"><img src="img/players/yeoni.webp" alt="여니 초상화" width="30" height="30"><img src="img/players/geobuk.webp" alt="거북 초상화" width="30" height="30"></div>
+      <div class="psad-lamps" aria-hidden="true"><i>승</i><i>승</i><i>승</i></div>
+      <button class="psad-power" type="button">눌러서 체험하기</button>
+    </div>
+  </div>
+  <div class="psad-bar"><span>광고 · 팬 페이지 패러디</span><span><button type="button" class="psad-why" aria-label="이 광고가 표시되는 이유">ⓘ</button><button type="button" class="psad-x" aria-label="광고 닫기">✕</button></span></div>
+  <div class="psad-note" role="status"></div>
+</aside>
 <div class="q-pop" id="qPop" role="dialog" aria-hidden="true">
   <button type="button" class="q-x" aria-label="닫기">×</button>
   <div class="q-title" id="qPopTitle"></div>
@@ -1132,11 +1202,10 @@ window.setMasterStatus = function(s){
   else masterStatusFilter = s;
   hideQPop(); render();
 };
-window.setDeepTab = function(t){ deepTab = (t === "saber") ? "saber" : (t === "stats") ? "stats" : "cards"; hideQPop(); render(); };
+// 2026-12-28: 심화 데이터 3단 스위치(요약·카드 / 상세 스탯 / 세이버 v2) 제거 — 4번째 탭은 🧪 세이버 단독 탭
 window.setStRate = function(r){ stRate = r === "game" ? "game" : "ten"; hideQPop(); render(); };
 
 let viewTab = "hero";
-let deepTab = "cards";          // 심화 데이터 3단 스위치: "cards"(📋 요약·카드) | "stats"(📈 상세 스탯) | "saber"(🧪 세이버 v2)
 let masterStatusFilter = "전체";  // 영웅별 장인 상태 배지 필터
 let fRole = "전체";
 let fSeason = "all";
@@ -2168,9 +2237,9 @@ function statsLabel(){
   return parts.join(" · ") || (STATS_META.label || "스탯");
 }
 (function syncStatsTabLabel(){
-  // 4번째 탭 이름은 '📊 심화 데이터' 하나로 고정 — 안에 [📋 요약·카드] / [📈 상세 스탯] / [🧪 세이버 v2] 3단 스위치
+  // 4번째 탭은 🧪 세이버 단독 탭 (요약·카드 / 상세 스탯은 주정GG로 이사)
   const btn = document.querySelector('#modeTabs .mode-tab[data-m="stats"]');
-  if (btn) btn.textContent = "📊 심화 데이터";
+  if (btn) btn.textContent = "🧪 세이버";
 })();
 const STAT_CMP = [
   { key: "k", label: "처치", digits: 1, higher: true },
@@ -3307,16 +3376,8 @@ function renderPsDetailView(){
 }
 
 function renderDeepView(){
-  const sw = `
-    <div class="deep-switch three" role="tablist" aria-label="심화 데이터 선택">
-      <button type="button" class="deep-sw-btn${deepTab === "cards" ? " active" : ""}" role="tab" aria-selected="${deepTab === "cards"}" onclick="setDeepTab('cards')">📋 요약·카드</button>
-      <button type="button" class="deep-sw-btn${deepTab === "stats" ? " active" : ""}" role="tab" aria-selected="${deepTab === "stats"}" onclick="setDeepTab('stats')">📈 상세 스탯</button>
-      <button type="button" class="deep-sw-btn${deepTab === "saber" ? " active" : ""}" role="tab" aria-selected="${deepTab === "saber"}" onclick="setDeepTab('saber')">🧪 세이버 v2</button>
-    </div>`;
-  if (deepTab === "saber") return sw + renderSaberView();
-  if (deepTab === "stats") return sw + renderPsDetailView();
-  if (!DEEP_V3) return sw + `<div class="panel"><div class="panel-head"><h2>📊 심화 데이터</h2></div><div class="stat-note" style="padding:14px">deep_v3.js 데이터를 읽지 못했어.</div></div>`;
-  return sw + renderDeepCardsView();
+  // 🧪 세이버 단독 탭 — 3단 스위치 없이 saber.js 4카드(영웅 체급 순위 · 비대칭 WAA/100 · 멤버×영웅 TOP/BOTTOM 3)만 바로 표시
+  return renderSaberView();
 }
 
 function setSort(k) {
@@ -3337,10 +3398,7 @@ function render() {
   const sBox = document.getElementById("searchBox");
   if (sBox) sBox.style.display = hideFilter ? "none" : "";
   if (isStats) {
-    document.getElementById("topSub").textContent = deepTab === "saber"
-      ? "세이버메트릭스 v2 · 858판"
-      : deepTab === "stats" ? "3안 순수 모양 5각 · 5v5 분당 526판 · 5축 평균 = 0"
-      : `${PSC ? PSC.sets.ledger : 864}판 원장 승률 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판`;
+    document.getElementById("topSub").textContent = "세이버메트릭스 v2 · 858판";
     document.getElementById("mainView").innerHTML = renderDeepView();
     return;
   }
@@ -3703,6 +3761,47 @@ window.ow2RefreshFromServer = function(){ ow2SetMsg("서버 확인 중..."); ow2
 
 ow2ApplyAdminUI();
 setTimeout(function(){ ow2Pull(false); }, 450);
+
+// ── 🧊 마법의 3연승 타이머 · 6시(하단) 고정 앵커 광고 ──
+(function initPsAnchorAd(){
+  const ad = document.getElementById("psAnchorAd");
+  if (!ad) return;
+  const root = document.documentElement;
+  const power = ad.querySelector(".psad-power");
+  const lamps = [...ad.querySelectorAll(".psad-lamps i")];
+  const note = ad.querySelector(".psad-note");
+  let timers = [];
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  const syncH = () => { root.style.setProperty("--psAnchorH", ad.isConnected ? Math.ceil(ad.getBoundingClientRect().height) + "px" : "0px"); };
+  if (window.ResizeObserver) new ResizeObserver(syncH).observe(ad);
+  window.addEventListener("resize", syncH);
+  syncH();
+
+  power.addEventListener("click", () => {
+    if (ad.classList.contains("off")) {
+      ad.classList.remove("off");
+      lamps.forEach(x => x.classList.remove("on"));
+      power.textContent = "눌러서 체험하기";
+      return;
+    }
+    clearTimers();
+    power.disabled = true;
+    lamps.forEach((x, i) => timers.push(setTimeout(() => x.classList.add("on"), 450 * (i + 1))));
+    timers.push(setTimeout(() => { ad.classList.add("off"); power.textContent = "여기까지."; power.disabled = false; }, 2200));
+  });
+
+  const hideNote = () => note.classList.remove("on");
+  const showNote = (text, btns) => {
+    note.textContent = "";
+    const sp = document.createElement("span"); sp.textContent = text;
+    const row = document.createElement("div");
+    btns.forEach(([label, fn]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", fn); row.appendChild(b); });
+    note.append(sp, row);
+    note.classList.add("on");
+  };
+  ad.querySelector(".psad-why").addEventListener("click", () => showNote("이 광고가 표시되는 이유: " + ad.dataset.why, [["돌아가기", hideNote]]));
+  ad.querySelector(".psad-x").addEventListener("click", () => showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { clearTimers(); ad.remove(); syncH(); }], ["계속 보기", hideNote]]));
+})();
 
 render();
 </script>

@@ -298,6 +298,107 @@
   .ps3-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
   .ps3-legend b { font-weight: 800; color: var(--text); }
   .ps3-legend .ps3-unk { color: var(--muted); font-weight: 600; }
+
+  /* ── 📣 멤버별 맞춤 패러디 광고 (라이트 페이지 위 다크 블루 반전) ── */
+  .ggad { position: relative; margin: 12px 0 4px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; line-height: 1.4; box-shadow: 0 10px 24px rgba(15,30,70,0.20); word-break: keep-all; overflow-wrap: anywhere; }
+  .ggad-in { display: grid; grid-template-columns: minmax(0,1fr) 232px; min-height: 164px; }
+  .ggad-copy { padding: 30px 18px 16px 20px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .ggad-brand { font-size: 12.5px; font-weight: 800; color: var(--gg-accent, #ffcf4a); }
+  .ggad-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.25; margin: 3px 0 5px; color: #ffffff; text-wrap: balance; }
+  .ggad-desc { font-size: 13.5px; color: #c1d0ef; margin: 0 0 12px; }
+  .ggad-desc small { font-size: 11.5px; color: #93a7ce; }
+  .ggad-cta { display: inline-block; margin-top: auto; padding: 9px 16px; border: 0; border-radius: 6px; font-size: 14px; font-weight: 800; text-decoration: none; background: var(--gg-accent, #ffcf4a); color: #0c1733; cursor: pointer; }
+  .ggad-cta:focus-visible, .ggad-bar button:focus-visible, .ggad-note button:focus-visible, .ggad-power:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; }
+  .ggad-steps { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 12.5px; font-weight: 800; color: #8fe0a3; }
+  .ggad-steps li + li::before { content: "→"; margin-right: 6px; color: #6a80a8; font-weight: 400; }
+  .ggad-vis { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .ggad-bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 0 20px; font-size: 11px; font-weight: 700; color: #93a7ce; pointer-events: none; }
+  .ggad-bar span { pointer-events: auto; }
+  .ggad-bar button { border: 0; background: none; width: 30px; height: 28px; padding: 0; font-size: 15px; line-height: 1; color: #c1d0ef; cursor: pointer; }
+  .ggad-note { position: absolute; z-index: 4; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; text-align: center; font-size: 15px; font-weight: 800; background: #0c1733; color: #f1f5ff; }
+  .ggad-note.on { display: flex; }
+  .ggad-note div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .ggad-note button { border: 1px solid #4d6699; background: #16264f; color: #f1f5ff; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .ggad-face { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; border: 2px solid rgba(255,255,255,0.8); background: #24365f; flex: 0 0 auto; }
+  .ggad-faces { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .ggad-hero { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid rgba(255,255,255,0.85); background: #24365f; }
+  .ggad-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+  /* 1 안경원 */
+  .ggad.eye { --gg-accent: #ffd166; }
+  .gg-eyevis { background: #091127; }
+  .gg-eyevis .chart { font-size: 11px; padding: 16px 0 0; text-align: center; font-weight: 800; line-height: 1.12; color: #f3efe4; }
+  .gg-eyevis .chart i { display: block; font-style: normal; }
+  .gg-eyevis .hp { width: 84px; height: 13px; margin: 9px auto 0; border: 2px solid #f3efe4; background: linear-gradient(90deg, #e2554c 50%, #16264f 50%); }
+  .gg-eyevis .ggad-face { position: absolute; left: 8px; bottom: 8px; width: 36px; height: 36px; }
+  /* 2 자추 */
+  .ggad.star { --gg-accent: #ffcf4a; }
+  .star .ggad-vis::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,16,40,0.62) 0%, rgba(8,16,40,0.05) 38%, rgba(8,16,40,0.55) 100%); pointer-events: none; }
+  .ggad-slip { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; margin: 0; padding: 8px 11px; background: #ffffff; color: #16264f; font-size: 12.5px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; border-radius: 5px; }
+  .ggad-slip dt { color: #5a6788; font-weight: 700; }
+  .ggad-slip dd { margin: 0; font-weight: 800; text-align: right; }
+  /* 3 학원 */
+  .ggad.cram { --gg-accent: #ffdf1f; }
+  .ggad.cram .ggad-title { color: #ffdf1f; font-size: 24px; letter-spacing: -0.8px; }
+  .ggad.cram .ggad-cta { background: #d3211b; color: #ffffff; }
+  .gg-cramvis { background: #c21d1b; color: #ffffff; flex-direction: column; gap: 3px; text-align: center; padding: 26px 10px 10px; }
+  .gg-cramvis .ggad-faces { margin-bottom: 3px; }
+  .gg-cramvis .ggad-face { width: 34px; height: 34px; }
+  .gg-cramvis .ggad-hero { width: 44px; height: 44px; }
+  .gg-cramvis .big { font-size: 42px; font-weight: 900; line-height: 1.02; letter-spacing: -2.5px; }
+  .gg-cramvis span { font-size: 13px; font-weight: 800; }
+  .gg-cramvis small { font-size: 11px; color: #ffd6d3; }
+  /* 4 도시락 */
+  .ggad.lunch { --gg-accent: #5ec46c; }
+  .ggad.lunch .ggad-cta { background: #1f8a4c; color: #ffffff; }
+  .ggad.lunch .ggad-steps { color: #8fe0a3; }
+  .gg-lunchvis, .gg-digvis { background: linear-gradient(160deg, #0e1a38, #14264f); flex-direction: column; gap: 5px; padding: 24px 8px 8px; }
+  .gg-illus { background: #dff1dc; border-radius: 12px; padding: 4px 8px; display: grid; place-items: center; max-width: 100%; }
+  .gg-illus svg { display: block; width: 148px; height: auto; }
+  /* 5 굴착기 */
+  .ggad.dig { --gg-accent: #ffb21c; }
+  .ggad.dig .ggad-cta { background: #ffb21c; color: #231a08; }
+  .gg-digbox { background: #bfe3f2; border-radius: 12px; overflow: hidden; padding: 0; }
+  .gg-digbox svg { display: block; width: 142px; height: auto; }
+  /* 6 용역 */
+  .ggad.evict { --gg-accent: #b79cf0; }
+  .ggad.evict .ggad-cta { background: #7c5cc4; color: #ffffff; }
+  .gg-evictvis { background: linear-gradient(160deg, #101c3c, #1a2450); flex-direction: column; gap: 8px; padding: 24px 8px 10px; }
+  .ggad-notice { width: 150px; padding: 12px 8px 11px; background: #ffffff; color: #1f1f22; text-align: center; transform: rotate(-3deg); border-top: 6px solid #7c5cc4; border-radius: 2px; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+  .ggad-notice b { display: block; font-size: 18px; font-weight: 900; letter-spacing: -0.5px; }
+  .ggad-notice span { display: block; font-size: 11.5px; margin-top: 2px; color: #4a4f5c; font-weight: 600; }
+  .ggad-doors { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+  .ggad-doors i { width: 25px; height: 33px; display: grid; place-items: center; background: #e9e4f1; border: 1.5px solid #7c5cc4; color: #c22f2f; font-style: normal; font-weight: 900; font-size: 17px; }
+  @media (max-width: 600px) {
+    .ggad-in { grid-template-columns: minmax(0,1fr) 122px; min-height: 158px; }
+    .ggad-copy { padding: 28px 8px 12px 13px; }
+    .ggad-brand { font-size: 11px; }
+    .ggad-title { font-size: 16.5px; letter-spacing: -0.3px; }
+    .ggad-desc { font-size: 12px; }
+    .ggad-desc small { font-size: 10.5px; }
+    .ggad-cta { font-size: 12.5px; padding: 8px 11px; }
+    .ggad-steps { font-size: 11px; gap: 3px 4px; }
+    .ggad-steps li + li::before { margin-right: 4px; }
+    .ggad-bar { padding-left: 13px; font-size: 10.5px; }
+    .ggad-note { font-size: 13px; padding: 12px; gap: 9px; }
+    .ggad-note button { font-size: 12px; padding: 6px 10px; }
+    .ggad-face { width: 26px; height: 26px; }
+    .ggad-hero { width: 40px; height: 40px; }
+    .gg-eyevis .chart { font-size: 8.5px; }
+    .gg-eyevis .hp { width: 60px; height: 11px; }
+    .gg-eyevis .ggad-face { width: 28px; height: 28px; left: 6px; bottom: 6px; }
+    .ggad.cram .ggad-title { font-size: 18px; letter-spacing: -0.5px; }
+    .gg-cramvis .big { font-size: 28px; letter-spacing: -1.8px; }
+    .gg-cramvis span { font-size: 11px; }
+    .gg-cramvis small { font-size: 9.5px; }
+    .gg-illus svg { width: 100px; }
+    .gg-digbox svg { width: 104px; }
+    .ggad-notice { width: 108px; padding: 9px 5px 8px; }
+    .ggad-notice b { font-size: 14.5px; }
+    .ggad-notice span { font-size: 10px; }
+    .ggad-doors { gap: 3px; margin-top: 6px; }
+    .ggad-doors i { width: 18px; height: 25px; font-size: 13px; }
+    .ggad-slip { left: 5px; right: 5px; bottom: 5px; padding: 6px 7px; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -817,12 +918,82 @@ function mercView(){
 const VIEW = { recent: recentView, hero: heroView, style: styleView };
 const RVIEW = { recent: randomView, hero: heroView, merc: mercView };
 const viewsOf = () => state.mem === RANDOM ? RVIEW : VIEW;
+
+/* ── 📣 멤버별 맞춤 패러디 광고 (한 화면에 1개 · 랜덤·용병 화면엔 없음) ── */
+const MEMBER_ADS = {
+  "주정": {
+    cls: "eye", name: "피반이하 안경원",
+    why: "최근 “피반 이하”를 일곱 번 외치셨기 때문입니다.",
+    brand: "피반이하 안경원", title: "상대 피가 반으로 보이십니까?",
+    desc: "정상입니다. 시력이 아주 좋으시네요.",
+    cta: "무료 시력 검사", href: "https://jjubem.github.io/ow2-archive/opgg.html#주정",
+    vis: `<div class="chart" aria-hidden="true"><i style="font-size:4em">피</i><i style="font-size:2.5em">반 이</i><i style="font-size:1.5em">하 피 반</i><i style="font-size:.9em">이 하 피 반 이 하</i><div class="hp"></div></div><img class="ggad-face" src="img/players/jujeong.webp" alt="주정 초상화" width="36" height="36">`
+  },
+  "남극": {
+    cls: "star", name: "자추 엔터테인먼트",
+    why: "본인이 본인을 추천했기 때문입니다.",
+    brand: "자추 엔터테인먼트", title: "추천해 줄 사람이 없다고요? 본인이 있잖아요.",
+    desc: "“아 이거 나 자추해야겠다. 너무 잘했다.”",
+    cta: "나를 추천하기", href: "https://jjubem.github.io/ow2-archive/opgg.html#남극",
+    vis: `<img class="ggad-photo" src="img/players/namgeuk.webp" alt="남극 초상화"><dl class="ggad-slip"><dt>추천인</dt><dd>남극 (본인)</dd></dl>`
+  },
+  "여니": {
+    cls: "cram", name: "안란 대처 학원",
+    why: "상대 팀에 안란이 있었기 때문입니다.",
+    brand: "안란 대처 전문학원 · 여니 원장 직강", title: "안란은 안란으로 대처해야 돼",
+    desc: "왕의 길 특강: 2초에 3명 마무리",
+    cta: "수강 신청", href: "https://jjubem.github.io/ow2-archive/opgg.html#여니",
+    vis: `<div class="ggad-faces"><img class="ggad-face" src="img/players/yeoni.webp" alt="여니 초상화" width="34" height="34"><img class="ggad-hero" src="${HERO_IMG["안란"]}" alt="안란 영웅 초상화" width="44" height="44"></div><span>12월 27일 실적</span><b class="big">2전 2승</b><small>※ 남극 수강생은 이견이 있음</small>`
+  },
+  "거북": {
+    cls: "lunch", name: "거북이 도시락",
+    why: "점심 메뉴를 아직 못 정하셨기 때문입니다.",
+    brand: "거북이 도시락", title: "식기 전에 이겨드립니다",
+    desc: "“안 돼요, 포기할 수 없어.” 밥도, 게임도.",
+    steps: ["조리 완료", "12처치", "0데스 도착"],
+    cta: "주문하기", href: "https://jjubem.github.io/ow2-archive/opgg.html#거북",
+    vis: `<div class="ggad-faces"><img class="ggad-face" src="img/players/geobuk.webp" alt="거북 초상화" width="32" height="32"><img class="ggad-face" src="${HERO_IMG["토르비욘"]}" alt="토르비욘 영웅 초상화" width="32" height="32"></div><div class="gg-illus"><svg viewBox="0 0 190 130" aria-hidden="true"><path d="M62 24q8-9 0-18M95 24q8-9 0-18M128 24q8-9 0-18" fill="none" stroke="#7fae8a" stroke-width="4" stroke-linecap="round"/><rect x="8" y="32" width="174" height="92" rx="13" fill="#1d2b22"/><rect x="16" y="40" width="82" height="76" rx="7" fill="#fff"/><rect x="104" y="40" width="70" height="40" rx="7" fill="#b8371f"/><rect x="104" y="86" width="32" height="30" rx="6" fill="#ffd25e"/><rect x="142" y="86" width="32" height="30" rx="6" fill="#5ec46c"/><path d="M112 66q10-18 20-6t20-6q9-2 14 8M112 74q14-9 26-2t28-3" fill="none" stroke="#ef8a5b" stroke-width="6" stroke-linecap="round"/><ellipse cx="57" cy="80" rx="22" ry="17" fill="#5ec46c"/><circle cx="57" cy="57" r="8" fill="#8fd99a"/><circle cx="54" cy="55" r="1.6" fill="#1d2b22"/><circle cx="60" cy="55" r="1.6" fill="#1d2b22"/><path d="M57 65v30M41 74l32 12M73 74L41 86" stroke="#2f8f46" stroke-width="2.5"/><g fill="#8fd99a"><circle cx="35" cy="70" r="5"/><circle cx="79" cy="70" r="5"/><circle cx="38" cy="95" r="5"/><circle cx="76" cy="95" r="5"/></g></svg></div>`
+  },
+  "정성": {
+    cls: "dig", name: "정성 굴착기",
+    why: "발밑에서 진동이 감지되었기 때문입니다.",
+    brand: "정성 굴착기 · 벤처 전문 시공", title: "땅 파는 일은 정성에게 맡기세요",
+    desc: "시공 52건 중 37건 성공, 승률 71.2%<br><small>벤처 858판 기록 기준</small>",
+    cta: "굴착 문의", href: "https://jjubem.github.io/ow2-archive/opgg.html#정성",
+    vis: `<div class="ggad-faces"><img class="ggad-hero" src="${HERO_IMG["벤처"]}" alt="벤처 영웅 초상화" width="52" height="52"></div><div class="gg-illus gg-digbox"><svg viewBox="0 0 230 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="230" height="200" fill="#bfe3f2"/><path d="M0 72h230v128H0z" fill="#8a5a34"/><path d="M0 72h230v9H0z" fill="#5f9a45"/><path d="M0 134h230v66H0z" fill="#6d4426"/><path d="M30 72v52q0 34 36 34h54" fill="none" stroke="#3b2413" stroke-width="38"/><g fill="#a87447"><circle cx="86" cy="98" r="6"/><circle cx="170" cy="104" r="8"/><circle cx="204" cy="126" r="5"/><circle cx="118" cy="118" r="4"/></g><g transform="translate(-20 0)"><rect x="92" y="143" width="34" height="30" rx="5" fill="#ffb21c"/><rect x="99" y="149" width="13" height="10" rx="2" fill="#23272e"/><rect x="126" y="147" width="9" height="22" fill="#23272e"/><path d="M135 143l40 15-40 15z" fill="#d8dee6"/><path d="M145 147l-4 23M156 151l-4 15" stroke="#7d8794" stroke-width="3"/></g><g fill="#e8c79c" transform="translate(-22 0)"><circle cx="184" cy="146" r="4"/><circle cx="191" cy="160" r="5"/><circle cx="182" cy="172" r="3"/></g><path d="M8 72q22-22 44 0z" fill="#a87447"/></svg></div>`
+  },
+  "바움": {
+    cls: "evict", name: "라마트라 용역",
+    why: "왕의 길에 아직 안 나가신 분이 계시기 때문입니다.",
+    brand: "라마트라 용역 · 왕의 길 전문", title: "6초에 4명 강제 퇴거 완료",
+    desc: "시공 2건, 2건 모두 승리에 팟지까지",
+    cta: "무료 방문 견적", href: "https://jjubem.github.io/ow2-archive/opgg.html#바움",
+    vis: `<div class="ggad-faces"><img class="ggad-hero" src="${HERO_IMG["라마트라"]}" alt="라마트라 영웅 초상화" width="52" height="52"></div><div class="ggad-notice" aria-hidden="true"><b>퇴거 안내문</b><span>왕의 길 거점 일대</span><div class="ggad-doors"><i>✕</i><i>✕</i><i>✕</i><i>✕</i></div></div>`
+  }
+};
+function memberAd(m){
+  const a = MEMBER_ADS[m]; if (!a) return "";
+  return `<aside class="ggad ${a.cls}" data-ggad-ad data-why="${esc(a.why)}" aria-label="패러디 광고: ${esc(a.name)}">
+  <div class="ggad-in">
+    <div class="ggad-copy">
+      <span class="ggad-brand">${a.brand}</span>
+      <strong class="ggad-title">${a.title}</strong>
+      <p class="ggad-desc">${a.desc}</p>
+      ${a.steps ? `<ol class="ggad-steps">${a.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : ""}
+      <a class="ggad-cta" href="${a.href}">${a.cta}</a>
+    </div>
+    <div class="ggad-vis gg-${a.cls}vis">${a.vis}</div>
+  </div>
+  <div class="ggad-bar"><span>광고 · 팬 페이지 패러디</span><span><button type="button" data-ggad-why aria-label="이 광고가 표시되는 이유">ⓘ</button><button type="button" data-ggad-x aria-label="광고 닫기">✕</button></span></div>
+  <div class="ggad-note" role="status"></div>
+</aside>`;
+}
 function renderTab(){ $("#tab").innerHTML = viewsOf()[state.tab](); }
 function render(){
   $("#chips").innerHTML = chipsHtml();
   if (!CARRY) { $("#main").innerHTML = `<p class="err">전적 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
   const isR = state.mem === RANDOM, tabs = isR ? RTABS : TABS;
-  $("#main").innerHTML = `<div style="--mc:${isR ? RCOLOR : COLORS[state.mem]}">${profile()}
+  $("#main").innerHTML = `<div style="--mc:${isR ? RCOLOR : COLORS[state.mem]}">${profile()}${isR ? "" : memberAd(state.mem)}
     <div class="tabs" role="tablist" aria-label="전적 보기">${tabs.map(([k, t]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="tab" aria-selected="${k === state.tab}">${t}</button>`).join("")}</div>
     <div id="tab" role="tabpanel" aria-labelledby="t-${state.tab}"></div></div>${helpHtml()}`;
   renderTab();
@@ -892,6 +1063,23 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#hf").focus({ preventScroll: true }); } });
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
+
+/* 패러디 광고 ⓘ 이유 보기 / ✕ 닫기 확인 (“안 돼요, 포기할 수 없어.”) */
+document.addEventListener("click", ev => {
+  const ad = ev.target.closest(".ggad"); if (!ad) return;
+  const note = ad.querySelector(".ggad-note"); if (!note) return;
+  const hideNote = () => note.classList.remove("on");
+  const showNote = (text, btns) => {
+    note.textContent = "";
+    const sp = document.createElement("span"); sp.textContent = text;
+    const row = document.createElement("div");
+    btns.forEach(([label, fn]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", fn); row.appendChild(b); });
+    note.append(sp, row);
+    note.classList.add("on");
+  };
+  if (ev.target.closest("[data-ggad-why]")) showNote("이 광고가 표시되는 이유: " + ad.dataset.why, [["돌아가기", hideNote]]);
+  else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => ad.remove()], ["계속 보기", hideNote]]);
+});
 route();
 </script>
 </body>

@@ -431,7 +431,10 @@
   .p-aw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .p-aw .aw { font-size: 10.5px; padding: 1px 7px; }
   /* ── 📣 슬림 띠형 인피드 광고 ── */
-  .ggad-slim { display: flex; align-items: center; gap: 6px; height: 30px; margin: 6px 0; padding: 0 9px; border-radius: 8px; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .ggad-slim { display: flex; align-items: center; gap: 6px; height: 36px; margin: 6px 0; padding: 0 9px 0 7px; border-radius: 8px; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .ggad-slim .s-ava { position: relative; flex: 0 0 auto; width: 24px; height: 24px; }
+  .ggad-slim .s-ava img { display: block; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; background: #24365f; border: 1.5px solid rgba(255,255,255,0.85); }
+  .ggad-slim .s-ava i { position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; display: grid; place-items: center; font-style: normal; font-size: 11.5px; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.6)); }
   .ggad-slim .s-tag { flex: 0 0 auto; font-size: 9px; font-weight: 900; color: #ffcf4a; border: 1px solid #ffcf4a; border-radius: 4px; padding: 0 4px; line-height: 1.5; }
   .ggad-slim .s-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #c1d0ef; }
   .ggad-slim .s-cta { flex: 0 0 auto; color: #ffcf4a; font-weight: 800; font-size: 11px; }
@@ -1035,7 +1038,7 @@ function memberAd(m){
 const adClosed = new Set();   // 닫은 광고(멤버 키) — 세션 동안 제외
 const adState = { mem: null, cur: null, timer: null, hover: false, off: false, io: null };
 const adSlotHtml = () => (adState.mem && adState.mem !== RANDOM && adState.cur && !adClosed.has(adState.cur)) ? memberAd(adState.cur) : "";
-const SLIM_AD_HTML = `<div class="ggad-slim" data-infeed-ad aria-label="패러디 광고: 여니 안란 대처 학원"><span class="s-tag">AD</span><span class="s-txt">여니 안란 대처 학원 — “안란은 안란으로 대처해야 돼” · 왕의 길 2초 3명 특강</span><span class="s-cta">수강 신청 →</span></div>`;
+const SLIM_AD_HTML = `<div class="ggad-slim" data-infeed-ad aria-label="패러디 광고: 여니 안란 대처 학원"><span class="s-ava" aria-hidden="true"><img src="img/players/yeoni.webp" alt="" width="24" height="24" decoding="async"><i>🎤</i></span><span class="s-tag">AD</span><span class="s-txt">여니 안란 대처 학원 — “안란은 안란으로 대처해야 돼” · 왕의 길 2초 3명 특강</span><span class="s-cta">수강 신청 →</span></div>`;
 function pickNextAd(){
   const pool = MEMBERS.filter(k => k !== adState.mem && !adClosed.has(k));
   if (!pool.length) return null;

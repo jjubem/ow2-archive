@@ -1555,15 +1555,23 @@ function getFilteredMatches() {
   });
 }
 
-// ══ k=50 베타-이항 통일안 — 외부 라이브러리 없는 순수 JS 수학 유틸 ══════════
-// μ = 기간 실제 팀 승률, k = 50 고정
-// α = 50μ + 승, β = 50(1−μ) + 패
+// ══ 베타-이항 통일안 — 외부 라이브러리 없는 순수 JS 수학 유틸 ══════════
+// μ = 기간 실제 팀 승률, k = 기간 연동(전체 864판 k=50 고정 · 짧은 기간 k = clamp(round(판수×0.1), 10, 50))
+// α = kμ + 승, β = k(1−μ) + 패
 // 사후평균 m = α/(α+β), Δ = 100(m−μ)
 // 80% 하한 P = 100·BetaInv(0.20, α, β), μ 초과 확률 q = 100·(1−BetaCDF(μ, α, β))
 // D = P(p1 > p2) = ∫₀¹ f_(a1,b1)(x)·F_(a2,b2)(x) dx (수치 적분)
 const BB_K = 50;
+const BB_K_MIN = 10;
+// 기간(판수) 연동 k — 전체 864판은 기존 k=50 그대로, 기간 필터로 판수가 줄면 k를 판수에 맞춰 줄여(최소 10) 짧은 기간에도 상위 2~3개가 OP로 뜨게.
+// k = clamp(round(판수 × 0.1), 10, 50) → 864판 k=50 · 최근 2시즌 197판 k=20
+function bbKFor(ms) {
+  const n = ms.length || 0;
+  return Math.min(BB_K, Math.max(BB_K_MIN, Math.round(n * 0.1)));
+}
 const BB_MU_FALLBACK = 0.549769; // 864판 475승 (원장 csv 재계산)
 let CUR_MU = BB_MU_FALLBACK; // 배너(k50NoteHtml)와 ? 도움말이 같은 값을 쓰도록 공유
+let CUR_K = BB_K;             // 현재 기간에 적용된 k (k50NoteHtml가 갱신)
 const MASTER_MIN_G = 10;
 const DORMANT_GAP = 250;
 const D_BUFFER_LOW = 57.0;   // 완충 구간 하한(%)
@@ -1656,9 +1664,10 @@ function periodTeamWinRate(ms) {
   return ms.filter(m => m.w).length / n;
 }
 
-function bbStats(g, w, mu) {
-  const a = BB_K * mu + w;
-  const b = BB_K * (1 - mu) + (g - w);
+function bbStats(g, w, mu, k) {
+  if (k == null) k = BB_K;
+  const a = k * mu + w;
+  const b = k * (1 - mu) + (g - w);
   const m = a / (a + b);
   return {
     g, w, a, b,
@@ -1701,6 +1710,7 @@ function deltaCls(d) {
 
 function buildHeroTable(ms) {
   const mu = periodTeamWinRate(ms);
+  const k = bbKFor(ms);
   const totalGames = ms.length || 1;
   const map = {};
   for (const m of ms) {
@@ -1716,8 +1726,8 @@ function buildHeroTable(ms) {
   }
 
   let rows = Object.values(map).map(x => {
-    const st = bbStats(x.g, x.w, mu);
-    return { ...x, ...st, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
+    const st = bbStats(x.g, x.w, mu, k);
+    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
   });
   if (!rows.length) return [];
 
@@ -1738,16 +1748,18 @@ function buildHeroTable(ms) {
 function k50NoteHtml(ms) {
   const n = ms.length, w = ms.filter(m => m.w).length;
   const mu = n ? w / n : BB_MU_FALLBACK;
-  CUR_MU = mu;
+  const k = bbKFor(ms);
+  CUR_MU = mu; CUR_K = k;
+  const kWhy = k === BB_K ? "전체 기간 <b>k = 50</b> 고정" : `짧은 기간은 판수에 맞춰 k를 줄여요 (${n}판 × 0.1 → <b>k = ${k}</b> · 최소 10 · 전체 864판은 k = 50 유지)`;
   return `
     <div class="k50-note">
       <div class="k50-line">
-        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요. 점수 <b>100.0</b> = 팀 평균.</span>
+        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요. 점수 <b>100.0</b> = 팀 평균 · <b>현재 적용 k = ${k}</b> (${n}판).</span>
         <button type="button" class="k50-toggle" onclick="toggleCalc()" aria-expanded="${calcOpen ? "true" : "false"}">티어 기준·계산법 ${calcOpen ? "▴" : "▾"}</button>
       </div>
       ${calcOpen ? `<div class="k50-more">
-        <b>k=50 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>k = 50</b> 고정<br>
-        <span class="k50-formula">α = 50μ + 승 · β = 50(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
+        <b>k = ${k} 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>${kWhy}</b> · <b>현재 적용 k = ${k}</b><br>
+        <span class="k50-formula">α = ${k}μ + 승 · β = ${k}(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
         <div class="k50-cuts">
           <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0</span>
           <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0</span>
@@ -1763,6 +1775,7 @@ function k50NoteHtml(ms) {
 function renderHeroDetail(heroName, ms, tableRows) {
   const row = tableRows.find(r => r.hero === heroName) || { hero: heroName, role: HERO_ROLE[heroName] || "기타", g: 0, w: 0, wr: 0, pr: 0, a: 0, b: 0, m: 0, delta: 0, P: 0, q: 0, tier: "5" };
   const mu = periodTeamWinRate(ms);
+  const k = bbKFor(ms);
   const heroMatches = ms.filter(m => {
     if (!m.p) return false;
     if (fMember !== "all") return resolveHeroName(m.p[fMember]) === heroName;
@@ -1836,7 +1849,7 @@ function renderHeroDetail(heroName, ms, tableRows) {
         <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
-      <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
+      <div class="stat-note" style="margin-top:8px">k=${k} 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = ${k}μ + ${row.w} = ${row.a.toFixed(2)} · β = ${k}(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
 
     <div class="grid-2">
@@ -1863,6 +1876,7 @@ function renderHeroDetail(heroName, ms, tableRows) {
 
 function buildMemberHeroTable(ms) {
   const mu = periodTeamWinRate(ms);
+  const k = bbKFor(ms);
   const totalGames = ms.length || 1;
   const map = {};
   for (const m of ms) {
@@ -1879,8 +1893,8 @@ function buildMemberHeroTable(ms) {
   }
 
   let rows = Object.values(map).map(x => {
-    const st = bbStats(x.g, x.w, mu);
-    return { ...x, ...st, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
+    const st = bbStats(x.g, x.w, mu, k);
+    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
   });
   if (!rows.length) return [];
 
@@ -1902,6 +1916,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
   const row = mhRows.find(r => r.key === key);
   if (!row) return "";
   const mu = periodTeamWinRate(ms);
+  const k = bbKFor(ms);
   const heroMatches = ms.filter(m => m.p && resolveHeroName(m.p[row.mem]) === row.hero);
 
   const allyMap = {};
@@ -1962,7 +1977,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
         <div class="kpi"><div class="k">승률</div><div class="v ${wrCls(row.wr)}">${row.wr.toFixed(1)}<small>%</small></div></div>
         <div class="kpi"><div class="k">판수</div><div class="v">${row.g}<small>판 (${row.w}승)</small></div></div>
       </div>
-      <div class="stat-note" style="margin-top:8px">k=50 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = 50μ + ${row.w} = ${row.a.toFixed(2)} · β = 50(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
+      <div class="stat-note" style="margin-top:8px">k=${k} 베타-이항 · μ=${(mu * 100).toFixed(3)}% · α = ${k}μ + ${row.w} = ${row.a.toFixed(2)} · β = ${k}(1−μ) + ${row.g - row.w} = ${row.b.toFixed(2)} · 픽률 ${row.pr.toFixed(1)}%</div>
     </div>
     <div class="grid-2">
       <div class="panel">

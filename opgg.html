@@ -41,14 +41,30 @@
   .search input::placeholder { color: var(--muted); font-weight: 500; font-size: 14px; }
   .search input:focus { outline: none; border-color: var(--accent); }
   .search > button { flex: 0 0 auto; height: 40px; padding: 0 15px; border-radius: 0 10px 10px 0; background: var(--accent-strong); color: #ffffff; font-size: 13.5px; font-weight: 800; }
+  .mercenbtn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 40px; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid #c5cfdb; font-size: 12.5px; font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: -0.2px; }
+  .mercenbtn:hover { color: var(--text); border-color: #c5cfdb; }
+  .mercenbtn[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
+  .mercenbtn .rr-short { display: none; }
+  @media (max-width: 600px) {
+    .mercenbtn .rr-long { display: none; }
+    .mercenbtn .rr-short { display: inline; }
+  }
+  @media (max-width: 360px) {
+    .topbar { padding-left: 8px; padding-right: 8px; }
+    .topbar-inner { gap: 5px; }
+    .logo-badge { font-size: 14px; padding: 4px 6px; }
+    .search > button { padding: 0 8px; font-size: 12px; }
+    .mercenbtn { padding: 0 9px; }
+    .mercenbtn .rr-short { display: none; }
+  }
   .sugg { position: absolute; left: 0; right: 0; top: 45px; background: var(--surface); border: 1px solid #c5cfdb; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 26px rgba(32,45,55,0.16); z-index: 5; }
   .sugg button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px; text-align: left; font-size: 14px; font-weight: 700; }
   .sugg button:active, .sugg button:hover { background: var(--win-bg); }
   .sugg .face { width: 32px; border-radius: 8px; border-width: 1px; font-size: 11px; }
   .sugg p { padding: 13px 12px; font-size: 13px; color: var(--muted); }
 
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 12px 12px 0; }
-  .sitenav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 10px 12px 0; }
+  .sitenav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .sitenav a { text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 12.5px; font-weight: 700; letter-spacing: -0.2px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); text-decoration: none; white-space: nowrap; }
   .sitenav a:hover { color: var(--text); border-color: #c5cfdb; }
   .sitenav a.cur { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; font-weight: 800; }
@@ -57,7 +73,7 @@
   .face { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #e9eef5; border: 2px solid var(--mc); }
   .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .face.chip { display: grid; place-items: center; background: #eef2f7; color: #3e5062; font-weight: 900; }
-  .mbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+  .mbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .mbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid transparent; }
   .mbar .face { width: 100%; max-width: 50px; font-size: 15px; opacity: 0.58; border-color: transparent; }
   .mbar button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 800; border-color: var(--border); box-shadow: 0 1px 3px rgba(32,45,55,0.07); }
@@ -72,7 +88,7 @@
   .num { font-family: var(--num); font-weight: 800; font-variant-numeric: tabular-nums; }
 
   /* 프로필 요약 */
-  .prof { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 14px 12px; box-shadow: 0 1px 3px rgba(32,45,55,0.05); }
+  .prof { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 11px; box-shadow: 0 1px 3px rgba(32,45,55,0.05); }
   .p-top { display: grid; grid-template-columns: 84px minmax(0, 1fr) 76px; gap: 13px; align-items: center; }
   .p-id { text-align: center; }
   .p-id .face { width: 84px; font-size: 28px; }
@@ -90,15 +106,15 @@
   .p-score .sb.some { color: #3e5062; background: #eef2f7; border: 1px solid #c5cfdb; }
 
   /* 보조 탭 */
-  .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 14px 0 12px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 8px 0 6px; }
   .tabs button { flex: 1; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button[aria-selected="true"] { color: var(--text); font-weight: 800; border-color: var(--accent); }
 
   /* 최근 전적 */
-  .filters { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; }
+  .filters { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
   .filters select { flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 9px; border: 1px solid #c5cfdb; background: var(--surface); color: var(--text); font: 700 13px 'Pretendard Variable', Pretendard, sans-serif; padding: 0 8px; }
   .filters select.on { border-color: var(--accent); color: var(--win-deep); }
-  .fsum { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .fsum { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
   .fsum b { color: var(--text); font-weight: 800; }
   .match { background: var(--win-bg); border: 1px solid #d3e0f8; border-left: 5px solid var(--win); border-radius: 10px; overflow: hidden; }
   .match.l { background: var(--loss-bg); border-top-color: #f5cdd4; border-right-color: #f5cdd4; border-bottom-color: #f5cdd4; border-left-color: var(--loss); }
@@ -193,7 +209,8 @@
   .sb-row.ex .sb-nm b, .sb-row.ex .sb-nm small, .sb-row.ex .num { color: var(--muted); }
   .sb-hf .hface { width: 30px; height: 30px; border-radius: 7px; font-size: 12px; }
   .sb-nm { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-  .sb-nm b { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-nm b { font-size: 12.5px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 1px 2px; min-width: 0; }
+  .sb-nm b .sb-nk { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sb-nm small { font-size: 10px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .sb-me { display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 800; color: #ffffff; background: var(--accent-strong); border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
   .sb-kda, .sb-dmg, .sb-heal, .sb-sc { text-align: right; white-space: nowrap; }
@@ -204,6 +221,13 @@
   .sb-sc .num { font-size: 15px; }
   .sb-row.me .sb-sc .num { color: var(--win-deep); }
   .sb-x { display: inline-block; font-size: 10px; font-weight: 800; color: var(--loss-deep); background: var(--loss-bg); border: 1px solid #f3c9d1; border-radius: 5px; padding: 1px 4px; white-space: nowrap; }
+  .sb-tag { flex: 0 0 auto; font-style: normal; font-size: 9px; font-weight: 800; color: #3e5062; background: #eef2f7; border: 1px solid #d3dbe5; border-radius: 4px; padding: 0 3px; white-space: nowrap; }
+  .sb-rem { flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1.5; border-radius: 999px; padding: 0 5px; background: #ffffff; border: 1px solid var(--accent); color: var(--win-deep); white-space: nowrap; }
+  .sb-rem:hover, .sb-rem:active { background: var(--win-bg); }
+  .aw { display: inline-block; flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1.55; border-radius: 4px; padding: 0 4px; letter-spacing: 0.1px; white-space: nowrap; }
+  .aw.mvp { background: linear-gradient(135deg, #f7c62b, #df9b00); color: #3a2600; }
+  .aw.ace { background: linear-gradient(135deg, #8b5cf6, #6d3fd6); color: #ffffff; }
+  .aw.ace-pending { background: #eef2f7; border: 1px solid #c5cfdb; color: #3e5062; }
   .sb-foot { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 7px; }
   .my-detail { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
   .md-h { font-size: 12.5px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
@@ -217,23 +241,18 @@
   }
   @media (max-width: 400px) {
     .wrap { padding: 10px 8px 0; }
-    .sb-cols, .sb-row { grid-template-columns: 30px minmax(0, 1fr) 60px 48px 48px 42px; column-gap: 4px; }
-    .sb-row { padding: 6px 5px; }
-    .sb-cols { padding: 5px 5px 4px; font-size: 9.5px; }
-    .sb-kda, .sb-dmg, .sb-heal { font-size: 12px; }
+    .sb-cols, .sb-row { grid-template-columns: 28px minmax(0, 1fr) 56px 44px 44px 38px; column-gap: 3px; }
+    .sb-row { padding: 6px 4px; }
+    .sb-cols { padding: 5px 4px 4px; font-size: 8.8px; letter-spacing: -0.2px; }
+    .sb-cols span:nth-child(3) { font-size: 8.2px; letter-spacing: -0.3px; }
+    .sb-kda, .sb-dmg, .sb-heal { font-size: 11.5px; }
     .sb-sc, .sb-sc .num { font-size: 14px; }
     .sb-nm b { font-size: 12px; }
     .sb-nm small { font-size: 9.5px; }
-    .fold { padding: 9px 7px; }
+    .fold { padding: 9px 5px; }
   }
 
-  /* ── 🎲 랜덤·용병 (7번째 멤버) ── */
-  .pickbar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; }
-  .pickbar .mbar { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
-  .pdiv { flex: 0 0 1px; background: var(--border); margin: 5px 0; }
-  .randbtn { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(32,45,55,0.05); font-size: 12.5px; font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: -0.2px; }
-  .randbtn:hover { color: var(--text); border-color: #c5cfdb; }
-  .randbtn[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
+  /* ── 🎲 랜덤·용병 (7번째 멤버) — 버튼은 상단 검색창 오른쪽(.mercenbtn) ── */
   .sec-h small { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
   .roles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .prow { grid-template-columns: 42px minmax(0, 1fr) auto; }
@@ -255,12 +274,6 @@
   .vs-mid b { display: block; font-size: 15px; font-weight: 800; color: var(--text); }
   .vs-card .axes { margin-top: 12px; }
   .vs-card .p-note b { color: var(--text); font-weight: 800; }
-  @media (max-width: 640px) {
-    .pickbar { flex-wrap: wrap; }
-    .pdiv { display: none; }
-    .pickbar .mbar { flex: 1 1 100%; }
-    .randbtn { flex: 1 1 100%; order: 3; min-height: 42px; }
-  }
   @media (max-width: 400px) {
     .vs-side .num { font-size: 36px; }
     .vs-mid { font-size: 11px; }
@@ -301,7 +314,7 @@
 
   /* ── 📣 멤버별 맞춤 패러디 광고 (라이트 페이지 위 다크 블루 반전) ── */
   .ggad { position: relative; margin: 12px 0 4px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; line-height: 1.4; box-shadow: 0 10px 24px rgba(15,30,70,0.20); word-break: keep-all; overflow-wrap: anywhere; }
-  .ggad-in { display: grid; grid-template-columns: minmax(0,1fr) 232px; min-height: 164px; }
+  .ggad-in { display: grid; grid-template-columns: minmax(0,1fr) 232px; height: 214px; overflow: hidden; }
   .ggad-copy { padding: 30px 18px 16px 20px; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .ggad-brand { font-size: 12.5px; font-weight: 800; color: var(--gg-accent, #ffcf4a); }
   .ggad-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.25; margin: 3px 0 5px; color: #ffffff; text-wrap: balance; }
@@ -369,7 +382,7 @@
   .ggad-doors { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
   .ggad-doors i { width: 25px; height: 33px; display: grid; place-items: center; background: #e9e4f1; border: 1.5px solid #7c5cc4; color: #c22f2f; font-style: normal; font-weight: 900; font-size: 17px; }
   @media (max-width: 600px) {
-    .ggad-in { grid-template-columns: minmax(0,1fr) 122px; min-height: 158px; }
+    .ggad-in { grid-template-columns: minmax(0,1fr) 122px; height: 176px; }
     .ggad-copy { padding: 28px 8px 12px 13px; }
     .ggad-brand { font-size: 11px; }
     .ggad-title { font-size: 16.5px; letter-spacing: -0.3px; }
@@ -399,6 +412,56 @@
     .ggad-doors i { width: 18px; height: 25px; font-size: 13px; }
     .ggad-slip { left: 5px; right: 5px; bottom: 5px; padding: 6px 7px; font-size: 10.5px; }
   }
+  @media (max-width: 360px) {
+    .ggad-in { height: 192px; }
+    .sb-cols, .sb-row { grid-template-columns: 26px minmax(0, 1fr) 48px 38px 38px 36px; column-gap: 2px; }
+    .sb-cols span:nth-child(3) { white-space: normal; line-height: 1.1; }
+    .sb-row .sb-nm b { font-size: 11.5px; }
+    .sb-tag, .sb-me, .sb-rem, .aw { font-size: 8.5px; padding-left: 3px; padding-right: 3px; }
+    .sb-kda, .sb-dmg, .sb-heal { font-size: 10.5px; }
+    .sb-sc, .sb-sc .num { font-size: 13px; }
+  }
+
+  /* ── 공격/수비 · 모드 배지 ── */
+  .ph { display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.5; border-radius: 4px; padding: 0 4px; white-space: nowrap; vertical-align: 1px; }
+  .ph.atk { color: #ffffff; background: #d96a1c; }
+  .ph.def { color: #ffffff; background: #0e8a7d; }
+  .ph.mode { color: var(--muted); background: #edf1f5; border: 1px solid var(--border); }
+  /* ── MVP/ACE 배지 · 프로필 상단 횟수 ── */
+  .p-aw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .p-aw .aw { font-size: 10.5px; padding: 1px 7px; }
+  /* ── 📣 슬림 띠형 인피드 광고 ── */
+  .ggad-slim { display: flex; align-items: center; gap: 6px; height: 30px; margin: 6px 0; padding: 0 9px; border-radius: 8px; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .ggad-slim .s-tag { flex: 0 0 auto; font-size: 9px; font-weight: 900; color: #ffcf4a; border: 1px solid #ffcf4a; border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+  .ggad-slim .s-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #c1d0ef; }
+  .ggad-slim .s-cta { flex: 0 0 auto; color: #ffcf4a; font-weight: 800; font-size: 11px; }
+  /* ── N판 만난 닉네임 모달 ── */
+  .rm-ov { position: fixed; inset: 0; z-index: 100; background: rgba(16, 24, 38, 0.55); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .rm-box { position: relative; width: min(520px, 100%); max-height: 86vh; overflow: auto; background: var(--surface); border-radius: 14px; padding: 16px 14px 12px; box-shadow: 0 20px 50px rgba(10, 20, 40, 0.35); }
+  .rm-x { position: absolute; top: 4px; right: 6px; width: 36px; height: 36px; font-size: 16px; color: var(--muted); }
+  .rm-t { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; padding-right: 30px; }
+  .rm-sub { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .rm-sub b { color: var(--text); }
+  .rm-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .rm-btns button { flex: 1 1 0; min-height: 42px; border-radius: 10px; font-size: 13.5px; font-weight: 800; }
+  .rm-ok { background: var(--accent-strong); color: #ffffff; }
+  .rm-no { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .rm-sum { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13px; font-weight: 600; color: #3e5062; }
+  .rm-sum b { color: var(--text); font-weight: 800; }
+  .rm-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .rm-card { display: grid; grid-template-columns: auto 34px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); border-left: 4px solid var(--win); background: var(--win-bg); }
+  .rm-card.l { border-left-color: var(--loss); background: var(--loss-bg); border-top-color: #f5cdd4; border-right-color: #f5cdd4; border-bottom-color: #f5cdd4; }
+  .rm-card .hface { width: 34px; height: 34px; border-radius: 8px; font-size: 12px; }
+  .rm-side { display: inline-block; flex: 0 0 auto; font-size: 10px; font-weight: 900; border-radius: 5px; padding: 1px 5px; line-height: 1.5; white-space: nowrap; }
+  .rm-side.al { background: var(--win); color: #ffffff; }
+  .rm-side.en { background: var(--loss); color: #ffffff; }
+  .rm-mid { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; font-size: 12.5px; font-weight: 800; line-height: 1.3; }
+  .rm-mid small { flex: 1 1 100%; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rm-res { font-size: 11px; font-weight: 800; color: var(--win-deep); }
+  .rm-card.l .rm-res { color: var(--loss-deep); }
+  .rm-num { text-align: right; font-size: 14px; color: var(--text); white-space: nowrap; }
+  .rm-num small { display: block; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .rm-note { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -410,6 +473,7 @@
       <button type="submit">검색</button>
       <div class="sugg" id="sugg" hidden></div>
     </form>
+    <button class="mercenbtn" type="button" data-rand aria-pressed="false" aria-label="랜덤·용병 전적 보기"><span aria-hidden="true">🎲</span><span class="rr-long"> 용병전적</span><span class="rr-short"> 용병</span></button>
   </div>
 </header>
 <div class="wrap">
@@ -418,6 +482,12 @@
   </nav>
   <div id="chips"></div>
   <main id="main"></main>
+</div>
+<div class="rm-ov" id="rmOv" hidden>
+  <div class="rm-box" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <button class="rm-x" type="button" data-rm-close aria-label="닫기">✕</button>
+    <div id="rmBody"></div>
+  </div>
 </div>
 
 <script src="ps_shape3_v1.js"></script>
@@ -430,6 +500,7 @@ const CARRY = window.OW2_CARRY_V1 || null;
 const SEED = window.OW2_SEED || null;
 const RANDOM = "랜덤용병";
 const GUEST = "게스트";
+const RANDOM_WORDS = ["랜덤", "게스트", "용병", "랜덤용병", "용병전적"];   // 검색창 → 랜덤·용병 이동
 const RCOLOR = "#14a8a0";   // 랜덤·용병 = 7번째 멤버 색 (--mc)
 const dispName = m => m === RANDOM ? "랜덤·용병" : m;
 const SEED_ROLE = { "탱커": "돌격", "딜러": "공격", "힐러": "지원" };
@@ -600,6 +671,46 @@ const RAW_ROWS = CARRY ? CARRY.rows : [];
 const GAME_MAP = new Map();   // "날짜|판" → 그 판 10명 원자료 행
 RAW_ROWS.forEach(x => { const k = x.d + "|" + x.g; if (!GAME_MAP.has(k)) GAME_MAP.set(k, []); GAME_MAP.get(k).push(x); });
 const ROWS = RAW_ROWS.filter(x => !x.x).map(calcRow);   // x:1(탈주) 행은 점수 계산에서 제외
+
+/* ── 판별 MVP / ACE — 반올림 전 v = sA − mu[역할] 원값 기준. 동점: 처치 많은 순 → 죽음 적은 순 → 피해 많은 순 ── */
+const MEMBER_NICK = new Set(["JAJAJOANNA", "주정뱅이", "게으른거북이", "눈이빨감", "여니", "바움쿠헨"]);   // 6인 본인 닉 — 재만남 집계에서 제외
+function awardOrder(a, b){
+  const va = calcRow(a).v, vb = calcRow(b).v;
+  if (vb !== va) return vb - va;
+  if (b.a[0] !== a.a[0]) return b.a[0] - a.a[0];   // 처치 많은 쪽
+  if (a.a[4] !== b.a[4]) return a.a[4] - b.a[4];   // 죽음 적은 쪽
+  return b.a[1] - a.a[1];                          // 피해 많은 쪽
+}
+const AWARDS = new Map();   // "날짜|판" → { mvp, ace, pending, gap }  (mvp·ace는 원자료 행 객체)
+GAME_MAP.forEach((list, key) => {
+  const live = list.filter(x => !x.x), gone = list.filter(x => x.x);
+  if (!live.length) return;
+  const w = live[0].w, ally = live.filter(x => x.p !== "상대"), enemy = live.filter(x => x.p === "상대");
+  const win = (w ? ally : enemy).slice().sort(awardOrder), lose = (w ? enemy : ally).slice().sort(awardOrder);
+  if (!win.length || !lose.length) return;
+  const pending = gone.length > 0 && gone.some(x => (x.p === "상대") === (w === 1));   // 중도 이탈 행이 진 팀 쪽일 때만 (20일 8판 상대 ACE)
+  const gap = lose.length > 1 ? 100 * Math.exp(calcRow(lose[0]).v) - 100 * Math.exp(calcRow(lose[1]).v) : 0;
+  AWARDS.set(key, { mvp: win[0], ace: lose[0], pending, gap });
+});
+function awardCounts(pName){
+  let mvp = 0, ace = 0;
+  for (const r of ROWS) {
+    if (r.p !== pName) continue;
+    const aw = AWARDS.get(r.d + "|" + r.g); if (!aw) continue;
+    if (aw.mvp.a === r.a && aw.mvp.p === r.p && aw.mvp.h === r.h) mvp++;
+    if (!aw.pending && aw.ace.a === r.a && aw.ace.p === r.p && aw.ace.h === r.h) ace++;
+  }
+  return { mvp, ace };
+}
+/* ── 아군+상대 통합 재만남 — 6인 본인 닉 제외, 2판 이상 만난 닉네임만 집계 (승/패는 우리 팀 기준) ── */
+const REMATCH = new Map();   // 닉네임 → { n, ally:{n,w,l}, enemy:{n,w,l}, rows:[...] }
+ROWS.forEach(r => {
+  const nk = r.n; if (!nk || MEMBER_NICK.has(nk)) return;
+  const o = REMATCH.get(nk) || { n: 0, ally: { n: 0, w: 0, l: 0 }, enemy: { n: 0, w: 0, l: 0 }, rows: [] };
+  const st = r.p === "상대" ? o.enemy : o.ally;
+  o.n++; st.n++; if (r.w) st.w++; else st.l++;
+  o.rows.push(r); REMATCH.set(nk, o);
+});
 function agg(rows){
   const n = rows.length, w = rows.filter(r => r.w).length;
   return { n, w, l: n - w, v: toScore(rows.map(r => r.v)), fire: toScore(rows.map(r => r.fire)), live: toScore(rows.map(r => r.live)),
@@ -609,6 +720,8 @@ const f1 = v => v === null ? "—" : v.toFixed(1);
 const fmtN = v => v.toLocaleString("ko-KR");
 const wlTxt = a => `${a.n}판 ${a.w}승 ${a.l}패`;
 const dateTxt = d => { const p = d.split("-"); return `${+p[1]}/${+p[2]}`; };
+// 공격 = 주황 · 수비 = 청록 · 없는 판(쟁탈·밀기·플래시포인트 등)은 회색 모드명
+const phaseBadge = r => r.ph ? `<span class="ph ${r.ph === "공격" ? "atk" : "def"}">${esc(r.ph)}</span>` : `<span class="ph mode">${esc(r.md || "모드")}</span>`;
 
 const sampleBadge = n => n < 30 ? '<span class="sb few">표본 매우 적음</span>' : n < 100 ? '<span class="sb some">표본 부족</span>' : "";
 const ALIAS = { "주정": ["주정뱅이"], "남극": ["눈이빨감"], "여니": ["명상"], "거북": ["게으른거북이", "거북이"], "정성": [], "바움": ["바움쿠헨"] };
@@ -642,94 +755,6 @@ function cmpTable(act, exp, role, dig){
     const cls = off || zero ? "" : ((i === 4 ? d < 0 : d > 0) ? "good" : "bad");
     return `<tr class="${off ? "off" : ""}"><th scope="row">${k}${off ? "<small>점수 제외</small>" : ""}</th><td class="num">${show(act[i], i, dig)}</td><td class="num">${show(exp[i], i, 1)}</td><td class="num ${cls}">${zero ? "0" : (d > 0 ? "+" : "−") + t}</td></tr>`; }).join("")}</tbody></table>`;
 }
-// ═══ 스타일: ps.html의 5각 순수 모양 + 세부역할군 막대 렌더 함수 (그대로 복사) ═══
-function pss3Ctx(mem, role, mode){
-  if (!PSS3) return null;
-  const c = PSS3.cards && PSS3.cards[mem] && PSS3.cards[mem][role];
-  if (!c) return null;
-  const r20 = mode === "r20" && !!c.r20;
-  const d = r20 ? c.r20 : c;
-  return {
-    mem, role, c, r20, n: d.n, unk: c.unk,
-    shape: d.shape, raw: d.raw, mean: d.mean,
-    sub: d.sub || c.sub,
-    lim: (PSS3.roleLimit && PSS3.roleLimit[role]) || 25,
-    axes: PSS3.axes[role], defs: PSS3.subroles[role],
-    color: (PSS3.colors && PSS3.colors[mem]) || "#38bdf8"
-  };
-}
-function pss3Signed(v, dig){
-  if (v == null || isNaN(v)) return "—";
-  const n = Number(v), a = Math.abs(n).toFixed(dig == null ? 1 : dig);
-  return n > 0 ? "+" + a : (n < 0 ? "−" + a : a);
-}
-function pss3Dot(mem){
-  const col = PSS3 && PSS3.colors && PSS3.colors[mem];
-  return col ? `<span class="ps3-mdot" style="background:${col}" aria-hidden="true"></span>` : "";
-}
-// 3안 순수 모양 5각 — 가운데 점선 오각형 = 0(평균) · 역할별 고정 눈금(−lim ~ +lim) · 반지름만 clamp, 숫자는 원래 편차 그대로
-function pss3RadarSvg(mem, role, mode){
-  const x = pss3Ctx(mem, role, mode); if (!x) return "";
-  const cx = 120, cy = 104, R = 58, lim = x.lim;
-  const pt = (i, f) => { const a = (-90 + i * 72) * Math.PI / 180; return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
-  const poly = f => [0, 1, 2, 3, 4].map(i => pt(i, f).map(n => n.toFixed(1)).join(",")).join(" ");
-  let g = "";
-  [[0.25, "rgba(120,136,154,0.16)", 0.7, ""], [0.5, "rgba(117,133,146,0.78)", 1.1, ' stroke-dasharray="3 2.5"'], [0.75, "rgba(120,136,154,0.22)", 0.7, ""], [1, "rgba(117,133,146,0.55)", 0.9, ""]].forEach(([f, s, w, dash]) => {
-    g += `<polygon class="ps3-ring${f === 0.5 ? " ps3-zero-ring" : ""}" data-ring="${f === 0.5 ? 0 : Math.round((f * 2 - 1) * lim)}" points="${poly(f)}" fill="none" stroke="${s}" stroke-width="${w}"${dash}/>`;
-  });
-  [0, 1, 2, 3, 4].forEach(i => { const [px, py] = pt(i, 1); g += `<line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="rgba(117,133,146,0.25)" stroke-width="0.8"/>`; });
-  const fOf = v => Math.max(0.02, Math.min(1, (Number(v) + lim) / (2 * lim)));
-  const pts = x.shape.map((v, i) => pt(i, fOf(v)));
-  g += `<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="${x.color}" fill-opacity="0.16" stroke="${x.color}" stroke-width="2" stroke-linejoin="round"/>`;
-  pts.forEach(([px, py]) => { g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${x.color}" stroke="#ffffff" stroke-width="1.1"/>`; });
-  const lab = [["middle", cx, 13, 29.5], ["start", 186, 80, 95.5], ["start", 165, 145, 160.5], ["end", 75, 145, 160.5], ["end", 54, 80, 95.5]];
-  x.axes.forEach((a, i) => {
-    const [anchor, lx, ay, vy] = lab[i], v = x.shape[i];
-    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="#5c6c7b" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
-    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "#202d37" : "#5c6c7b"}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text>`;
-  });
-  const txt = x.axes.map((a, i) => `${a.k} ${pss3Signed(x.shape[i])}`).join(" · ");
-  const modeTxt = x.r20 ? "최근 20판" : `통산 ${x.n}판`;
-  return `<svg class="fm-radar ps3-radar" viewBox="0 0 240 172" role="img" aria-label="${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}"><title>${esc(mem)} ${esc(role)} 3안 순수 모양 5각(${modeTxt}) — ${esc(txt)}</title>${g}</svg>`;
-}
-function pss3StatRows(mem, role, mode){
-  const x = pss3Ctx(mem, role, mode); if (!x) return "";
-  const modeTxt = x.r20 ? "최근 20판" : x.n + "판";
-  return x.axes.map((a, i) => {
-    const v = x.shape[i], raw = x.raw[i];
-    const tip = `${a.k} — ${a.desc} 축${a.inv ? " (데스가 적을수록 +)" : ""} · 영웅 평균 대비 ${pss3Signed(raw)}% · 5축 평균 ${pss3Signed(x.mean)}% 뺀 순수 모양 ${pss3Signed(v)}%p (${modeTxt})`;
-    return `<div class="fm-stat" title="${esc(tip)}"><span class="fm-stat-k"><span>${esc(a.k)}</span><small>${esc(a.desc)}</small></span><b>${esc(pss3Signed(v))}</b></div>`;
-  }).join("");
-}
-function pss3Summary(mem, role, mode){
-  const x = pss3Ctx(mem, role, mode); if (!x) return "";
-  const order = x.shape.map((v, i) => i).sort((a, b) => x.shape[b] - x.shape[a]);
-  let hi = order.slice(0, 2).filter((i, n) => n === 0 || x.shape[i] >= 3);
-  if (!hi.length) hi = [order[0]];
-  const lo = order[order.length - 1];
-  const hiHtml = hi.map(i => `<b>${esc(x.axes[i].k)} ${esc(pss3Signed(x.shape[i]))}</b>`).join(" · ");
-  return `<div class="ps3-sum"><span class="ps3-hi">⭐ 강점 ${hiHtml}</span><span class="ps3-lo">🧊 낮음 <b>${esc(x.axes[lo].k)} ${esc(pss3Signed(x.shape[lo]))}</b></span></div>`;
-}
-function pss3RepBadge(mem, role, mode){
-  const x = pss3Ctx(mem, role, mode); if (!x) return "";
-  const g = x.sub.groups[x.sub.rep], col = x.defs[x.sub.rep].color;
-  return `<span class="ps3-rep" title="대표 세부역할군 — ${esc(g.k)} ${g.pct}% (${g.n}판)"><i style="background:${col}"></i>대표 ${esc(g.short)} ${g.pct}%</span>`;
-}
-function pss3SubHtml(mem, role, mode){
-  const x = pss3Ctx(mem, role, mode); if (!x) return "";
-  const sub = x.sub;
-  const segs = sub.groups.map((g, i) => ({ k: g.k, short: g.short, n: g.n, pct: g.pct, color: x.defs[i].color })).filter(g => g.pct > 0);
-  const bar = segs.map(g => `<i style="width:${g.pct}%;background:${g.color}" title="${esc(g.k)} ${g.pct}% · ${g.n}판"></i>`).join("");
-  const leg = segs.map(g => `<span><i style="background:${g.color}"></i>${esc(g.short)} <b>${g.pct}%</b></span>`).join("");
-  const unkTxt = sub.unk ? `<span class="ps3-unk">영웅 미확인 ${sub.unk}판 제외</span>` : "";
-  const modeTxt = x.r20 ? "최근 20판" : `${role} ${sub.total}판`;
-  return `<div class="ps3-sub">
-    <div class="ps3-sub-head"><span class="ps3-sub-title">세부역할군 비중</span><span class="ps3-sub-meta">${esc(modeTxt)}</span></div>
-    <div class="ps3-bar" role="img" aria-label="세부역할군 비중 — ${esc(segs.map(g => g.k + " " + g.pct + "%").join(" · "))}">${bar}</div>
-    <div class="ps3-legend">${leg}${unkTxt}</div>
-  </div>`;
-}
-
 const keyOf = r => r.r + "|" + r.h;
 const memRows = () => ROWS.filter(r => r.p === (state.mem === RANDOM ? GUEST : state.mem));
 const pressed = (attr, v, cur, t) => `<button data-${attr}="${v}" aria-pressed="${v === cur}">${t}</button>`;
@@ -740,21 +765,19 @@ function heroGroups(){
 }
 
 function chipsHtml(){
-  return `<div class="pickbar">
-    <div class="mbar" role="group" aria-label="멤버 빠른 선택">${MEMBERS.map(m => `<button data-mem="${m}" aria-pressed="${m === state.mem}" style="--mc:${COLORS[m]}">${faceHtml(m)}${m}</button>`).join("")}</div>
-    <span class="pdiv" aria-hidden="true"></span>
-    <button class="randbtn" type="button" data-rand aria-pressed="${state.mem === RANDOM}">🎲 랜덤·용병</button>
-  </div>`;
+  return `<div class="mbar" role="group" aria-label="멤버 빠른 선택">${MEMBERS.map(m => `<button data-mem="${m}" aria-pressed="${m === state.mem}" style="--mc:${COLORS[m]}">${faceHtml(m)}${m}</button>`).join("")}</div>`;
 }
 function profile(){
   const a = agg(memRows()), wr = a.n ? a.w / a.n * 100 : 0;
   const isR = state.mem === RANDOM;
-  const note = isR ? `20일 랜덤 5번째 자리 · ${a.n}판 ${a.w}승 ${a.l}패 (${wr.toFixed(1)}%) · data.js ${SEED && SEED.matches ? SEED.matches.length : 864}판 기준` : "안정 기준: ±5점 안쪽 ≈ 100판";
+  const note = isR ? `20일 랜덤 5번째 자리 · ${a.n}판 ${a.w}승 ${a.l}패 (${wr.toFixed(1)}%) · carry_v1.js · 12/20 20판 기준` : "안정 기준: ±5점 안쪽 ≈ 100판";
+  const aw = awardCounts(isR ? GUEST : state.mem);
+  const awHtml = (aw.mvp || aw.ace) ? `<div class="p-aw" aria-label="MVP·ACE 횟수">${aw.mvp ? `<span class="aw mvp" title="이긴 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">MVP ${aw.mvp}회</span>` : ""}${aw.ace ? `<span class="aw ace" title="진 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">ACE ${aw.ace}회</span>` : ""}</div>` : "";
   return `<section class="prof" aria-label="${esc(dispName(state.mem))} 요약"><div class="p-top">
     <div class="p-id">${faceHtml(state.mem)}<h1>${esc(dispName(state.mem))}</h1></div>
     <div class="p-score"><span>전체 캐리력 v1</span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
     <div class="p-wr"><div class="donut" style="--p:${wr.toFixed(1)}"><b class="num">${wr.toFixed(0)}%</b></div>${a.n}판<br>${a.w}승 ${a.l}패</div>
-  </div>${axes(a)}<p class="p-note">${note}</p></section>`;
+  </div>${awHtml}${axes(a)}<p class="p-note">${note}</p></section>`;
 }
 
 /* ── 최근 전적 ── */
@@ -764,10 +787,19 @@ function recentView(){
     .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.g - a.g);
   const a = agg(rows);
   const shown = rows.slice(0, state.limit), left = rows.length - shown.length;
+  const parts = [];
+  shown.forEach((r, i) => {
+    parts.push(matchHtml(r));
+    // 📣 멤버 맞춤 광고: 최근 전적 3판 뒤 (첫 화면에 전적이 바로 보이게 · 랜덤·용병 화면엔 없음)
+    if (i === 2 && state.mem !== RANDOM) parts.push(`<div class="ggad-host" id="ggadHost">${adSlotHtml()}</div>`);
+    // 📣 슬림 띠형 인피드 광고: 10판~11판 사이 (필터 결과가 11판 이상일 때만 · 내용 고정)
+    if (i === 9 && rows.length >= 11) parts.push(SLIM_AD_HTML);
+  });
+  if (shown.length && shown.length < 3 && state.mem !== RANDOM) parts.push(`<div class="ggad-host" id="ggadHost">${adSlotHtml()}</div>`);
   return `<div class="filters"><div class="seg" role="group" aria-label="승패 필터">${pressed("res", "all", state.res, "전체")}${pressed("res", "w", state.res, "승")}${pressed("res", "l", state.res, "패")}</div>
     <select id="hf" aria-label="영웅 선택" class="${state.hf ? "on" : ""}"><option value="">영웅 전체</option>${heroGroups().map(x => `<option value="${esc(x.k)}"${x.k === state.hf ? " selected" : ""}>${esc(heroName(x.h))} (${x.a.n}판)</option>`).join("")}</select></div>
   ${rows.length ? `<div class="fsum"><span><b>${a.n}판</b> ${a.w}승 ${a.l}패 · 캐리력 <b>${f1(a.v)}</b></span><span>처치 / 도움 / 죽음</span></div>
-  <div>${shown.map(r => matchHtml(r)).join("")}</div>${left > 0 ? `<button class="morebtn" data-more>더보기 (남은 ${left}판)</button>` : ""}` : `<div class="empty">이 조건에 맞는 판이 없어요.<button class="linkbtn" data-reset>필터 지우기</button></div>`}`;
+  <div class="match-list">${parts.join("")}</div>${left > 0 ? `<button class="morebtn" data-more>더보기 (남은 ${left}판)</button>` : ""}` : `<div class="empty">이 조건에 맞는 판이 없어요.<button class="linkbtn" data-reset>필터 지우기</button></div>`}`;
 }
 function showMore(){
   const before = document.querySelectorAll("#tab .mrow").length;   // 펼치기 전에 보이던 판 수 → 새로 드러난 첫 판의 위치
@@ -778,30 +810,40 @@ function showMore(){
   if (el) el.focus({ preventScroll: true });
 }
 /* ── 판별 10명 점수판 (우리 팀 5명 vs 상대 팀 5명) ── */
-function sbRowHtml(x, label, meName){
-  const ex = !!x.x, me = !ex && x.p === meName;
-  const cls = ["sb-row", me ? "me" : "", ex ? "ex" : "", (x.p === GUEST && !me) ? "guest" : ""].filter(Boolean).join(" ");
-  const sc = ex ? `<span class="sb-x">탈주 · 제외</span>` : `<b class="num">${f1(100 * Math.exp(calcRow(x).v))}</b>`;
-  const title = x.p === "게스트" ? ' title="그 판에 함께한 게스트 (판마다 달라요)"' : (x.p === "상대" ? ' title="원자료에 상대 팀 이름은 ‘상대’로만 기록돼 있어요"' : "");
+function sbRowHtml(x, label, meName, aw){
+  const ex = !!x.x, me = !ex && x.p === meName, isEnemy = x.p === "상대", isGuest = x.p === GUEST;
+  const cls = ["sb-row", me ? "me" : "", ex ? "ex" : "", (isGuest && !me) ? "guest" : ""].filter(Boolean).join(" ");
+  const sc = ex ? `<span class="sb-x">확인불가</span>` : `<b class="num">${f1(100 * Math.exp(calcRow(x).v))}</b>`;
+  const nk = ex ? "확인불가" : (x.n || label);   // x:1 행은 닉네임을 표시하지 않음
+  const rem = ex ? null : REMATCH.get(nk);
+  const memTag = (!isEnemy && !isGuest && x.p !== nk) ? x.p : null;
+  const awHtml = ex || !aw ? "" : (aw.mvp === x
+    ? `<span class="aw mvp" title="MVP = 이긴 팀 1등 (반올림 전 캐리력 원값 기준)">MVP</span>`
+    : aw.ace === x ? (aw.pending
+      ? `<span class="aw ace-pending" title="중도 이탈자 영향으로 1·2위 차가 ${aw.gap.toFixed(1)}점뿐 — 상대 ACE는 판정 보류">ACE 판정 보류</span>`
+      : `<span class="aw ace" title="ACE = 진 팀 1등 (반올림 전 캐리력 원값 기준)">ACE</span>`) : "");
+  const title = isGuest ? ' title="그 판에 함께한 게스트 (판마다 달라요)"' : "";
   const kda = `${x.a[0]}<i>/</i>${x.a[3]}<i>/</i>${x.a[4]}`;
   return `<div class="${cls}"${title}>
     <span class="sb-hf">${heroFace(x.h)}</span>
-    <span class="sb-nm"><b>${esc(label)}${me ? ` <em class="sb-me">${meName === GUEST ? "랜덤" : "나"}</em>` : ""}</b><small>${esc(heroName(x.h))}</small></span>
+    <span class="sb-nm"><b><span class="sb-nk">${esc(nk)}</span>${rem && rem.n >= 2 ? `<button type="button" class="sb-rem" data-rematch="${esc(nk)}" title="${rem.n}판 만난 닉네임 — 눌러서 전적 보기">${rem.n}판</button>` : ""}${memTag ? `<em class="sb-tag">${esc(memTag)}</em>` : ""}${isGuest ? `<em class="sb-tag">게스트</em>` : ""}${me ? `<em class="sb-me">${meName === GUEST ? "랜덤" : "나"}</em>` : ""}${awHtml}</b><small>${esc(heroName(x.h))}</small></span>
     <span class="sb-kda num">${kda}</span>
     <span class="sb-dmg num">${fmtN(x.a[1])}</span>
     <span class="sb-heal num">${fmtN(x.a[2])}</span>
     <span class="sb-sc">${sc}</span>
   </div>`;
 }
-const sbCols = () => `<div class="sb-cols" aria-hidden="true"><span>영웅</span><span>닉네임</span><span>K/D/A</span><span>피해</span><span>치유</span><span>캐리력</span></div>`;
+const sbCols = () => `<div class="sb-cols" aria-hidden="true"><span>영웅</span><span>닉네임</span><span>처치/도움/죽음</span><span>피해</span><span>치유</span><span>캐리력</span></div>`;
 function scoreboardHtml(r, meName){
   if (typeof meName !== "string") meName = state.mem === RANDOM ? GUEST : state.mem;
   const list = GAME_MAP.get(r.d + "|" + r.g) || [];
   const ally = list.filter(x => x.p !== "상대");
   const enemy = list.filter(x => x.p === "상대");
+  const aw = AWARDS.get(r.d + "|" + r.g) || null;
   const allyRes = r.w ? "승리" : "패배", enemyRes = r.w ? "패배" : "승리";
-  const allyHtml = ally.map(x => sbRowHtml(x, x.p, meName)).join("");
-  const enemyHtml = enemy.map((x, i) => sbRowHtml(x, `상대 ${i + 1}`, meName)).join("");
+  const allyHtml = ally.map(x => sbRowHtml(x, x.p, meName, aw)).join("");
+  const enemyHtml = enemy.map((x, i) => sbRowHtml(x, `상대 ${i + 1}`, meName, aw)).join("");
+  const pendNote = aw && aw.pending ? `<br>이 판은 중도 이탈자(확인불가 줄) 때문에 진 팀 1·2위 차가 ${aw.gap.toFixed(1)}점뿐이라 상대 ACE는 <b>판정 보류</b>예요.` : "";
   return `<div class="sb-teams">
     <section class="sb-team ally" aria-label="우리 팀 ${ally.length}명">
       <div class="sb-head"><b>우리 팀</b><span class="sb-res">${allyRes}</span><span class="sb-n">${ally.length}명</span></div>${sbCols()}${allyHtml}
@@ -810,7 +852,7 @@ function scoreboardHtml(r, meName){
       <div class="sb-head"><b>상대 팀</b><span class="sb-res">${enemyRes}</span><span class="sb-n">${enemy.length}명</span></div>${sbCols()}${enemyHtml}
     </section>
   </div>
-  <p class="sb-foot">K/D/A = 처치 / 도움 / 죽음 순서예요. 상대 팀은 원자료에 이름이 ‘상대’로만 기록돼 있어 번호를 붙였고, 게스트는 판마다 달라요. ‘탈주 · 제외’ 줄은 점수 계산에서 빠져요.</p>`;
+  <p class="sb-foot">맨 앞 숫자부터 처치 / 도움 / 죽음 순서예요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요. ‘확인불가’ 줄은 중도 이탈로 기록이 없어 점수 계산에서 빠져요. 게스트는 판마다 달라요.<br>MVP = 이긴 팀 1등 · ACE = 진 팀 1등 (반올림 전 캐리력 원값 기준 · 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순). 2판 이상 다시 만난 닉네임의 <b>N판</b> 배지를 누르면 그 닉네임의 판 목록을 볼 수 있어요.${pendNote}</p>`;
 }
 function matchHtml(r, meName){
   if (typeof meName !== "string") meName = state.mem === RANDOM ? GUEST : state.mem;
@@ -818,7 +860,7 @@ function matchHtml(r, meName){
   const one = { fire: 100 * Math.exp(r.fire), live: 100 * Math.exp(r.live), supp: r.supp === null ? null : 100 * Math.exp(r.supp) };
   return `<article class="match ${r.w ? "w" : "l"}${open ? " open" : ""}"><button class="mrow" data-game="${k}" aria-expanded="${open}">
     <span class="res">${r.w ? "승" : "패"}</span>${heroFace(r.h)}
-    <span class="m-b"><span class="m-1">${esc(heroName(r.h))}</span><span class="m-2"><span class="num">${r.a[0]}${s}${r.a[3]}${s}${r.a[4]}</span><small>딜 ${fmtN(r.a[1])}</small><small>힐 ${fmtN(r.a[2])}</small></span><span class="m-3">${dateTxt(r.d)} ${r.g}판 · ${esc(r.m)}</span></span>
+    <span class="m-b"><span class="m-1">${esc(heroName(r.h))}</span><span class="m-2"><span class="num">${r.a[0]}${s}${r.a[3]}${s}${r.a[4]}</span><small>딜 ${fmtN(r.a[1])}</small><small>힐 ${fmtN(r.a[2])}</small></span><span class="m-3">${phaseBadge(r)} ${dateTxt(r.d)} ${r.g}판 · ${esc(r.m)}</span></span>
     <span class="m-s"><span class="num">${f1(100 * Math.exp(r.v))}</span><small>캐리력</small><span class="chev"></span></span></button>
     ${open ? `<div class="fold">${scoreboardHtml(r, meName)}
       <div class="my-detail"><div class="md-h"><b>${esc(meName === GUEST ? "게스트 (랜덤 5번째 자리)" : meName)}</b> 실제 vs 기준 <span>· 3축</span></div>
@@ -844,7 +886,7 @@ function styleView(){
   ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
   <div class="help"><b>보는 법</b> 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
 }
-const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
+const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b>는 이긴 팀 1등 · <b>ACE</b>는 진 팀 1등 (반올림 전 캐리력 원값 기준 · 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순). <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
 /* ── 🎲 랜덤·용병: 6인 프로필과 같은 .prof 헤더 + 3탭(최근 전적 · 영웅·역할 · 용병 전적) ── */
 const guestRows = () => ROWS.filter(r => r.p === GUEST);
@@ -973,7 +1015,7 @@ const MEMBER_ADS = {
 };
 function memberAd(m){
   const a = MEMBER_ADS[m]; if (!a) return "";
-  return `<aside class="ggad ${a.cls}" data-ggad-ad data-why="${esc(a.why)}" aria-label="패러디 광고: ${esc(a.name)}">
+  return `<aside class="ggad ${a.cls}" data-ggad-ad data-ad-key="${esc(m)}" data-why="${esc(a.why)}" aria-label="패러디 광고: ${esc(a.name)}">
   <div class="ggad-in">
     <div class="ggad-copy">
       <span class="ggad-brand">${a.brand}</span>
@@ -988,12 +1030,55 @@ function memberAd(m){
   <div class="ggad-note" role="status"></div>
 </aside>`;
 }
-function renderTab(){ $("#tab").innerHTML = viewsOf()[state.tab](); }
+/* ── 📣 멤버 광고 회전 — 첫 화면은 본인 광고 고정 → 10초마다 나머지 5명 광고 랜덤 전환 ──
+   ⓘ/✕ 안내 열림 · 호버 · 화면 밖 · 탭 비활성 시 일시정지 · 멤버 전환 시 clearInterval · 닫은 광고는 다시 안 뜸 */
+const adClosed = new Set();   // 닫은 광고(멤버 키) — 세션 동안 제외
+const adState = { mem: null, cur: null, timer: null, hover: false, off: false, io: null };
+const adSlotHtml = () => (adState.mem && adState.mem !== RANDOM && adState.cur && !adClosed.has(adState.cur)) ? memberAd(adState.cur) : "";
+const SLIM_AD_HTML = `<div class="ggad-slim" data-infeed-ad aria-label="패러디 광고: 여니 안란 대처 학원"><span class="s-tag">AD</span><span class="s-txt">여니 안란 대처 학원 — “안란은 안란으로 대처해야 돼” · 왕의 길 2초 3명 특강</span><span class="s-cta">수강 신청 →</span></div>`;
+function pickNextAd(){
+  const pool = MEMBERS.filter(k => k !== adState.mem && !adClosed.has(k));
+  if (!pool.length) return null;
+  const others = pool.filter(k => k !== adState.cur);
+  const src = others.length ? others : pool;
+  return src[Math.floor(Math.random() * src.length)];
+}
+function adTick(){
+  if (document.hidden) return;
+  const host = document.getElementById("ggadHost"); if (!host) return;
+  if (adState.hover || adState.off) return;                 // 호버 · 화면 밖 → 일시정지
+  if (host.querySelector(".ggad-note.on")) return;          // ⓘ/✕ 안내 열림 → 일시정지
+  const next = pickNextAd(); if (!next) return;
+  adState.cur = next;
+  host.innerHTML = memberAd(next);
+}
+function afterAdRender(){
+  clearInterval(adState.timer); adState.timer = null;
+  if (adState.io) { try { adState.io.disconnect(); } catch (e) {} adState.io = null; }
+  const host = document.getElementById("ggadHost");
+  if (!host || state.mem === RANDOM || !CARRY) return;
+  adState.hover = false; adState.off = false;
+  host.addEventListener("mouseenter", () => { adState.hover = true; });
+  host.addEventListener("mouseleave", () => { adState.hover = false; });
+  if ("IntersectionObserver" in window) {
+    adState.io = new IntersectionObserver(es => { const e = es[0]; adState.off = !(e && e.isIntersecting); }, { threshold: 0.01 });
+    adState.io.observe(host);
+  }
+  adState.timer = setInterval(adTick, 10000);
+}
+function renderTab(){ $("#tab").innerHTML = viewsOf()[state.tab](); afterAdRender(); }
 function render(){
   $("#chips").innerHTML = chipsHtml();
+  document.querySelectorAll(".mercenbtn").forEach(b => b.setAttribute("aria-pressed", state.mem === RANDOM ? "true" : "false"));
+  if (adState.mem !== state.mem) {   // 멤버 전환 → 이전 타이머 반드시 정리
+    clearInterval(adState.timer); adState.timer = null;
+    if (adState.io) { try { adState.io.disconnect(); } catch (e) {} adState.io = null; }
+    adState.mem = state.mem; adState.hover = false; adState.off = false;
+    adState.cur = (state.mem !== RANDOM && !adClosed.has(state.mem)) ? state.mem : null;   // 첫 화면은 본인 광고 고정
+  }
   if (!CARRY) { $("#main").innerHTML = `<p class="err">전적 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
   const isR = state.mem === RANDOM, tabs = isR ? RTABS : TABS;
-  $("#main").innerHTML = `<div style="--mc:${isR ? RCOLOR : COLORS[state.mem]}">${profile()}${isR ? "" : memberAd(state.mem)}
+  $("#main").innerHTML = `<div style="--mc:${isR ? RCOLOR : COLORS[state.mem]}">${profile()}
     <div class="tabs" role="tablist" aria-label="전적 보기">${tabs.map(([k, t]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="tab" aria-selected="${k === state.tab}">${t}</button>`).join("")}</div>
     <div id="tab" role="tabpanel" aria-labelledby="t-${state.tab}"></div></div>${helpHtml()}`;
   renderTab();
@@ -1031,11 +1116,15 @@ function matchMembers(v){
   const s = norm(v); if (!s) return MEMBERS;
   const names = m => [m].concat(ALIAS[m]).map(norm);
   const exact = MEMBERS.filter(m => names(m).includes(s));
-  return exact.length ? exact : MEMBERS.filter(m => names(m).some(n => n.includes(s)));
+  if (exact.length) return exact;
+  const sub = MEMBERS.filter(m => names(m).some(n => n.includes(s)));
+  if (sub.length) return sub;
+  if (RANDOM_WORDS.some(w => w.includes(s) || s.includes(w))) return [RANDOM];   // "랜덤"·"게스트"·"용병" → 랜덤·용병
+  return [];
 }
 function showSugg(){
   const l = matchMembers(q.value);
-  sugg.innerHTML = l.length ? l.map(m => `<button type="button" data-pick="${m}" style="--mc:${COLORS[m]}">${faceHtml(m)}${m}</button>`).join("") : `<p>등록된 멤버가 아니에요. 주정, 남극, 여니, 거북, 정성, 바움 중에서 찾아 주세요.</p>`;
+  sugg.innerHTML = l.length ? l.map(m => `<button type="button" data-pick="${m}" style="--mc:${m === RANDOM ? RCOLOR : COLORS[m]}">${faceHtml(m)}${m === RANDOM ? "랜덤·용병" : m}</button>`).join("") : `<p>등록된 멤버가 아니에요. 주정, 남극, 여니, 거북, 정성, 바움, 랜덤·용병 중에서 찾아 주세요.</p>`;
   sugg.hidden = false;
 }
 function pick(m){ q.value = ""; q.blur(); sugg.hidden = true; go(m, "recent"); scrollTo(0, 0); }
@@ -1059,10 +1148,49 @@ document.addEventListener("click", ev => {
   else if (d.hero) { state.hero = state.hero === d.hero ? null : d.hero; redraw("hero", d.hero, true); }
   else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
   else if (d.mode) { state.mode = d.mode; redraw("mode", d.mode); }
+  else if (d.rematch) openRematchConfirm(d.rematch);
+  else if ("rmOk" in d) showRematch(rmNick);
+  else if ("rmClose" in d) closeRematch();
 });
 document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#hf").focus({ preventScroll: true }); } });
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
+
+/* ── N판 만난 닉네임 확인 → 전적 모달 ── */
+const rmOv = $("#rmOv"), rmBody = $("#rmBody");
+let rmNick = null;
+function closeRematch(){ rmOv.hidden = true; rmNick = null; document.body.style.overflow = ""; }
+function openRematchConfirm(nk){
+  const o = REMATCH.get(nk); if (!o || o.n < 2) return;
+  rmNick = nk;
+  rmBody.innerHTML = `<h3 class="rm-t" id="rmTitle">${o.n}판 만난 이 사람 전적을 볼까요?</h3>
+    <p class="rm-sub">닉네임 <b>${esc(nk)}</b> · 아군 ${o.ally.n}판 · 상대 ${o.enemy.n}판</p>
+    <div class="rm-btns"><button type="button" class="rm-ok" data-rm-ok>볼까요</button><button type="button" class="rm-no" data-rm-close>취소</button></div>`;
+  rmOv.hidden = false; document.body.style.overflow = "hidden";
+  const b = rmBody.querySelector("[data-rm-ok]"); if (b) b.focus({ preventScroll: true });
+}
+function showRematch(nk){
+  const o = REMATCH.get(nk); if (!o) return;
+  const sum = st => st.n ? `${st.n}판 (${st.w}승 ${st.l}패)` : "0판";
+  const cards = o.rows.slice().sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.g - a.g).map(r => {
+    const en = r.p === "상대";
+    const who = en ? "" : (r.p === GUEST ? " · 게스트" : " · " + esc(r.p));
+    return `<div class="rm-card ${r.w ? "w" : "l"}" data-rm-side="${en ? "enemy" : "ally"}">
+      <span class="rm-side ${en ? "en" : "al"}">${en ? "상대" : "아군"}</span>
+      ${heroFace(r.h)}
+      <span class="rm-mid"><b>${esc(heroName(r.h))}</b><span class="rm-res ${r.w ? "w" : "l"}">${r.w ? "우리 승" : "우리 패"}</span>${phaseBadge(r)}<small>${dateTxt(r.d)} ${r.g}판 · ${esc(r.m)}${who}</small></span>
+      <span class="rm-num num">${r.a[0]}/${r.a[3]}/${r.a[4]}<small>캐리력 ${f1(100 * Math.exp(r.v))}</small></span>
+    </div>`;
+  }).join("");
+  rmBody.innerHTML = `<h3 class="rm-t" id="rmTitle">${esc(nk)} · ${o.n}판</h3>
+    <div class="rm-sum" data-rm-sum="ally"><span class="rm-side al">아군</span> 아군으로 <b>${sum(o.ally)}</b></div>
+    <div class="rm-sum" data-rm-sum="enemy"><span class="rm-side en">상대</span> 상대로 <b>${sum(o.enemy)}</b></div>
+    <div class="rm-list">${cards}</div>
+    <p class="rm-note">※ 배틀태그 숫자가 없어 닉네임만으로 묶었어요 — 같은 닉네임의 다른 사람이 섞여 있을 수 있어요.<br>※ 승/패는 우리 팀 기준이에요.</p>
+    <div class="rm-btns"><button type="button" class="rm-no" data-rm-close>닫기</button></div>`;
+}
+rmOv.addEventListener("click", ev => { if (ev.target === rmOv) closeRematch(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !rmOv.hidden) closeRematch(); });
 
 /* 패러디 광고 ⓘ 이유 보기 / ✕ 닫기 확인 (“안 돼요, 포기할 수 없어.”) */
 document.addEventListener("click", ev => {
@@ -1078,7 +1206,7 @@ document.addEventListener("click", ev => {
     note.classList.add("on");
   };
   if (ev.target.closest("[data-ggad-why]")) showNote("이 광고가 표시되는 이유: " + ad.dataset.why, [["돌아가기", hideNote]]);
-  else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => ad.remove()], ["계속 보기", hideNote]]);
+  else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); ad.remove(); }], ["계속 보기", hideNote]]);
 });
 route();
 </script>

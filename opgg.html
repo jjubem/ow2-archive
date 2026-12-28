@@ -738,7 +738,7 @@ function agg(rows){
   return { n, w, l: n - w, v: toScore(rows.map(r => r.v)), fire: toScore(rows.map(r => r.fire)), live: toScore(rows.map(r => r.live)),
     supp: toScore(rows.filter(r => r.supp !== null).map(r => r.supp)) };
 }
-const CARRY_WORDS = [[90, "거의 1인분"], [100, "1인분"], [120, "꽤 잘했음"], [150, "오늘 좀 치는데?"], [170, "멱살 캐리 인정"]];
+const CARRY_WORDS = [[90, "할 일은 했음"], [100, "1인분"], [120, "꽤 잘했음"], [150, "오늘 좀 치는데?"], [170, "멱살 캐리 인정"]];
 const guideHtml = () => `<ul class="cguide" aria-label="캐리력 점수 읽는 법">${CARRY_WORDS.map(([n, t]) => `<li${n === 100 ? ' class="one"' : ""}><b class="num">${n}</b><span>${t}</span></li>`).join("")}</ul>`;
 const f1 = v => v === null ? "—" : v.toFixed(1);
 const fmtN = v => v.toLocaleString("ko-KR");

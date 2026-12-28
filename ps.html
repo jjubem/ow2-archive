@@ -867,7 +867,7 @@
       <span class="logo-badge">OW2.PS</span>
       <div class="brand-text">
         <div class="brand-title">고정팟 티어 · 매치업 분석</div>
-        <div class="brand-sub" id="topSub">882판 실전 데이터 기반</div>
+        <div class="brand-sub" id="topSub">894판 실전 데이터 기반</div>
       </div>
     </div>
     <input id="searchBox" placeholder="영웅 검색..." oninput="searchQ=this.value.trim();render()">
@@ -1565,12 +1565,12 @@ function getFilteredMatches() {
 const BB_K = 50;
 const BB_K_MIN = 10;
 // 기간(판수) 연동 k — 전체 기간(500판 이상)은 k=50 그대로, 기간 필터로 판수가 줄면 k를 판수에 맞춰 줄여(최소 10) 짧은 기간에도 상위 2~3개가 OP로 뜨게.
-// k = clamp(round(판수 × 0.1), 10, 50) → 882판 k=50 · 197판 k=20
+// k = clamp(round(판수 × 0.1), 10, 50) → 894판 k=50 · 197판 k=20
 function bbKFor(ms) {
   const n = ms.length || 0;
   return Math.min(BB_K, Math.max(BB_K_MIN, Math.round(n * 0.1)));
 }
-const BB_MU_FALLBACK = 0.547619; // 882판 483승 (원장 재계산)
+const BB_MU_FALLBACK = 0.549217; // 894판 491승 (원장 재계산)
 let CUR_MU = BB_MU_FALLBACK; // 배너(k50NoteHtml)와 ? 도움말이 같은 값을 쓰도록 공유
 let CUR_K = BB_K;             // 현재 기간에 적용된 k (k50NoteHtml가 갱신)
 const MASTER_MIN_G = 10;

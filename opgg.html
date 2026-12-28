@@ -512,8 +512,8 @@ const dispName = m => m === RANDOM ? "랜덤·용병" : m;
 const SEED_ROLE = { "탱커": "돌격", "딜러": "공격", "힐러": "지원" };
 const HERO_ALIAS = { "솔져": "솔저: 76", "디바": "D.Va", "디몬": "D.Mon", "벤쳐": "벤처", "위도우": "위도우메이커", "캣": "제트팩 캣" };
 const MEMBERS = ["주정", "남극", "여니", "거북", "정성", "바움"];
-const COLORS = { "주정": "#ef5148", "남극": "#58a8f2", "여니": "#f6cb2e", "거북": "#5ec46c", "정성": "#a98bf0", "바움": "#f2914a" };
-const PORTRAIT = { "주정": "jujeong", "남극": "namgeuk", "여니": "yeoni", "거북": "geobuk" };
+const COLORS = { "주정": "#ef5148", "남극": "#58a8f2", "여니": "#f6cb2e", "거북": "#5ec46c", "정성": "#a98bf0", "바움": "#f472b6" };
+const PORTRAIT = { "주정": "jujeong", "남극": "namgeuk", "여니": "yeoni", "거북": "geobuk", "정성": "jeongseong", "바움": "baum" };
 const ROLES = ["돌격", "공격", "지원"];
 // 영웅 공식 초상화 — roles.html과 같은 주소 (못 불러오면 첫 글자 표시)
 const HERO_IMG = {
@@ -1025,7 +1025,7 @@ const MEMBER_ADS = {
     brand: "정성 굴착기 · 벤처 전문 시공", title: "땅 파는 일은 정성에게 맡기세요",
     desc: "시공 52건 중 37건 성공, 승률 71.2%<br><small>벤처 858판 기록 기준</small>",
     cta: "굴착 문의", href: "https://jjubem.github.io/ow2-archive/opgg.html#정성",
-    vis: `<div class="ggad-faces"><img class="ggad-hero" src="${HERO_IMG["벤처"]}" alt="벤처 영웅 초상화" width="52" height="52"></div><div class="gg-illus gg-digbox"><svg viewBox="0 0 230 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="230" height="200" fill="#bfe3f2"/><path d="M0 72h230v128H0z" fill="#8a5a34"/><path d="M0 72h230v9H0z" fill="#5f9a45"/><path d="M0 134h230v66H0z" fill="#6d4426"/><path d="M30 72v52q0 34 36 34h54" fill="none" stroke="#3b2413" stroke-width="38"/><g fill="#a87447"><circle cx="86" cy="98" r="6"/><circle cx="170" cy="104" r="8"/><circle cx="204" cy="126" r="5"/><circle cx="118" cy="118" r="4"/></g><g transform="translate(-20 0)"><rect x="92" y="143" width="34" height="30" rx="5" fill="#ffb21c"/><rect x="99" y="149" width="13" height="10" rx="2" fill="#23272e"/><rect x="126" y="147" width="9" height="22" fill="#23272e"/><path d="M135 143l40 15-40 15z" fill="#d8dee6"/><path d="M145 147l-4 23M156 151l-4 15" stroke="#7d8794" stroke-width="3"/></g><g fill="#e8c79c" transform="translate(-22 0)"><circle cx="184" cy="146" r="4"/><circle cx="191" cy="160" r="5"/><circle cx="182" cy="172" r="3"/></g><path d="M8 72q22-22 44 0z" fill="#a87447"/></svg></div>`
+    vis: `<div class="ggad-faces"><img class="ggad-face" src="img/players/jeongseong.webp" alt="정성 초상화" width="32" height="32"><img class="ggad-hero" src="${HERO_IMG["벤처"]}" alt="벤처 영웅 초상화" width="52" height="52"></div><div class="gg-illus gg-digbox"><svg viewBox="0 0 230 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="230" height="200" fill="#bfe3f2"/><path d="M0 72h230v128H0z" fill="#8a5a34"/><path d="M0 72h230v9H0z" fill="#5f9a45"/><path d="M0 134h230v66H0z" fill="#6d4426"/><path d="M30 72v52q0 34 36 34h54" fill="none" stroke="#3b2413" stroke-width="38"/><g fill="#a87447"><circle cx="86" cy="98" r="6"/><circle cx="170" cy="104" r="8"/><circle cx="204" cy="126" r="5"/><circle cx="118" cy="118" r="4"/></g><g transform="translate(-20 0)"><rect x="92" y="143" width="34" height="30" rx="5" fill="#ffb21c"/><rect x="99" y="149" width="13" height="10" rx="2" fill="#23272e"/><rect x="126" y="147" width="9" height="22" fill="#23272e"/><path d="M135 143l40 15-40 15z" fill="#d8dee6"/><path d="M145 147l-4 23M156 151l-4 15" stroke="#7d8794" stroke-width="3"/></g><g fill="#e8c79c" transform="translate(-22 0)"><circle cx="184" cy="146" r="4"/><circle cx="191" cy="160" r="5"/><circle cx="182" cy="172" r="3"/></g><path d="M8 72q22-22 44 0z" fill="#a87447"/></svg></div>`
   },
   "바움": {
     cls: "evict", name: "라마트라 용역",
@@ -1033,7 +1033,7 @@ const MEMBER_ADS = {
     brand: "라마트라 용역 · 왕의 길 전문", title: "6초에 4명 강제 퇴거 완료",
     desc: "시공 2건, 2건 모두 승리에 팟지까지",
     cta: "무료 방문 견적", href: "https://jjubem.github.io/ow2-archive/opgg.html#바움",
-    vis: `<div class="ggad-faces"><img class="ggad-hero" src="${HERO_IMG["라마트라"]}" alt="라마트라 영웅 초상화" width="52" height="52"></div><div class="ggad-notice" aria-hidden="true"><b>퇴거 안내문</b><span>왕의 길 거점 일대</span><div class="ggad-doors"><i>✕</i><i>✕</i><i>✕</i><i>✕</i></div></div>`
+    vis: `<div class="ggad-faces"><img class="ggad-face" src="img/players/baum.webp" alt="바움 초상화" width="32" height="32"><img class="ggad-hero" src="${HERO_IMG["라마트라"]}" alt="라마트라 영웅 초상화" width="52" height="52"></div><div class="ggad-notice" aria-hidden="true"><b>퇴거 안내문</b><span>왕의 길 거점 일대</span><div class="ggad-doors"><i>✕</i><i>✕</i><i>✕</i><i>✕</i></div></div>`
   }
 };
 function memberAd(m){

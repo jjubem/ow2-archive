@@ -94,6 +94,8 @@
   .p-id .face { width: 84px; font-size: 28px; }
   .p-id h1 { font-size: 16px; font-weight: 800; margin-top: 5px; line-height: 1.2; }
   .p-score span { font-size: 12px; font-weight: 600; color: var(--muted); display: block; }
+  .p-score .basis { display: inline-block; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 350px) { .p-score .basis { white-space: normal; line-height: 1.3; } }
   .p-score .num { font-size: 42px; line-height: 1.05; display: block; color: var(--text); }
   .p-score .sb { display: inline-block; margin-top: 5px; color: inherit; }
   .p-wr { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.45; }
@@ -790,7 +792,7 @@ function profile(){
   const awHtml = (aw.mvp || aw.ace) ? `<div class="p-aw" aria-label="최근 20판 MVP·ACE 횟수"><span class="p-aw-scope">최근 20판 기준</span> ${aw.mvp ? `<span class="aw mvp" title="최근 20판 중 이긴 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">MVP ${aw.mvp}회</span>` : ""} ${aw.ace ? `<span class="aw ace" title="최근 20판 중 진 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">ACE ${aw.ace}회</span>` : ""}</div>` : "";
   return `<section class="prof" aria-label="${esc(dispName(state.mem))} 요약"><div class="p-top">
     <div class="p-id">${faceHtml(state.mem)}<h1>${esc(dispName(state.mem))}</h1></div>
-    <div class="p-score"><span>전체 캐리력 v1</span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
+    <div class="p-score"><span>전체 캐리력 v1 <small class="basis">${CARRY_BASIS}</small></span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
     <div class="p-wr"><div class="donut" style="--p:${wr.toFixed(1)}"><b class="num">${wr.toFixed(0)}%</b></div>${a.n}판<br>${a.w}승 ${a.l}패</div>
   </div>${awHtml}${axes(a)}<p class="p-note">${note}</p></section>`;
 }
@@ -892,8 +894,8 @@ function matchHtml(r, meName){
 /* ── 영웅·역할 ── */
 function heroView(){
   const list = heroGroups(); if (state.sort === "v") list.sort((x, y) => y.a.v - x.a.v);
-  return `<section><div class="sec-h"><h2>역할별 캐리력</h2></div><div class="roles">${ROLES.map(r => { const x = agg(memRows().filter(q => q.r === r)); return `<div class="role${x.n ? "" : " none"}"><b>${r}</b><span class="num">${f1(x.v)}</span><small>${x.n ? `${x.n}판<br>${x.w}승 ${x.l}패` : "기록 없음"}</small></div>`; }).join("")}</div></section>
-  <section class="sec"><div class="sec-h"><h2>영웅별 캐리력</h2><div class="seg" role="group" aria-label="정렬">${pressed("sort", "n", state.sort, "판수순")}${pressed("sort", "v", state.sort, "점수순")}</div></div>
+  return `<section><div class="sec-h"><h2>역할별 캐리력<small> ${CARRY_BASIS}</small></h2></div><div class="roles">${ROLES.map(r => { const x = agg(memRows().filter(q => q.r === r)); return `<div class="role${x.n ? "" : " none"}"><b>${r}</b><span class="num">${f1(x.v)}</span><small>${x.n ? `${x.n}판<br>${x.w}승 ${x.l}패` : "기록 없음"}</small></div>`; }).join("")}</div></section>
+  <section class="sec"><div class="sec-h"><h2>영웅별 캐리력<small> ${CARRY_BASIS}</small></h2><div class="seg" role="group" aria-label="정렬">${pressed("sort", "n", state.sort, "판수순")}${pressed("sort", "v", state.sort, "점수순")}</div></div>
   <div class="list">${list.map(x => { const open = state.hero === x.k, avg = f => x.rows[0].a.map((_, i) => mean(x.rows.map(r => r[f][i])));
     return `<div class="item${open ? " open" : ""}"><button class="row hrow" data-hero="${esc(x.k)}" aria-expanded="${open}">${heroFace(x.h)}<span class="t"><b>${esc(heroName(x.h))}</b>${x.a.n <= 2 ? '<span class="badge">소표본</span>' : ""}<small>${x.r} · ${wlTxt(x.a)}</small></span><span class="num">${f1(x.a.v)}</span><span class="chev"></span></button>
     ${open ? `<div class="fold">${axes(x.a, x.r !== "지원")}${cmpTable(avg("a"), avg("e"), x.r, 1)}<p class="fnote">표는 한 판 평균이에요.</p><button class="linkbtn" data-only="${esc(x.k)}">이 영웅 판만 보기</button></div>` : ""}</div>`; }).join("")}</div></section>`;
@@ -903,11 +905,14 @@ function heroView(){
 function styleView(){
   if (!PSS3) return `<p class="err">스타일 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`;
   const m = state.mem, md = state.mode;
-  return `<div class="sec-h"><h2>플레이 모양</h2><div class="seg" role="group" aria-label="기간">${pressed("mode", "all", md, "526판")}${pressed("mode", "r20", md, "최근 20판")}</div></div>
+  return `<div class="sec-h"><h2>플레이 모양<small> ${SHAPE_BASIS}</small></h2><div class="seg" role="group" aria-label="기간">${pressed("mode", "all", md, "전체")}${pressed("mode", "r20", md, "최근 20판")}</div></div>
   ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
   <div class="help"><b>보는 법</b> 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
 }
-const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
+// 모수 꼬리표: 지표마다 바탕이 된 판수가 달라 이름 옆에 붙인다
+const CARRY_BASIS = `(점수판 확보 ${GAME_MAP.size}판 기준)`;
+const SHAPE_BASIS = `(세부 스탯 ${PSS3 && PSS3.sets ? PSS3.sets.per_min : 526}판 기준)`;
+const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요 ${CARRY_BASIS}. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
 /* ── 🎲 랜덤·용병: 6인 프로필과 같은 .prof 헤더 + 3탭(최근 전적 · 영웅·역할 · 용병 전적) ── */
 const guestRows = () => ROWS.filter(r => r.p === GUEST);
@@ -927,7 +932,7 @@ function randomCompareHtml(){
 }
 function randomView(){ return `${randomCompareHtml()}${recentView()}`; }
 
-/* ── 🤝 용병 전적: data.js(864판 원장) 집계 ── */
+/* ── 🤝 용병 전적: data.js(882판 원장) 집계 ── */
 function mercData(){
   if (!SEED || !Array.isArray(SEED.matches)) return null;
   const ms = SEED.matches, hasG = m => Array.isArray(m.x) && m.x.length > 0;
@@ -947,7 +952,7 @@ function mercData(){
   const list = [...map.values()].map(o => Object.assign({}, o, { wr: o.n ? o.w / o.n * 100 : 0 })).sort((a, b) => b.n - a.n || b.wr - a.wr);
   return { total: ms.length, guest: row(gs), fixed: row(fx), picks, rc, list, two: gs.filter(m => m.x.length > 1).length };
 }
-// namuwiki.html 내장 SEED(858판) + 원본 엑셀 21열 이름 칸(GUEST_NAMES)에서 계산한 지인 용병 3인 — data.js 원장엔 이름 칸이 없음
+// namuwiki.html 내장 SEED(882판) + 원본 엑셀 21열 이름 칸(GUEST_NAMES)에서 계산한 지인 용병 3인 — data.js 원장엔 이름 칸이 없음
 const MERC_NAMED = [
   { name: "갓", g: 54, w: 31, l: 23, wr: 57.4, heroes: [["솔져", 23], ["엠레", 14]] },
   { name: "루미큐브", g: 47, w: 21, l: 26, wr: 44.7, heroes: [["오리사", 14], ["라마트라", 8]] },
@@ -955,13 +960,13 @@ const MERC_NAMED = [
 ];
 function mercView(){
   const md = mercData();
-  const named = `<section class="sec"><div class="sec-h"><h2>지인 용병 3인<small> namuwiki.html · 858판 기준</small></h2></div>
+  const named = `<section class="sec"><div class="sec-h"><h2>지인 용병 3인<small> namuwiki.html · 882판 기준</small></h2></div>
     <div class="list">${MERC_NAMED.map(x => `<div class="item"><div class="row prow">
       <span class="face chip" aria-hidden="true">${esc(x.name.slice(0, 1))}</span>
       <span class="t"><b>${esc(x.name)}${x.alt ? ` <small>(${esc(x.alt)})</small>` : ""}</b><small>모스트 ${x.heroes.map(([h, n]) => `${esc(h)} ${n}`).join(" · ")}</small></span>
       <span class="rcol"><span class="num">${x.wr.toFixed(1)}%</span><small>${x.g}판 · ${x.w}승 ${x.l}패</small></span>
     </div></div>`).join("")}</div>
-    <p class="fnote">원장(data.js)엔 용병 이름 칸이 없어 지인 3인 수치는 나무위키 기록(858판 기준)을 함께 표시합니다.</p></section>`;
+    <p class="fnote">원장(data.js)엔 용병 이름 칸이 없어 지인 3인 수치는 나무위키 기록(882판 기준)을 함께 표시합니다.</p></section>`;
   if (!md) return `<section><div class="empty">data.js 원장을 불러오지 못했어요. 새로고침해 주세요.</div></section>${named}`;
   return `<section><div class="sec-h"><h2>용병 포함 vs 6인 고정<small> data.js · ${md.total}판 기준</small></h2></div>
     <div class="roles two">
@@ -1021,7 +1026,7 @@ const MEMBER_ADS = {
     cls: "dig", name: "정성 굴착기",
     why: "발밑에서 진동이 감지되었기 때문입니다.",
     brand: "정성 굴착기 · 벤처 전문 시공", title: "땅 파는 일은 정성에게 맡기세요",
-    desc: "시공 52건 중 37건 성공, 승률 71.2%<br><small>벤처 858판 기록 기준</small>",
+    desc: "시공 52건 중 37건 성공, 승률 71.2%<br><small>벤처 882판 기록 기준</small>",
     cta: "굴착 문의", href: "https://jjubem.github.io/ow2-archive/opgg.html#정성",
     vis: `<div class="ggad-faces"><img class="ggad-hero" src="${HERO_IMG["벤처"]}" alt="벤처 영웅 초상화" width="52" height="52"></div><div class="gg-illus gg-digbox"><svg viewBox="0 0 230 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="230" height="200" fill="#bfe3f2"/><path d="M0 72h230v128H0z" fill="#8a5a34"/><path d="M0 72h230v9H0z" fill="#5f9a45"/><path d="M0 134h230v66H0z" fill="#6d4426"/><path d="M30 72v52q0 34 36 34h54" fill="none" stroke="#3b2413" stroke-width="38"/><g fill="#a87447"><circle cx="86" cy="98" r="6"/><circle cx="170" cy="104" r="8"/><circle cx="204" cy="126" r="5"/><circle cx="118" cy="118" r="4"/></g><g transform="translate(-20 0)"><rect x="92" y="143" width="34" height="30" rx="5" fill="#ffb21c"/><rect x="99" y="149" width="13" height="10" rx="2" fill="#23272e"/><rect x="126" y="147" width="9" height="22" fill="#23272e"/><path d="M135 143l40 15-40 15z" fill="#d8dee6"/><path d="M145 147l-4 23M156 151l-4 15" stroke="#7d8794" stroke-width="3"/></g><g fill="#e8c79c" transform="translate(-22 0)"><circle cx="184" cy="146" r="4"/><circle cx="191" cy="160" r="5"/><circle cx="182" cy="172" r="3"/></g><path d="M8 72q22-22 44 0z" fill="#a87447"/></svg></div>`
   },

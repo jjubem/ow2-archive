@@ -430,7 +430,8 @@
   .ph.def { color: #ffffff; background: #0e8a7d; }
   .ph.mode { color: var(--muted); background: #edf1f5; border: 1px solid var(--border); }
   /* ── MVP/ACE 배지 · 프로필 상단 횟수 ── */
-  .p-aw { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .p-aw { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+  .p-aw .p-aw-scope { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .p-aw .aw { font-size: 10.5px; padding: 1px 7px; }
   /* ── 📣 슬림 띠형 인피드 광고 ── */
   .ggad-slim { display: flex; align-items: center; gap: 6px; height: 36px; margin: 6px 0; padding: 0 9px 0 7px; border-radius: 8px; background: linear-gradient(135deg, #0c1733 0%, #16264f 100%); color: #e8efff; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; }
@@ -705,10 +706,12 @@ function rowAward(r){
   if (!aw.pending && aw.ace === raw) return "ace";
   return null;
 }
+// 프로필 상단 MVP·ACE 횟수 — 그 멤버의 최신순 rows에서 최근 20판만 집계
 function awardCounts(pName){
+  const recent = ROWS.filter(r => r.p === pName)
+    .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.g - a.g).slice(0, 20);
   let mvp = 0, ace = 0;
-  for (const r of ROWS) {
-    if (r.p !== pName) continue;
+  for (const r of recent) {
     const t = rowAward(r);
     if (t === "mvp") mvp++; else if (t === "ace") ace++;
   }
@@ -784,7 +787,7 @@ function profile(){
   const isR = state.mem === RANDOM;
   const note = isR ? `20일 랜덤 5번째 자리 · ${a.n}판 ${a.w}승 ${a.l}패 (${wr.toFixed(1)}%) · carry_v1.js · 12/20 20판 기준` : "안정 기준: ±5점 안쪽 ≈ 100판";
   const aw = awardCounts(isR ? GUEST : state.mem);
-  const awHtml = (aw.mvp || aw.ace) ? `<div class="p-aw" aria-label="MVP·ACE 횟수">${aw.mvp ? `<span class="aw mvp" title="이긴 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">MVP ${aw.mvp}회</span>` : ""}${aw.ace ? `<span class="aw ace" title="진 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">ACE ${aw.ace}회</span>` : ""}</div>` : "";
+  const awHtml = (aw.mvp || aw.ace) ? `<div class="p-aw" aria-label="최근 20판 MVP·ACE 횟수"><span class="p-aw-scope">최근 20판 기준</span> ${aw.mvp ? `<span class="aw mvp" title="최근 20판 중 이긴 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">MVP ${aw.mvp}회</span>` : ""} ${aw.ace ? `<span class="aw ace" title="최근 20판 중 진 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">ACE ${aw.ace}회</span>` : ""}</div>` : "";
   return `<section class="prof" aria-label="${esc(dispName(state.mem))} 요약"><div class="p-top">
     <div class="p-id">${faceHtml(state.mem)}<h1>${esc(dispName(state.mem))}</h1></div>
     <div class="p-score"><span>전체 캐리력 v1</span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
@@ -864,7 +867,7 @@ function scoreboardHtml(r, meName){
       <div class="sb-head"><b>상대 팀</b><span class="sb-res">${enemyRes}</span><span class="sb-n">${enemy.length}명</span></div>${sbCols()}${enemyHtml}
     </section>
   </div>
-  <p class="sb-foot">맨 앞 숫자부터 처치 / 도움 / 죽음 순서예요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요. ‘확인불가’ 줄은 중도 이탈로 기록이 없어 점수 계산에서 빠져요. 게스트는 판마다 달라요.<br>MVP = 이긴 팀 1등 · ACE = 진 팀 1등 (반올림 전 캐리력 원값 기준 · 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순). 2판 이상 다시 만난 닉네임의 <b>N판</b> 배지를 누르면 그 닉네임의 판 목록을 볼 수 있어요.${pendNote}</p>`;
+  <p class="sb-foot">처치 / 도움 / 죽음 · MVP 승팀 1등 · ACE 패팀 1등${pendNote}</p>`;
 }
 // 개별 판 카드 — 맵 이름 바로 옆에 그 선수가 해당 판 MVP(골드) / ACE(보라)일 때만 배지
 function cardAwHtml(r){
@@ -904,7 +907,7 @@ function styleView(){
   ${ROLES.map(r => { const x = pss3Ctx(m, r, md); return x ? `<section class="style-card"><div class="style-head"><h2>${r}<small>${x.r20 ? "최근 20판" : x.n + "판"}</small></h2>${pss3RepBadge(m, r, md)}</div>${pss3RadarSvg(m, r, md)}${pss3Summary(m, r, md)}${pss3SubHtml(m, r, md)}</section>` : ""; }).join("")}
   <div class="help"><b>보는 법</b> 점선 오각형이 0이에요. 점선 밖으로 나온 축이 그 사람이 상대적으로 많이 하는 쪽이고, 전체 크기는 의미가 없어요. 생존은 덜 죽을수록 커져요.</div>`;
 }
-const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b>는 이긴 팀 1등 · <b>ACE</b>는 진 팀 1등 (반올림 전 캐리력 원값 기준 · 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순). <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
+const helpHtml = () => `<div class="help"><b>캐리력은 우리 팀 기준 대비 지표</b>예요. 맵과 영웅에 맞춘 기준과 실제 기록을 비교하고, 100은 ${CARRY.dates.map(dateTxt).join("·")} 경기에서 잡은 역할별 고정 기준선이에요. 100판이 쌓이면 기준을 갱신해요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
 /* ── 🎲 랜덤·용병: 6인 프로필과 같은 .prof 헤더 + 3탭(최근 전적 · 영웅·역할 · 용병 전적) ── */
 const guestRows = () => ROWS.filter(r => r.p === GUEST);

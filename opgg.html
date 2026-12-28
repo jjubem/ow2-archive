@@ -807,7 +807,7 @@ function chipsHtml(){
 function profile(){
   const a = agg(memRows()), wr = a.n ? a.w / a.n * 100 : 0;
   const isR = state.mem === RANDOM;
-  const note = isR ? `20일 랜덤 5번째 자리 · ${a.n}판 ${a.w}승 ${a.l}패 (${wr.toFixed(1)}%) · carry_v1.js · 12/20 20판 기준` : "안정 기준: ±5점 안쪽 ≈ 100판";
+  const note = isR ? `${[...new Set(guestRows().map(r => dateTxt(r.d)))].join(" · ")} 랜덤 5번째 자리 · ${a.n}판 ${a.w}승 ${a.l}패 (${wr.toFixed(1)}%)` : "안정 기준: ±5점 안쪽 ≈ 100판";
   const aw = awardCounts(isR ? GUEST : state.mem);
   const awHtml = (aw.mvp || aw.ace) ? `<div class="p-aw" aria-label="최근 20판 MVP·ACE 횟수"><span class="p-aw-scope">최근 20판 기준</span> ${aw.mvp ? `<span class="aw mvp" title="최근 20판 중 이긴 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">MVP ${aw.mvp}회</span>` : ""} ${aw.ace ? `<span class="aw ace" title="최근 20판 중 진 팀 1등 — 반올림 전 캐리력 원값 기준, 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순">ACE ${aw.ace}회</span>` : ""}</div>` : "";
   return `<section class="prof" aria-label="${esc(dispName(state.mem))} 요약"><div class="p-top">

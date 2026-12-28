@@ -929,7 +929,7 @@ function randomCompareHtml(){
 }
 function randomView(){ return `${randomCompareHtml()}${recentView()}`; }
 
-/* ── 🤝 용병 전적: data.js(864판 원장) 집계 ── */
+/* ── 🤝 용병 전적: data.js 원장 집계 ── */
 function mercData(){
   if (!SEED || !Array.isArray(SEED.matches)) return null;
   const ms = SEED.matches, hasG = m => Array.isArray(m.x) && m.x.length > 0;

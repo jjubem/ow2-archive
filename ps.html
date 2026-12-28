@@ -271,14 +271,14 @@
 
   /* ── k=50 베타-이항 통일안 · 영웅별 장인 ── */
   .k50-note {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.65; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; margin-bottom: 8px; font-size: 11.5px; line-height: 1.35; color: var(--muted);
   }
   .k50-note b { color: var(--text); }
   .k50-line {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap;
   }
-  .k50-sum { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.5; }
+  .k50-sum { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.35; }
   .k50-sum b { color: var(--ps-cyan); }
   .k50-toggle {
     flex-shrink: 0; margin-left: auto; padding: 4px 9px; border-radius: 8px;
@@ -286,6 +286,7 @@
     font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
     touch-action: manipulation;
   }
+  .k50-note .k50-toggle { padding: 3px 8px; }
   .k50-toggle:active { transform: scale(0.97); }
   .k50-more { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); line-height: 1.65; }
   .k50-formula { color: #cbd5e1; }
@@ -1754,7 +1755,7 @@ function k50NoteHtml(ms) {
   return `
     <div class="k50-note">
       <div class="k50-line">
-        <span class="k50-sum">판수 거품 빼고 팀 평균(<b>${(mu * 100).toFixed(1)}%</b>)보다 잘한 순으로 줄 세웠어요. 점수 <b>100.0</b> = 팀 평균 · <b>현재 적용 k = ${k}</b> (${n}판).</span>
+        <span class="k50-sum">팀 평균 <b>${(mu * 100).toFixed(1)}%</b> · 점수 <b>100.0</b> = 평균 · <b>현재 적용 k = ${k}</b> (${n}판)</span>
         <button type="button" class="k50-toggle" onclick="toggleCalc()" aria-expanded="${calcOpen ? "true" : "false"}">티어 기준·계산법 ${calcOpen ? "▴" : "▾"}</button>
       </div>
       ${calcOpen ? `<div class="k50-more">

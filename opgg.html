@@ -129,7 +129,9 @@
   .m-2 .num { font-size: 17px; letter-spacing: 0.2px; color: var(--text); }
   .m-2 .num i { font-style: normal; color: var(--muted); margin: 0 2px; font-weight: 600; }
   .m-2 small { font-size: 12px; font-weight: 600; color: #3e5062; white-space: nowrap; }
-  .m-3 { display: block; font-size: 12px; font-weight: 600; color: #3e5062; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-3 { display: block; font-size: 12px; font-weight: 600; color: #3e5062; margin-top: 1px; line-height: 1.4; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .m-3 .m-maw { display: inline-block; max-width: 100%; }
+  .m-3 .aw { margin-left: 4px; font-size: 9.5px; padding: 1px 5px; vertical-align: 1px; }
   .m-s { text-align: center; min-width: 46px; }
   .m-s .num { display: block; font-size: 24px; line-height: 1.05; color: var(--text); }
   .m-s small { font-size: 11px; font-weight: 600; color: var(--muted); }
@@ -668,7 +670,7 @@ function calcRow(r){
   const L = r.a.map((v, i) => Math.log((v + CARRY.c[i]) / (r.e[i] + CARRY.c[i])) * (i === 4 ? -1 : 1));
   const sup = r.r === "지원", m = CARRY.axisMu[r.r];
   const s = sup ? (L[0] + L[1]) / 6 + (L[2] + L[3]) / 6 + L[4] / 3 : (L[0] + L[1] + L[4]) / 3;
-  return Object.assign({}, r, { v: s - CARRY.mu[r.r], fire: (L[0] + L[1]) / 2 - m[0], live: L[4] - m[1], supp: sup ? (L[2] + L[3]) / 2 - m[2] : null });
+  return Object.assign({}, r, { src: r, v: s - CARRY.mu[r.r], fire: (L[0] + L[1]) / 2 - m[0], live: L[4] - m[1], supp: sup ? (L[2] + L[3]) / 2 - m[2] : null });
 }
 const RAW_ROWS = CARRY ? CARRY.rows : [];
 const GAME_MAP = new Map();   // "날짜|판" → 그 판 10명 원자료 행
@@ -695,13 +697,20 @@ GAME_MAP.forEach((list, key) => {
   const gap = lose.length > 1 ? 100 * Math.exp(calcRow(lose[0]).v) - 100 * Math.exp(calcRow(lose[1]).v) : 0;
   AWARDS.set(key, { mvp: win[0], ace: lose[0], pending, gap });
 });
+// 이 판에서 그 행(선수)이 MVP / ACE인지 — 원자료 행 객체 동일성으로 판별 (판정 보류 ACE는 배지 없음)
+function rowAward(r){
+  const aw = AWARDS.get(r.d + "|" + r.g); if (!aw) return null;
+  const raw = r.src || r;
+  if (aw.mvp === raw) return "mvp";
+  if (!aw.pending && aw.ace === raw) return "ace";
+  return null;
+}
 function awardCounts(pName){
   let mvp = 0, ace = 0;
   for (const r of ROWS) {
     if (r.p !== pName) continue;
-    const aw = AWARDS.get(r.d + "|" + r.g); if (!aw) continue;
-    if (aw.mvp.a === r.a && aw.mvp.p === r.p && aw.mvp.h === r.h) mvp++;
-    if (!aw.pending && aw.ace.a === r.a && aw.ace.p === r.p && aw.ace.h === r.h) ace++;
+    const t = rowAward(r);
+    if (t === "mvp") mvp++; else if (t === "ace") ace++;
   }
   return { mvp, ace };
 }
@@ -857,13 +866,19 @@ function scoreboardHtml(r, meName){
   </div>
   <p class="sb-foot">맨 앞 숫자부터 처치 / 도움 / 죽음 순서예요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요. ‘확인불가’ 줄은 중도 이탈로 기록이 없어 점수 계산에서 빠져요. 게스트는 판마다 달라요.<br>MVP = 이긴 팀 1등 · ACE = 진 팀 1등 (반올림 전 캐리력 원값 기준 · 동점이면 처치 많은 순 → 죽음 적은 순 → 피해 많은 순). 2판 이상 다시 만난 닉네임의 <b>N판</b> 배지를 누르면 그 닉네임의 판 목록을 볼 수 있어요.${pendNote}</p>`;
 }
+// 개별 판 카드 — 맵 이름 바로 옆에 그 선수가 해당 판 MVP(골드) / ACE(보라)일 때만 배지
+function cardAwHtml(r){
+  const t = rowAward(r);
+  return t === "mvp" ? `<span class="aw mvp" title="이 판 MVP — 이긴 팀 1등 (반올림 전 캐리력 원값 기준)">MVP</span>`
+    : t === "ace" ? `<span class="aw ace" title="이 판 ACE — 진 팀 1등 (반올림 전 캐리력 원값 기준)">ACE</span>` : "";
+}
 function matchHtml(r, meName){
   if (typeof meName !== "string") meName = state.mem === RANDOM ? GUEST : state.mem;
   const k = r.d + "|" + r.g, open = state.game === k, s = "<i>/</i>";
   const one = { fire: 100 * Math.exp(r.fire), live: 100 * Math.exp(r.live), supp: r.supp === null ? null : 100 * Math.exp(r.supp) };
   return `<article class="match ${r.w ? "w" : "l"}${open ? " open" : ""}"><button class="mrow" data-game="${k}" aria-expanded="${open}">
     <span class="res">${r.w ? "승" : "패"}</span>${heroFace(r.h)}
-    <span class="m-b"><span class="m-1">${esc(heroName(r.h))}</span><span class="m-2"><span class="num">${r.a[0]}${s}${r.a[3]}${s}${r.a[4]}</span><small>딜 ${fmtN(r.a[1])}</small><small>힐 ${fmtN(r.a[2])}</small></span><span class="m-3">${phaseBadge(r)} ${dateTxt(r.d)} ${r.g}판 · ${esc(r.m)}</span></span>
+    <span class="m-b"><span class="m-1">${esc(heroName(r.h))}</span><span class="m-2"><span class="num">${r.a[0]}${s}${r.a[3]}${s}${r.a[4]}</span><small>딜 ${fmtN(r.a[1])}</small><small>힐 ${fmtN(r.a[2])}</small></span><span class="m-3">${phaseBadge(r)} ${dateTxt(r.d)} ${r.g}판 · <span class="m-maw">${esc(r.m)}${cardAwHtml(r)}</span></span></span>
     <span class="m-s"><span class="num">${f1(100 * Math.exp(r.v))}</span><small>캐리력</small><span class="chev"></span></span></button>
     ${open ? `<div class="fold">${scoreboardHtml(r, meName)}
       <div class="my-detail"><div class="md-h"><b>${esc(meName === GUEST ? "게스트 (랜덤 5번째 자리)" : meName)}</b> 실제 vs 기준 <span>· 3축</span></div>

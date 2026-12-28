@@ -100,11 +100,6 @@
   .donut { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 5px; background: radial-gradient(closest-side, var(--surface) 72%, transparent 74%), conic-gradient(var(--win) calc(var(--p) * 1%), var(--loss) 0); }
   .donut .num { font-size: 18px; color: var(--text); }
   .prof .axes { margin-top: 12px; }
-  .cguide { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  .cguide li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 5px 3px; text-align: center; }
-  .cguide b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
-  .cguide span { display: block; font-size: 11px; line-height: 1.3; color: var(--muted); word-break: keep-all; }
-  .cguide .one { border-color: var(--mc); box-shadow: inset 0 0 0 1px var(--mc); }
   .p-note { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
   .sb { font-size: 11.5px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
   .p-score .sb.few { color: #7f4c00; background: #fff4dd; border: 1px solid #e8b75d; }
@@ -738,8 +733,6 @@ function agg(rows){
   return { n, w, l: n - w, v: toScore(rows.map(r => r.v)), fire: toScore(rows.map(r => r.fire)), live: toScore(rows.map(r => r.live)),
     supp: toScore(rows.filter(r => r.supp !== null).map(r => r.supp)) };
 }
-const CARRY_WORDS = [[90, "할 일은 했음"], [100, "1인분"], [120, "꽤 잘했음"], [150, "오늘 좀 치는데?"], [170, "멱살 캐리 인정"]];
-const guideHtml = () => `<ul class="cguide" aria-label="캐리력 점수 읽는 법">${CARRY_WORDS.map(([n, t]) => `<li${n === 100 ? ' class="one"' : ""}><b class="num">${n}</b><span>${t}</span></li>`).join("")}</ul>`;
 const f1 = v => v === null ? "—" : v.toFixed(1);
 const fmtN = v => v.toLocaleString("ko-KR");
 const wlTxt = a => `${a.n}판 ${a.w}승 ${a.l}패`;
@@ -801,7 +794,7 @@ function profile(){
     <div class="p-id">${faceHtml(state.mem)}<h1>${esc(dispName(state.mem))}</h1></div>
     <div class="p-score"><span>전체 캐리력 v1</span><b class="num">${f1(a.v)}</b>${sampleBadge(a.n)}</div>
     <div class="p-wr"><div class="donut" style="--p:${wr.toFixed(1)}"><b class="num">${wr.toFixed(0)}%</b></div>${a.n}판<br>${a.w}승 ${a.l}패</div>
-  </div>${awHtml}${axes(a)}${guideHtml()}<p class="p-note">${note}</p></section>`;
+  </div>${awHtml}${axes(a)}<p class="p-note">${note}</p></section>`;
 }
 
 /* ── 최근 전적 ── */

@@ -1226,7 +1226,19 @@ function loadRealNews(){
         date: /^\d{4}-\d{2}-\d{2}$/.test(n.date || "") ? n.date : "",
         url: n.url
       }));
+    applyRealNewsFirstCard();
   }).catch(() => {});
+}
+/* 주정 페이지 첫 카드: ow2_news.json 로드 성공 시 news:0(최신 패치노트)을 첫 화면에 즉시 고정.
+   로드 실패·항목 0건이면 기존처럼 주정 본인 광고(피반이하 안경원)가 첫 카드로 그대로 남는다 */
+function applyRealNewsFirstCard(){
+  if (state.mem !== "주정" || adState.mem !== "주정" || !adState.first) return;   // 다른 멤버·이미 회전/닫음 → 안 건드림
+  if (!REAL_NEWS.length || adClosed.has(realKey(0)) || adClosed.has("주정")) return;
+  const host = document.getElementById("ggadHost");
+  if (!host || !host.querySelector(".ggad")) return;
+  adState.cur = realKey(0); adState.first = false;
+  host.innerHTML = adCardHtml(adState.cur);
+  clearInterval(adState.timer); adState.timer = setInterval(adTick, 10000);   // 새 첫 카드 기준으로 10초 다시 시작
 }
 function realNewsAd(i){
   const n = REAL_NEWS[i]; if (!n) return "";
@@ -1247,14 +1259,21 @@ function realNewsAd(i){
 </aside>`;
 }
 const adCardHtml = k => isRealKey(k) ? realNewsAd(+k.slice(REAL_KEY_PREFIX.length)) : memberAd(k);
-/* ── 📣 멤버 광고 회전 — 첫 화면은 본인 광고 고정 → 10초마다 나머지 5명 광고 랜덤 전환 ──
+/* ── 📣 멤버 광고 회전 — 첫 화면은 본인 광고 고정(주정만 최신 진짜 공지 news:0) → 10초마다 나머지 광고 랜덤 전환 ──
    ⓘ/✕ 안내 열림 · 호버 · 화면 밖 · 탭 비활성 시 일시정지 · 멤버 전환 시 clearInterval · 닫은 광고는 다시 안 뜸 */
 const adClosed = new Set();   // 닫은 광고(멤버 키 또는 news:i) — 세션 동안 제외
-const adState = { mem: null, cur: null, timer: null, hover: false, off: false, io: null };
+const adState = { mem: null, cur: null, timer: null, hover: false, off: false, io: null, first: false };
+/* 멤버 첫 카드 키 — 주정은 ow2_news.json 로드 후 news:0(진짜 공지), 로드 실패·미로드 시 본인 광고 유지 */
+function firstAdKey(mem){
+  if (!mem || mem === RANDOM) return null;
+  if (mem === "주정" && REAL_NEWS.length && !adClosed.has(realKey(0))) return realKey(0);
+  return !adClosed.has(mem) ? mem : null;
+}
 const adSlotHtml = () => (adState.mem && adState.mem !== RANDOM && adState.cur && !adClosed.has(adState.cur)) ? adCardHtml(adState.cur) : "";
 const SLIM_AD_HTML = `<div class="ggad-slim" data-infeed-ad aria-label="패러디 광고: 여니 안란 대처 학원"><span class="s-ava" aria-hidden="true"><img src="img/players/yeoni.webp" alt="" width="24" height="24" decoding="async"><i>🎤</i></span><span class="s-tag">AD</span><span class="s-txt">여니 안란 대처 학원 — “안란은 안란으로 대처해야 돼” · 왕의 길 2초 3명 특강</span><span class="s-cta">수강 신청 →</span></div>`;
 function pickNextAd(){
-  const pool = MEMBERS.filter(k => k !== adState.mem && !adClosed.has(k));
+  // 주정 페이지: 첫 카드가 진짜 공지여도 본인 광고(피반이하 안경원)를 회전 후보에 그대로 포함 (다른 멤버는 기존처럼 본인 광고 제외)
+  const pool = MEMBERS.filter(k => !adClosed.has(k) && (k !== adState.mem || adState.mem === "주정"));
   if (adState.mem === "주정") REAL_NEWS.forEach((_, i) => { const k = realKey(i); if (!adClosed.has(k)) pool.push(k); });   // 주정 페이지에서만 진짜 공지 후보 추가
   if (!pool.length) return null;
   const others = pool.filter(k => k !== adState.cur);
@@ -1267,7 +1286,7 @@ function adTick(){
   if (adState.hover || adState.off) return;                 // 호버 · 화면 밖 → 일시정지
   if (host.querySelector(".ggad-note.on")) return;          // ⓘ/✕ 안내 열림 → 일시정지
   const next = pickNextAd(); if (!next) return;
-  adState.cur = next;
+  adState.cur = next; adState.first = false;
   host.innerHTML = adCardHtml(next);
 }
 function afterAdRender(){
@@ -1292,7 +1311,8 @@ function render(){
     clearInterval(adState.timer); adState.timer = null;
     if (adState.io) { try { adState.io.disconnect(); } catch (e) {} adState.io = null; }
     adState.mem = state.mem; adState.hover = false; adState.off = false;
-    adState.cur = (state.mem !== RANDOM && !adClosed.has(state.mem)) ? state.mem : null;   // 첫 화면은 본인 광고 고정
+    adState.first = true;
+    adState.cur = firstAdKey(state.mem);   // 첫 화면: 주정은 진짜 공지(news:0), 나머지는 본인 광고 고정
   }
   if (!CARRY) { $("#main").innerHTML = `<p class="err">전적 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
   const isR = state.mem === RANDOM, tabs = isR ? RTABS : isAdmin() ? TABS.concat([["subrole", "역할군"]]) : TABS;
@@ -1470,7 +1490,7 @@ document.addEventListener("click", ev => {
     note.classList.add("on");
   };
   if (ev.target.closest("[data-ggad-why]")) showNote((ad.classList.contains("real") ? "이 공지가 표시되는 이유: " : "이 광고가 표시되는 이유: ") + ad.dataset.why, [["돌아가기", hideNote]]);
-  else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); ad.remove(); }], ["계속 보기", hideNote]]);
+  else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); adState.first = false; ad.remove(); }], ["계속 보기", hideNote]]);
 });
 route();
 loadRealNews();   // 진짜 공지(ow2_news.json) 비동기 로드 — 실패해도 페이지·기존 광고 회전에 영향 없음

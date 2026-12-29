@@ -29,6 +29,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   if (!req.url.startsWith(self.registration.scope)) return;
+  if (req.headers.has("x-jj-check")) return; // app.js의 새 버전 확인은 저장본을 거치지 않는다
 
   // no-cache = 브라우저에 남은 파일도 매번 서버에 최신인지 확인
   const network = fetch(new Request(req, { cache: "no-cache" }));

@@ -440,6 +440,29 @@
   }
   .imp-summary b { color: var(--text); }
   .imp-summary .err { color: var(--loss); font-weight: 700; }
+
+  /* 📦 6:6 전용 탭 (2026-12-29) */
+  .six-mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .six-mini-table th, .six-mini-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .six-mini-table th:first-child, .six-mini-table td:first-child { text-align: left; }
+  .six-mini-table thead th { color: var(--muted); font-size: 11px; font-weight: 700; }
+  .six-mini-table tbody tr:last-child td { border-bottom: none; }
+  .six-table { min-width: 780px; font-size: 12px; }
+  .six-table th, .six-table td { padding: 6px 6px; vertical-align: top; }
+  .six-table td.six-picks { white-space: normal; min-width: 230px; text-align: left; }
+  .six-table .pick-chip { display: inline-block; margin: 1px 3px 1px 0; font-size: 11px; }
+  .six-diff-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .six-diff-table th, .six-diff-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .six-diff-table th:first-child, .six-diff-table td:first-child { text-align: center; width: 22px; }
+  .six-diff-table th:nth-child(2), .six-diff-table td:nth-child(2) { text-align: left; }
+  .six-diff-table thead th { color: var(--muted); font-size: 11px; font-weight: 700; }
+  .six-diff-table tbody tr:last-child td { border-bottom: none; }
+  .six-diff-table .sd-hero { font-weight: 700; }
+  .six-diff-table .sd-hero .role-tag { font-size: 9.5px; padding: 1px 4px; margin-left: 2px; }
+  .six-diff-table .sd-n { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; }
+  .six-diff-pos { color: var(--win); font-weight: 800; }
+  .six-diff-neg { color: var(--loss); font-weight: 800; }
+  .six-subcard { background: var(--surface-2); box-shadow: none; }
 </style>
 </head>
 <body>
@@ -476,6 +499,7 @@
     <button class="tab" data-tab="synergyHub">🔥 시너지</button>
     <button class="tab" data-tab="seasons">📅 시즌 정리</button>
     <button class="tab" data-tab="allLog">📋 전체 기록</button>
+    <button class="tab" data-tab="six">📦 6:6 기록</button>
     <button class="tab" data-tab="add" data-admin="1">➕ 새 판 기록</button>
     <button class="tab" data-tab="manage" data-admin="1">⚙️ 맵·영웅 등록</button>
   </nav>
@@ -1211,13 +1235,230 @@ function computeStats(matches) {
   return { total, wins, losses, modes, mapStats, sideStats, memberStats, tiers, funTiers, duos, squads };
 }
 
+// ══ 📦 6:6 기록 전용 탭 (2026-12-29) ═══════════════════════════════════════
+// 원본 data.js 894판은 그대로 두고, 팀 인원 n === 6 인 48판만 이 탭에서 따로 보여 준다.
+// 메인 탭(전체 개요·맵·티어표·멤버·영웅기록·시너지·시즌 정리·전체 기록)은 전부 5:5(846판)만 집계한다.
+// 용병 이름은 data.js에 없어서 원본 엑셀(「주정뱅이팀 원본_894판_20261229.xlsx」 데이터 시트 21열·이름)을 날짜로 맞췄다.
+const SIX_SIX_MERC_BY_DATE = {
+  "2026-04-13": "루미큐브",   // 11판
+  "2026-05-28": "갓",        // 9판
+  "2026-07-15": "루미큐브",   // 5판
+  "2026-07-31": "루미큐브",   // 12판
+  "2026-08-01": ""            // 11판 · 원본 21열 이름 공백(이름 없는 용병)
+};
+const SIX_SIX_NAMED_MERCS = ["루미큐브", "갓", "타락"];   // 타락은 6:6 0판 (원본 21열 실측)
+
+function isSixSixMatch(m) { return Number(m && m.n) === 6; }
+
+function renderSixSix(ms66) {
+  const rows = ms66.map(m => Object.assign({}, m, { _d: normalizeDate(m.d, m.s) || "" }))
+    .sort((a, b) => (a._d < b._d ? -1 : a._d > b._d ? 1 : (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0)));
+  const total = rows.length;
+  const wins = rows.filter(m => m.w === 1).length;
+  const losses = total - wins;
+  const wr = total ? wins / total * 100 : 0;
+  const wrCol = v => v >= 56 ? "var(--win)" : v < 45 ? "var(--loss)" : "var(--text)";
+  const pct1 = (w, t) => t ? (w / t * 100).toFixed(1) + "%" : "-";
+  const md = d => d ? d.slice(5).replace("-", "/") : "-";
+  const roleOf = h => HEROES[h] || "딜러";
+
+  // 날짜별 · 시즌별
+  const dateMap = {}, seasonMap = {};
+  rows.forEach(m => {
+    const d = m._d || "-";
+    if (!dateMap[d]) dateMap[d] = { key: d, t: 0, w: 0 };
+    dateMap[d].t++; dateMap[d].w += m.w ? 1 : 0;
+    const sk = String(m.s);
+    if (!seasonMap[sk]) seasonMap[sk] = { key: sk, t: 0, w: 0 };
+    seasonMap[sk].t++; seasonMap[sk].w += m.w ? 1 : 0;
+  });
+  const dateRows = Object.values(dateMap).sort((a, b) => a.key < b.key ? -1 : 1);
+  const seasonRows = Object.values(seasonMap).sort((a, b) => Number(a.key) - Number(b.key));
+
+  // 함께한 용병 (원본 엑셀 데이터 시트 21열 이름 기준 · 날짜 매칭)
+  const mercMap = {};
+  rows.forEach(m => {
+    let nm = SIX_SIX_MERC_BY_DATE[m._d];
+    if (nm === undefined) nm = "미상";
+    if (nm === "") nm = "이름 없는 용병";
+    if (!mercMap[nm]) mercMap[nm] = { name: nm, t: 0, w: 0, days: new Set() };
+    mercMap[nm].t++; mercMap[nm].w += m.w ? 1 : 0; mercMap[nm].days.add(m._d);
+  });
+  const mercRows = SIX_SIX_NAMED_MERCS.map(nm => mercMap[nm] || { name: nm, t: 0, w: 0, days: new Set() });
+  if (mercMap["이름 없는 용병"]) mercRows.push(mercMap["이름 없는 용병"]);
+  Object.values(mercMap).forEach(x => {
+    if (!SIX_SIX_NAMED_MERCS.includes(x.name) && x.name !== "이름 없는 용병") mercRows.push(x);
+  });
+  const mercNote = mercRows.map(x => `${x.name} ${x.t}판${x.t ? `(${[...x.days].sort().map(md).join("·")})` : ""}`).join(" · ");
+
+  // 멤버별 6:6 주요 영웅 — 2판 이상 출전 영웅을 주요 영웅으로, 1판짜리는 종 수만 적는다
+  const members = SEED.members.map(mem => {
+    const mine = rows.filter(m => m.p && m.p[mem.id]);
+    const w = mine.filter(m => m.w === 1).length;
+    const hmap = {};
+    mine.forEach(m => {
+      const h = resolveHeroName(m.p[mem.id]);
+      if (!h) return;
+      if (!hmap[h]) hmap[h] = { hero: h, t: 0, w: 0 };
+      hmap[h].t++; hmap[h].w += m.w ? 1 : 0;
+    });
+    const all = Object.values(hmap).sort((a, b) => b.t - a.t || b.w - a.w || String(a.hero).localeCompare(String(b.hero), "ko"));
+    const main = all.filter(x => x.t >= 2);
+    return { id: mem.id, label: mem.label, g: mine.length, w, l: mine.length - w,
+      wr: mine.length ? w / mine.length * 100 : 0, main, distinct: all.length, rest: all.length - main.length };
+  });
+
+  // 5:5 vs 6:6 영웅 승률 차이 — 파티원 픽(p)만 · 양쪽 5판 이상 · |6:6 − 5:5| 큰 순
+  const heroAgg = list => {
+    const o = {};
+    list.forEach(m => Object.entries(m.p || {}).forEach(([mid, raw]) => {
+      const h = resolveHeroName(raw);
+      if (!h) return;
+      if (!o[h]) o[h] = { hero: h, t: 0, w: 0 };
+      o[h].t++; o[h].w += m.w ? 1 : 0;
+    }));
+    return o;
+  };
+  const agg66 = heroAgg(rows);
+  const agg55 = heroAgg(getAllMatches().filter(m => !isSixSixMatch(m)));
+  const MIN_G = 5;
+  const diffs = Object.keys(agg66)
+    .filter(h => agg66[h].t >= MIN_G && agg55[h] && agg55[h].t >= MIN_G)
+    .map(h => {
+      const a = agg66[h], b = agg55[h];
+      const w6 = a.w / a.t * 100, w5 = b.w / b.t * 100;
+      return { hero: h, role: roleOf(h), t6: a.t, w6: a.w, wr6: w6, t5: b.t, w5: b.w, wr5: w5, diff: w6 - w5 };
+    })
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff) || b.t6 - a.t6 || String(a.hero).localeCompare(String(b.hero), "ko"));
+
+  return `
+  <div class="grid">
+    <div class="card">
+      <div class="card-title"><span>📦 6:6 전체 기록</span><span>6:6 전용 · 기록보관소 이 탭에만</span></div>
+      <p class="sub" style="margin:0 0 10px">팀 인원이 6명(6:6)으로 치른 판만 모은 표야. 원본 <b>data.js 894판</b>은 그대로 두고 <b>n = 6</b>인 판만 여기서 따로 센다. 다른 탭(전체 개요·맵·티어표·멤버·영웅기록·시너지·시즌 정리·전체 기록)은 전부 <b>5:5 846판</b>만 집계한다.</p>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v">${total}<small>판</small></div><div class="k">6:6 판</div></div>
+        <div class="kpi"><div class="v" style="font-size:20px;white-space:nowrap"><span style="color:var(--win)">${wins}</span>승 <span style="color:var(--loss)">${losses}</span>패</div><div class="k">전적</div></div>
+        <div class="kpi"><div class="v" style="color:${wrCol(wr)}">${wr.toFixed(1)}<small>%</small></div><div class="k">승률</div></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title"><span>📅 날짜별</span><span>${dateRows.length}일</span></div>
+        <div class="hs-table-wrap">
+          <table class="six-mini-table">
+            <thead><tr><th>날짜</th><th>판</th><th>전적</th><th>승률</th></tr></thead>
+            <tbody>
+              ${dateRows.map(x => `<tr><td>${esc(x.key)}</td><td>${x.t}</td><td><span style="color:var(--win)">${x.w}</span>승 <span style="color:var(--loss)">${x.t - x.w}</span>패</td><td style="color:${wrCol(x.w / x.t * 100)};font-weight:700">${pct1(x.w, x.t)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🗓️ 시즌별</span><span>${seasonRows.length}시즌</span></div>
+        <div class="hs-table-wrap">
+          <table class="six-mini-table">
+            <thead><tr><th>시즌</th><th>판</th><th>전적</th><th>승률</th></tr></thead>
+            <tbody>
+              ${seasonRows.map(x => `<tr><td>S${esc(Number(x.key).toFixed(1))}</td><td>${x.t}</td><td><span style="color:var(--win)">${x.w}</span>승 <span style="color:var(--loss)">${x.t - x.w}</span>패</td><td style="color:${wrCol(x.w / x.t * 100)};font-weight:700">${pct1(x.w, x.t)}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🧑‍🤝‍🧑 함께한 용병</span><span>원본 엑셀 데이터 시트 21열(이름) 기준</span></div>
+      <div class="hs-table-wrap">
+        <table class="six-mini-table">
+          <thead><tr><th>용병</th><th>판</th><th>전적</th><th>승률</th><th>함께한 날</th></tr></thead>
+          <tbody>
+            ${mercRows.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${x.t}판</td><td>${x.t ? `<span style="color:var(--win)">${x.w}</span>승 <span style="color:var(--loss)">${x.t - x.w}</span>패` : "-"}</td><td>${x.t ? `<span style="color:${wrCol(x.w / x.t * 100)};font-weight:700">${pct1(x.w, x.t)}</span>` : "-"}</td><td>${x.t ? [...x.days].sort().map(md).join(" · ") : "—"}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin:8px 0 0">「주정뱅이팀 원본_894판_20261229.xlsx」 <b>데이터</b> 시트 21열(이름) 실측: ${esc(mercNote)}. 타락은 6:6 기록 0판.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>👤 멤버별 6:6 주요 영웅</span><span>6:6 2판 이상 출전 영웅</span></div>
+      <p class="sub" style="margin:0 0 10px">멤버 본인이 6:6에서 픽한 영웅만 센다(용병 픽 제외). <b>2판 이상</b> 쓴 영웅을 주요 영웅으로 묶고, 1판짜리는 종 수만 적었다.</p>
+      <div class="grid grid-2">
+        ${members.map(mm => `
+          <div class="card six-subcard">
+            <div class="card-title" style="margin-bottom:6px"><span>${esc(mm.label)}</span><span>${mm.g}판 ${mm.w}승 ${mm.l}패 · <b style="color:${mm.g ? wrCol(mm.wr) : "var(--muted)"}">${mm.g ? mm.wr.toFixed(1) + "%" : "-"}</b></span></div>
+            ${mm.g ? `
+            <div class="hs-table-wrap">
+              <table class="six-mini-table">
+                <thead><tr><th>영웅</th><th>역할</th><th>판</th><th>승</th><th>패</th><th>승률</th></tr></thead>
+                <tbody>
+                  ${mm.main.map(x => `<tr><td><b>${esc(x.hero)}</b></td><td><span class="role-tag r-${roleOf(x.hero)}">${roleOf(x.hero)}</span></td><td>${x.t}</td><td style="color:var(--win);font-weight:700">${x.w}</td><td style="color:var(--loss);font-weight:700">${x.t - x.w}</td><td style="color:${wrCol(x.w / x.t * 100)};font-weight:700">${pct1(x.w, x.t)}</td></tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted)">2판 이상 쓴 영웅 없음</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+            <div class="sub" style="margin-top:6px">주요 영웅 ${mm.main.length}종${mm.rest ? ` · 1판짜리 ${mm.rest}종` : ""} · 6:6에서 쓴 영웅 총 ${mm.distinct}종</div>` : `<div class="sub">6:6 출전 없음</div>`}
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📊 5:5와 승률이 크게 다른 영웅</span><span>양쪽 ${MIN_G}판 이상 · ${diffs.length}종 · 차이 큰 순</span></div>
+      <p class="sub" style="margin:0 0 10px">파티원 픽(<b>p</b>)만 셌고 용병 픽은 뺐다. <b>6:6 ${MIN_G}판 이상 &amp; 5:5 ${MIN_G}판 이상</b>인 영웅만 비교한다. 차이 = 6:6 승률 − 5:5 승률(%p) · 5:5는 846판 기준.</p>
+      <div class="hs-table-wrap">
+        <table class="six-diff-table">
+          <thead><tr><th>#</th><th>영웅</th><th>5:5</th><th>6:6</th><th>차이</th></tr></thead>
+          <tbody>
+            ${diffs.map((x, i) => `<tr>
+              <td class="sub">${i + 1}</td>
+              <td><div class="sd-hero">${esc(x.hero)} <span class="role-tag r-${x.role}">${x.role}</span></div></td>
+              <td><span class="sd-n">${x.t5}판</span>${x.wr5.toFixed(1)}%</td>
+              <td><span class="sd-n">${x.t6}판</span><b>${x.wr6.toFixed(1)}%</b></td>
+              <td class="${x.diff >= 0 ? "six-diff-pos" : "six-diff-neg"}">${x.diff > 0 ? "+" : x.diff < 0 ? "−" : ""}${Math.abs(x.diff).toFixed(1)}%p</td>
+            </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px 0">양쪽 ${MIN_G}판 이상인 영웅이 없어.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋 6:6 경기 목록</span><span>${total}판</span></div>
+      <div class="hs-table-wrap">
+        <table class="hs-table six-table">
+          <thead><tr><th>#</th><th>날짜</th><th>시즌</th><th>맵</th><th>공수</th><th>결과</th><th>우리 픽 (멤버 + 용병)</th><th>상대 픽</th></tr></thead>
+          <tbody>
+            ${rows.map((m, i) => {
+              const picks = Object.entries(m.p || {});
+              const mercs = m.x || [];
+              return `<tr>
+                <td class="sub">${i + 1}</td>
+                <td>${esc(m._d || "-")}</td>
+                <td>S${esc(m.s)}</td>
+                <td>${esc(m.m || "-")}</td>
+                <td>${esc(m.sd || "-")}</td>
+                <td><span class="res-pill ${m.w ? "w" : "l"}">${m.w ? "승" : "패"}</span></td>
+                <td class="six-picks">${picks.map(([mid, h]) => `<span class="pick-chip">${esc(memberLabel(mid))} ${esc(resolveHeroName(h))}</span>`).join("")}${mercs.map(h => `<span class="pick-chip" style="border:1px dashed var(--border)">🧑 용병 ${esc(resolveHeroName(h))}</span>`).join("")}</td>
+                <td class="six-picks">${(m.e || []).map(h => `<span class="pick-chip" style="color:var(--loss)">${esc(resolveHeroName(h))}</span>`).join("") || "-"}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
 function render() {
   refreshCustomData();
-  const matches = getAllMatches();
+  const allMatches = getAllMatches();
+  // 2026-12-29: 이 페이지의 메인 탭은 전부 5:5(n !== 6)만 집계한다. 6:6 48판은 원본 data.js에서 지우지 않고
+  // '📦 6:6 기록' 탭에서만 따로 보여 준다.
+  const matches = allMatches.filter(m => !isSixSixMatch(m));
+  const matches66 = allMatches.filter(m => isSixSixMatch(m));
   const st = computeStats(matches);
-  const addedCount = loadAddedMatches().length;
+  const addedCount = loadAddedMatches().filter(m => !isSixSixMatch(m)).length;
   document.getElementById("subSummary").textContent =
-    `총 ${st.total}판 기록${addedCount ? ` (+${addedCount}판)` : ""}`;
+    `총 ${st.total}판 기록 · 5:5${addedCount ? ` (+${addedCount}판)` : ""}`;
   document.getElementById("hdrWr").textContent = pct(st.wins, st.total);
   document.getElementById("hdrRec").textContent = `${st.wins}승 ${st.losses}패`;
 
@@ -1271,6 +1512,7 @@ function render() {
   else if (state.tab === "members") view.innerHTML = renderMembers(matches, st);
   else if (state.tab === "seasons") view.innerHTML = renderSeasons(matches, st);
   else if (state.tab === "allLog") view.innerHTML = renderAllLog(matches);
+  else if (state.tab === "six") view.innerHTML = renderSixSix(matches66);
   else if (state.tab === "manage") { view.innerHTML = renderManage(); updateSyncBadge(); }
   else if (state.tab === "add") view.innerHTML = renderAdd(matches);
 }
@@ -2100,7 +2342,7 @@ function renderAdd(matches) {
 
     <div class="card">
       <div class="card-title"><span>내보내기 · 백업</span><span>추가 기록 ${added.length}건</span></div>
-      <p class="sub" style="margin-top:0">새 판은 브라우저에 저장되고 기존 ${SEED.matches.length}판과 합쳐져 티어·시너지에 바로 반영돼.</p>
+      <p class="sub" style="margin-top:0">새 판은 브라우저에 저장되고 기존 5:5 ${SEED.matches.filter(m => !isSixSixMatch(m)).length}판과 합쳐져 티어·시너지에 바로 반영돼.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-sec" onclick="exportJSON()">📤 JSON 백업 (추가 기록·설정)</button>
         <button class="btn-sec" onclick="openImportModal()">📥 JSON 복원</button>
@@ -2681,7 +2923,7 @@ function colPct(w, t) { return t ? colRound((w / t) * 100) : 0; }
 // ① 시즌별 승률(최근 2시즌 vs 통산) ② 맵 극단값 ③ 영웅·멤버 승률 급등·급락 ④ 콤보 시너지
 function buildColumnFacts() {
   refreshCustomData();
-  const matches = getAllMatches().slice().sort((a, b) => String(a.d || "").localeCompare(String(b.d || "")));
+  const matches = getAllMatches().filter(m => !isSixSixMatch(m)).slice().sort((a, b) => String(a.d || "").localeCompare(String(b.d || "")));
   const st = computeStats(matches);
   const total = st.total;
   const wins = st.wins;

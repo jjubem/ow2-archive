@@ -969,10 +969,11 @@ function buildAllMatches(){
     var legacy = JSON.parse(localStorage.getItem("ow2_added_matches")||"[]");
     if (Array.isArray(legacy)) list = list.concat(legacy);
     // 날짜는 archive.html과 똑같이 YYYY-MM-DD로 맞춘다 (예전 "09월 21일" → 시즌 기준 연도)
+    // 2026-12-29: 주정PS는 5:5만 집계한다. 팀 인원 n === 6 인 6:6 48판은 뺀다(기록보관소 '📦 6:6 기록' 탭 전용).
     return SEED.matches.concat(list).map(function(m){
       return (m && typeof m === "object") ? Object.assign({}, m, { d: normalizeDate(m.d, m.s) }) : m;
-    });
-  } catch(e){ return SEED.matches; }
+    }).filter(function(m){ return Number(m && m.n) !== 6; });
+  } catch(e){ return SEED.matches.filter(function(m){ return Number(m && m.n) !== 6; }); }
 }
 let MATCHES = (window.__ALL_MATCHES__ || (window.__ALL_MATCHES__ = buildAllMatches()));
 // 직접 등록한 영웅(archive.html의 ⚙️ 맵·영웅 등록 탭)도 같은 역할표로 읽고,

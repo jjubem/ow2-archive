@@ -69,19 +69,26 @@
   }
 
   // 앱을 켜 둔 사이 새 파일이 올라왔는지 확인. 쓰던 내용이 날아가지 않게 자동 새로고침 대신 알려만 준다.
+  // GitHub Pages는 같은 배포라도 서버마다 etag가 다르다. 그래서 etag는 1차 거름망으로만 쓰고, 다르면 내용까지 비교한다.
   let files = [], base = null, last = 0;
-  const stamp = async () => (await Promise.all(files.map(async (u) => {
-    const r = await fetch(u, { method: "HEAD", cache: "no-store" });
+  const seen = new Set(); // 지금 화면과 내용이 같다고 확인된 etag 묶음
+  const each = async (opt, read) => (await Promise.all(files.map(async (u) => {
+    const r = await fetch(u, opt);
     if (!r.ok) throw new Error(r.status);
-    return r.headers.get("etag") || r.headers.get("last-modified") || "";
+    return read(r);
   }))).join("|");
+  const stamp = () => each({ method: "HEAD", cache: "no-store" }, (r) => r.headers.get("etag") || r.headers.get("last-modified") || "");
+  const content = (cache) => each({ cache, headers: { "x-jj-check": "1" } }, async (r) =>
+    [...new Uint8Array(await crypto.subtle.digest("SHA-256", await r.arrayBuffer()))].join(","));
   async function checkNew() {
     if (document.visibilityState !== "visible" || Date.now() - last < 30000) return;
     last = Date.now();
     try {
+      if (base === null) base = await content("force-cache");
       const now = await stamp();
-      if (base === null) base = now;
-      else if (now !== base) showBar("새 버전이 올라왔어", "새로고침");
+      if (seen.has(now)) return;
+      if (await content("no-cache") === base) seen.add(now);
+      else showBar("새 버전이 올라왔어", "새로고침");
     } catch (e) { /* 연결이 안 되면 다음에 다시 확인 */ }
   }
 

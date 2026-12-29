@@ -2735,7 +2735,7 @@ function renderSaberView(){
           <div style="font-size:10.5px;color:var(--ps-cyan);font-weight:800;letter-spacing:0.5px">OW2.PS · SABERMETRICS v2</div>
           <div style="font-size:19px;font-weight:800;margin-top:1px">🧪 주정뱅이팀 세이버메트릭스</div>
         </div>
-        <span class="stats-badge" id="saberBadge">📅 ${esc(SABER_META.basis || "858판 · 작성 2026-12-22")}</span>
+        <span class="stats-badge" id="saberBadge">📅 ${esc(SABER_META.basis || "5:5 846판 · 작성 2026-12-30")}</span>
       </div>
       <div class="stat-note" style="margin-top:6px">${esc(SABER_META.model || "")}<br>출처: ${esc(SABER_META.source || "")}</div>
     </div>
@@ -2749,7 +2749,7 @@ function renderSaberView(){
         <input id="saberSearchBox" type="search" placeholder="영웅·역할 검색 (예: 안란, 돌격)" value="${esc(saberQ)}" oninput="saberSearch(this.value)">
       </div>
       <div id="saberRapmBody">${saberRapmBodyHtml()}</div>
-      <div class="sb2-foot">RAPM = 우리 팀에 있으면 +1, 적에 있으면 −1로 놓고 858판을 로지스틱 회귀로 푼 '혼자서 만드는 승리 체급'(λ=30) · 평균 대비 = 그 영웅을 우리가 뽑은 판에서 기대 승률보다 더 이긴 정도(%p) · Adj-WR+ = 시간가중 보정 승률 · OW-WAA = 기대 승수(시간가중). 판수 적은 영웅은 흔들릴 수 있어.</div>
+      <div class="sb2-foot">RAPM = 우리 팀에 있으면 +1, 적에 있으면 −1로 놓고 846판을 로지스틱 회귀로 푼 '혼자서 만드는 승리 체급'(λ=30) · 평균 대비 = 그 영웅을 우리가 뽑은 판에서 기대 승률보다 더 이긴 정도(%p) · Adj-WR+ = 시간가중 보정 승률 · OW-WAA = 기대 승수(시간가중). 판수 적은 영웅은 흔들릴 수 있어.</div>
     </div>
 
     <div class="panel" id="saberAsymCard">
@@ -2763,7 +2763,7 @@ function renderSaberView(){
 
     <div class="sb2-grid">
       <div class="panel" id="saberMhTop">
-        <div class="panel-head"><h2>🔥 멤버×영웅 기대 초과 TOP 3 <span style="font-size:11px;color:var(--muted);font-weight:500">(n≥15 · 83개 중)</span></h2></div>
+        <div class="panel-head"><h2>🔥 멤버×영웅 기대 초과 TOP 3 <span style="font-size:11px;color:var(--muted);font-weight:500">(n≥15 · 85개 중)</span></h2></div>
         <div class="sb2-list">${SABER_MH_TOP.map((x, i) => sbMhRow(x, i, true)).join("")}</div>
       </div>
       <div class="panel" id="saberMhBot">
@@ -3410,7 +3410,7 @@ function render() {
   const sBox = document.getElementById("searchBox");
   if (sBox) sBox.style.display = hideFilter ? "none" : "";
   if (isStats) {
-    document.getElementById("topSub").textContent = "세이버메트릭스 v2 · 858판";
+    document.getElementById("topSub").textContent = "세이버메트릭스 v2 · 846판";
     document.getElementById("mainView").innerHTML = renderDeepView();
     return;
   }

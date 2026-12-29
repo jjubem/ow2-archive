@@ -411,17 +411,15 @@
   .ggad.real .ggad-title { font-size: 19px; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ggad.real .ggad-desc { color: #9fc2ff; font-weight: 700; }
   .ggad.real .ggad-cta { background: #6cc8ff; color: #0c1733; }
-  .gg-realvis { background: linear-gradient(160deg, #101c3c, #1a2450); flex-direction: column; gap: 8px; padding: 26px 8px 10px; }
-  .gg-realvis svg { display: block; width: 92px; height: auto; }
-  .gg-real-kind { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #6cc8ff; color: #0c1733; font-size: 12px; font-weight: 900; line-height: 1.5; white-space: nowrap; }
+  .gg-realvis { background: linear-gradient(160deg, #101c3c, #1a2450); padding: 24px 8px 8px; }
+  .gg-realvis svg { display: block; width: 100px; height: auto; }
   @media (max-width: 600px) {
     .ggad-in { grid-template-columns: minmax(0,1fr) 122px; height: 176px; }
     .ggad.real .ggad-brand { gap: 4px; }
     .ggad-live { font-size: 10.5px; padding: 1.5px 6px; }
     .ggad.real .ggad-title { font-size: 15px; line-height: 1.26; margin-bottom: 3px; }
-    .gg-realvis { padding: 22px 5px 8px; gap: 6px; }
-    .gg-realvis svg { width: 68px; }
-    .gg-real-kind { font-size: 10.5px; padding: 1px 8px; }
+    .gg-realvis { padding: 20px 5px 6px; }
+    .gg-realvis svg { width: 76px; }
     .ggad-copy { padding: 28px 8px 12px 13px; }
     .ggad-brand { font-size: 11px; }
     .ggad-title { font-size: 16.5px; letter-spacing: -0.3px; }
@@ -1232,20 +1230,19 @@ function loadRealNews(){
 }
 function realNewsAd(i){
   const n = REAL_NEWS[i]; if (!n) return "";
-  return `<aside class="ggad real" data-ggad-ad data-ad-key="${realKey(i)}" data-why="블리자드 공식 페이지에서 자동으로 가져온 최신 소식이기 때문입니다." aria-label="진짜 공지: ${esc(n.kind)} ${esc(n.title)}">
+  return `<aside class="ggad real" data-ggad-ad data-ad-key="${realKey(i)}" data-why="자동으로 가져온 최신 소식이에요." aria-label="진짜 공지: ${esc(n.kind)} ${esc(n.title)}">
   <div class="ggad-in">
     <div class="ggad-copy">
-      <span class="ggad-brand"><b class="ggad-live">진짜 공지</b> · 블리자드</span>
+      <span class="ggad-brand"><b class="ggad-live">${esc(n.kind)}</b></span>
       <strong class="ggad-title">${esc(n.title)}</strong>
-      <p class="ggad-desc">${esc(n.kind)}${n.date ? ` · ${esc(n.date)}` : ""}</p>
+      ${n.date ? `<p class="ggad-desc">${esc(n.date)}</p>` : ""}
       <a class="ggad-cta" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
     </div>
     <div class="ggad-vis gg-realvis" aria-hidden="true">
       <svg viewBox="0 0 120 100" aria-hidden="true"><rect x="26" y="14" width="68" height="72" rx="6" fill="#f1f5ff"/><rect x="34" y="24" width="38" height="8" rx="2" fill="#ff4d4d"/><rect x="34" y="38" width="52" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="48" width="46" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="58" width="50" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="68" width="30" height="5" rx="2" fill="#9fb3d9"/><circle cx="88" cy="72" r="17" fill="#6cc8ff"/><path d="M80 72l6 6 11-13" fill="none" stroke="#0c1733" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="gg-real-kind">${esc(n.kind)}</span>
     </div>
   </div>
-  <div class="ggad-bar"><span>공식 출처 · 블리자드</span><span><button type="button" data-ggad-why aria-label="이 공지가 표시되는 이유">ⓘ</button><button type="button" data-ggad-x aria-label="공지 닫기">✕</button></span></div>
+  <div class="ggad-bar"><span>진짜 공지</span><span><button type="button" data-ggad-why aria-label="이 공지가 표시되는 이유">ⓘ</button><button type="button" data-ggad-x aria-label="공지 닫기">✕</button></span></div>
   <div class="ggad-note" role="status"></div>
 </aside>`;
 }
@@ -1472,7 +1469,7 @@ document.addEventListener("click", ev => {
     note.append(sp, row);
     note.classList.add("on");
   };
-  if (ev.target.closest("[data-ggad-why]")) showNote("이 광고가 표시되는 이유: " + ad.dataset.why, [["돌아가기", hideNote]]);
+  if (ev.target.closest("[data-ggad-why]")) showNote((ad.classList.contains("real") ? "이 공지가 표시되는 이유: " : "이 광고가 표시되는 이유: ") + ad.dataset.why, [["돌아가기", hideNote]]);
   else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); ad.remove(); }], ["계속 보기", hideNote]]);
 });
 route();

@@ -28,11 +28,11 @@ def ax(k, col, desc, inv=False):
 
 
 AXES = {
-    "돌격": [ax("처치 관여", KP, "처치 비율"), ax("압박", "damage", "피해"), ax("마무리", "eliminations", "처치"),
+    "돌격": [ax("처치 관여", KP, "처치 비율"), ax("압박", "damage", "피해"), ax("처치", "eliminations", "처치"),
            ax("생존", "deaths", "덜 죽음", True), ax("연계", "assists", "도움")],
     "공격": [ax("화력", "damage", "피해"), ax("처치", "eliminations", "처치"), ax("생존", "deaths", "덜 죽음", True),
            ax("도움", "assists", "도움"), ax("처치 관여", KP, "처치 비율")],
-    "지원": [ax("딜지원", "damage", "피해"), ax("힐집중", "healing", "치유"), ax("마무리", "eliminations", "처치"),
+    "지원": [ax("딜지원", "damage", "피해"), ax("힐집중", "healing", "치유"), ax("처치", "eliminations", "처치"),
            ax("생존", "deaths", "덜 죽음", True), ax("연계", "assists", "도움")],
 }
 

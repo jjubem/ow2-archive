@@ -5,12 +5,18 @@
       (master_v1_20261225. CSV는 저장소에 넣지 않음)
 
 원래 스크립트가 저장소에 없어 기존 ps_shape3_v1.js 결과를 그대로 재현하도록 다시 만든 것.
-계산: 집합 = incl_per_min=Y. 영웅별 평소 값 = 같은 역할·영웅을 한 전원(아군·상대) 기록 합 ÷ 경기 시간 합.
-      raw = 내 기록 합 ÷ Σ(평소 값 × 내 경기 시간) − 1 (%), 데스는 부호 반전. shape = raw − 그 역할 축 평균(4축 또는 5축).
-      r20 = 영웅이 확인된 판 중 최근 20판. 평소 값은 전체 판 것을 그대로 씀.
+계산: 집합 = incl_per_min=Y. 모든 값은 10분당.
+      O = 내 기록, E = 같은 역할·영웅을 한 전원(아군·상대)의 평소 기록(영웅별 경기 시간으로 가중).
+      L = ln((O + c) ÷ (E + c)), 데스는 부호 반전. c = 그 역할 전체의 10분당 평균 (평소 기록이 적은 영웅의 % 폭주 방지).
+      SD = 양 팀 전원의 한 판 단위 L의 표준편차(역할·축별). 멤버 기록이 아니라 역할 합동 고정값이라 전체·r20 눈금이 같음.
+      점수 = K × L ÷ SD, shape = 점수 − 그 역할 축 평균(4축 또는 5축). raw = O ÷ E − 1 (%, 데스는 부호 반전)로 표시 참고용.
+      값은 자르지 않음. 눈금(roleLimit) 자르기는 화면에서 그릴 때만.
+      r20 = 영웅이 확인된 판 중 최근 20판. c·SD·평소 기록은 전체 판 것을 그대로 씀.
 """
 import csv
 import json
+import math
+import statistics
 import sys
 from collections import defaultdict
 
@@ -18,7 +24,8 @@ SRC = "master_v1_20261225"
 MEMBERS = ["주정", "남극", "여니", "거북", "정성", "바움"]
 COLORS = {"주정": "#ef5148", "남극": "#58a8f2", "여니": "#f6cb2e", "거북": "#5ec46c", "정성": "#a98bf0", "바움": "#f472b6"}
 ROLES = ["돌격", "공격", "지원"]
-ROLE_LIMIT = {"돌격": 20, "공격": 35, "지원": 30}
+K = 35   # 표시 배율: 한 판 흔들림 1 SD = 35
+ROLE_LIMIT = {"돌격": 35, "공격": 35, "지원": 35}
 
 
 def ax(k, col, desc, inv=False):
@@ -110,19 +117,40 @@ def r1(v):
     return round(v, 1) + 0.0
 
 
-def shape(rows, role, base):
-    raw = []
+def log_ratio(o, e, c, inv):
+    v = math.log((o + c) / (e + c))
+    return -v if inv else v
+
+
+def scales(rows, base):
+    """역할·축별 (완충 c = 역할 10분당 평균, 한 판 단위 L의 SD)"""
+    out = {}
+    for role, axes in AXES.items():
+        for a in axes:
+            col = a["col"]
+            q = [r for r in rows if r["role"] == role and r["hero"] not in UNKNOWN and r[col] is not None]
+            c = 10 * sum(r[col] for r in q) / sum(r["min"] for r in q)
+            ls = [log_ratio(10 * r[col] / r["min"], 10 * base[role, r["hero"], col], c, a["inv"]) for r in q]
+            out[role, col] = c, statistics.pstdev(ls)
+    return out
+
+
+def shape(rows, role, base, scale):
+    raw, pts = [], []
     for a in AXES[role]:
-        got = exp = 0.0
+        got = exp = mins = 0.0
         for r in rows:
-            c = cell(r, a["col"])
-            if c:
-                got += c[0]
-                exp += base[role, r["hero"], a["col"]] * c[1]
+            v = cell(r, a["col"])
+            if v:
+                got += v[0]
+                exp += base[role, r["hero"], a["col"]] * v[1]
+                mins += v[1]
+        c, sd = scale[role, a["col"]]
+        pts.append(K * log_ratio(10 * got / mins, 10 * exp / mins, c, a["inv"]) / sd)
         v = (got / exp - 1) * 100
         raw.append(-v if a["inv"] else v)
-    mean = sum(raw) / len(raw)
-    return {"raw": [r1(v) for v in raw], "mean": r1(mean), "shape": [r1(v - mean) for v in raw]}
+    mean = sum(pts) / len(pts)
+    return {"raw": [r1(v) for v in raw], "mean": r1(mean), "shape": [r1(v - mean) for v in pts]}
 
 
 def subs(rows, role, unk):
@@ -139,6 +167,7 @@ def subs(rows, role, unk):
 
 def build(rows, n_matches):
     base = baseline(rows)
+    scale = scales(rows, base)
     mem = [r for r in rows if r["player"] in MEMBERS]
     known = [r for r in mem if r["hero"] not in UNKNOWN]
     cards = {}
@@ -147,21 +176,22 @@ def build(rows, n_matches):
         for role in ROLES:
             ok = sorted((r for r in known if r["player"] == m and r["role"] == role), key=lambda r: r["order"])
             unk = sum(r["player"] == m and r["role"] == role and r["hero"] in UNKNOWN for r in mem)
-            s, last = shape(ok, role, base), ok[-20:]
-            t = shape(last, role, base)
+            s, last = shape(ok, role, base, scale), ok[-20:]
+            t = shape(last, role, base, scale)
             cards[m][role] = {"n": len(ok), "unk": unk, **s, "sub": subs(ok, role, unk),
                               "r20": {"n": len(last), "shape": t["shape"], "raw": t["raw"], "mean": t["mean"], "sub": subs(last, role, 0)}}
     return {
-        "schema": "ow2_ps_shape3_v1", "built": "2026-12-29",
+        "schema": "ow2_ps_shape3_v2", "built": "2026-12-29",
         "source": f"{SRC} · master_matches.csv incl_per_min=Y {n_matches}판 + master_players.csv",
         "sets": {"per_min": n_matches, "shape_rows": len(known), "unknown_hero_rows": sum(r["hero"] in UNKNOWN for r in rows),
                  "blank_cells_skipped": sum(cell(r, a["col"]) is None for r in rows if r["role"] in AXES for a in AXES[r["role"]])},
-        "members": MEMBERS, "colors": COLORS, "roles": ROLES, "roleLimit": ROLE_LIMIT, "axes": AXES, "subroles": SUBROLES, "cards": cards}
+        "members": MEMBERS, "colors": COLORS, "roles": ROLES, "roleLimit": ROLE_LIMIT, "k": K,
+        "scale": {role: {a["col"]: {"c": round(scale[role, a["col"]][0], 3), "sd": round(scale[role, a["col"]][1], 4)} for a in AXES[role]} for role in ROLES}, "axes": AXES, "subroles": SUBROLES, "cards": cards}
 
 
 HEAD = """/* OW2.PS 3안 '순수 모양'(공격·돌격 4각 · 지원 5각) + 세부역할군 비중 v1 — tools/build_shape3_v1.py 로 생성. 손으로 고치지 말 것.
    출처: master_matches.csv incl_per_min=Y {n}판 + master_players.csv ({src}).
-   편차 = 영웅별 10분당 기대값 대비 ±% 차이 − 그 역할 축 평균(순수 모양 · 축 평균 = 0) · OVR/총점/순위 없음 */
+   shape = 35 × ln((내 10분당 + c) ÷ (영웅 평소 10분당 + c)) ÷ 한 판 SD − 그 역할 축 평균(축 평균 = 0) · raw = 영웅 평소 대비 % · OVR/총점/순위 없음 */
 """
 
 if __name__ == "__main__":

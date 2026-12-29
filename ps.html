@@ -2837,7 +2837,7 @@ function pscMainRole(mem){
 }
 
 // ═══════════ 3안 '순수 모양'(공격·돌격 4각 · 지원 5각) + 세부역할군 비중 (ps_shape3_v1.js) ═══════════
-// 편차 = 영웅별 10분당 기대값 대비 ±% − 그 역할 축 평균(순수 모양 · 축 평균 = 0) · OVR/총점/순위 없음
+// 값 = 영웅 평소 대비 로그 차이 ÷ 한 판 SD × 35 − 그 역할 축 평균(순수 모양 · 축 평균 = 0) · OVR/총점/순위 없음
 function pss3Ctx(mem, role, mode){
   if (!PSS3) return null;
   const c = PSS3.cards && PSS3.cards[mem] && PSS3.cards[mem][role];
@@ -2893,7 +2893,7 @@ function pss3StatRows(mem, role, mode){
   const modeTxt = x.r20 ? "최근 20판" : x.n + "판";
   return x.axes.map((a, i) => {
     const v = x.shape[i], raw = x.raw[i];
-    const tip = `${a.k} — ${a.desc} 축${a.inv ? " (데스가 적을수록 +)" : ""} · 영웅 평균 대비 ${pss3Signed(raw)}% · ${x.axes.length}축 평균 ${pss3Signed(x.mean)}% 뺀 순수 모양 ${pss3Signed(v)}%p (${modeTxt})`;
+    const tip = `${a.k} — ${a.desc} 축${a.inv ? " (데스가 적을수록 +)" : ""} · 같은 영웅 평소 대비 ${pss3Signed(raw)}% · 그래프 값 ${pss3Signed(v)} = 튀는 정도를 맞춘 뒤 ${x.axes.length}축 평균을 뺀 값 (${modeTxt})`;
     return `<div class="fm-stat" title="${esc(tip)}"><span class="fm-stat-k"><span>${esc(a.k)}</span>${a.k === a.desc ? "" : `<small>${esc(a.desc)}</small>`}</span><b>${esc(pss3Signed(v))}</b></div>`;
   }).join("");
 }
@@ -2928,14 +2928,14 @@ function pss3SubHtml(mem, role, mode){
 function pss3Note(mem, role, mode){
   const x = pss3Ctx(mem, role, mode); if (!x) return "";
   const modeTxt = x.r20 ? "최근 20판 · r20" : `영웅 확인 ${x.n}판(526판 중)`;
-  return `3안 순수 모양 · ${modeTxt} · 점선 = 0(${x.axes.length}축 평균) · 눈금 −${x.lim}~+${x.lim}%p · 크기·순위 아님`;
+  return `3안 순수 모양 · ${modeTxt} · 점선 = 0(${x.axes.length}축 평균) · 눈금 −${x.lim}~+${x.lim} · 크기·순위 아님`;
 }
 function pss3AxisLegendHtml(){
   if (!PSS3) return "";
   return PSS3.roles.map(r => {
     const lim = PSS3.roleLimit[r];
     const ax = PSS3.axes[r].map(a => `${a.k}${a.k === a.desc ? "" : `(${a.desc}${a.inv ? "↓" : ""})`}`).join(" · ");
-    return `<div class="fm-lg-row"><b>${esc(r)}</b><span>${esc(ax)} <em>눈금 −${lim} ~ +${lim}%p</em></span></div>`;
+    return `<div class="fm-lg-row"><b>${esc(r)}</b><span>${esc(ax)} <em>눈금 −${lim} ~ +${lim}</em></span></div>`;
   }).join("");
 }
 function pss3SubLegendHtml(){
@@ -3056,9 +3056,9 @@ function deepLegendHtml(){
   <details class="fm-legend" id="deepLegend">
     <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(3안 순수 모양 · 세부역할군 · 세부 수치)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">3안 순수 모양(공격·돌격 4각 · 지원 5각) — 영웅 평균 대비 ±%p에서 축 평균을 뺀 편차 · 축 평균 = 0 · 크기·총점 아님</div>
+      <div class="fm-lg-sec">3안 순수 모양(공격·돌격 4각 · 지원 5각) — 영웅 평소 대비 차이를 축마다 튀는 정도로 맞추고 축 평균을 뺀 값 · 축 평균 = 0 · 크기·총점 아님</div>
       ${pss3AxisLegendHtml()}
-      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 축 평균(공격·돌격 4축, 지원 5축) <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-row wide"><b>계산</b><span>축마다 ln((내 10분당 + c) ÷ (같은 영웅 평소 10분당 + c)) ÷ 한 판 흔들림(SD) × 35 − 축 평균(공격·돌격 4축, 지원 5축) <em>c = 그 역할 10분당 평균 · SD = 양 팀 전원 한 판 단위 · 음수는 못했다는 뜻이 아니라 본인의 다른 축보다 낮다는 뜻 · 생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
       <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSS3 ? PSS3.sets.per_min : 526}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
       ${pss3SubLegendHtml()}
       <div class="fm-lg-sec">세부 수치</div>
@@ -3191,7 +3191,7 @@ function renderDeepCardsView(){
         <span class="stats-badge">📅 ${PSC ? PSC.sets.ledger : 864}판 원장 + 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        카드의 그래프(공격·돌격 4각 · 지원 5각)는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">3안 순수 모양</b>(영웅 평균 대비 ±%p − 축 평균 · 축 평균 = 0 · 크기·서열·총점 없음)이야 · 아래 막대 = 세부역할군 비중 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
+        카드의 그래프(공격·돌격 4각 · 지원 5각)는 5v5 분당 ${PSC ? PSC.sets.per_min : 526}판 기준 <b style="color:var(--text)">3안 순수 모양</b>(영웅 평소 대비 차이를 튀는 정도로 맞춤 − 축 평균 · 축 평균 = 0 · 크기·서열·총점 없음)이야 · 아래 막대 = 세부역할군 비중 · 영혼의 짝꿍 = 원장 공동출전 15판+ 최고 승률 파트너.
       </div>
     </div>
     ${renderDeepExternal()}
@@ -3209,9 +3209,9 @@ function pscLegendHtml(){
   <details class="fm-legend" id="pscLegend">
     <summary><span>ℹ️ 각 수치 쉽게 보기</span><em>(3안 순수 모양 · 세부역할군 · 2층 카드 FM · 맞라이너 Δ · 판당 합계)</em></summary>
     <div class="fm-lg-body">
-      <div class="fm-lg-sec">3안 순수 모양(공격·돌격 4각 · 지원 5각) — 영웅 평균 대비 ±%p에서 축 평균을 뺀 편차 · 축 평균 = 0 · 크기·총점 아님</div>
+      <div class="fm-lg-sec">3안 순수 모양(공격·돌격 4각 · 지원 5각) — 영웅 평소 대비 차이를 축마다 튀는 정도로 맞추고 축 평균을 뺀 값 · 축 평균 = 0 · 크기·총점 아님</div>
       ${pss3AxisLegendHtml()}
-      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 축 평균(공격·돌격 4축, 지원 5축) <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-row wide"><b>계산</b><span>축마다 ln((내 10분당 + c) ÷ (같은 영웅 평소 10분당 + c)) ÷ 한 판 흔들림(SD) × 35 − 축 평균(공격·돌격 4축, 지원 5축) <em>c = 그 역할 10분당 평균 · SD = 양 팀 전원 한 판 단위 · 음수는 못했다는 뜻이 아니라 본인의 다른 축보다 낮다는 뜻 · 생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
       <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 — 모양 그래프·세부역할군 비중도 최근 20판 기준 <em>2층 카드·맞라이너 Δ·판당 합계는 통산 값 · 30판 미만 "소표본" 표시</em></span></div>
       <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSC.sets.per_min}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
       ${pss3SubLegendHtml()}
@@ -3346,7 +3346,7 @@ function renderPsDetailView(){
         <span class="stats-badge">📅 5v5 분당 ${PSC.sets.per_min}판 · 축 평균 = 0</span>
       </div>
       <div class="stat-note" style="margin-top:6px">
-        그래프 = <b style="color:var(--text)">3안 순수 모양</b>(영웅 평균 대비 ±%p − 축 평균 · 축 평균 = 0 · 크기 없음) · 레이더 눈금은 <b>역할별 고정</b>(돌격 ±20 · 공격 ±35 · 지원 ±30%p) · 점선 = 0 · 멤버 순위·총점 아님.
+        그래프 = <b style="color:var(--text)">3안 순수 모양</b>(영웅 평소 대비 차이를 튀는 정도로 맞춤 − 축 평균 · 축 평균 = 0 · 크기 없음) · 레이더 눈금은 <b>세 역할 모두 ±35 고정</b> · 점선 = 0 · 멤버 순위·총점 아님.
       </div>
     </div>
     <div class="psc-ctl">

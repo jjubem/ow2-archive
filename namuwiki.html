@@ -68,7 +68,7 @@ a:active{opacity:.7}
   appearance:none;background:none;border:0;border-bottom:2px solid transparent;
   padding:9px 13px; font:inherit; font-size:13.5px; font-weight:700; color:var(--muted);
   white-space:nowrap; cursor:pointer;
-.tabbar button.on{color:var(--accent);border-bottom-color:var(--accent)}
+}
 .tabbar button.on{color:var(--accent);border-bottom-color:var(--accent)}
 
 /* ── 본문 ── */
@@ -2666,8 +2666,9 @@ function boot(){
 window.addEventListener('hashchange', () => {
   const raw = readHash();
   const res = resolveDoc(raw);
-  goto(res);
-  setTab('doc');
+  /* 같은 문서 안 섹션 이동(#갓 등)은 setTab의 맨 위 스크롤이 scrollIntoView를 덮지 않게 먼저 탭만 맞춘다 */
+  if (res.section && res.doc === CURDOC){ setTab('doc', {keepScroll:true}); goto(res); }
+  else { goto(res); setTab('doc'); }
 });
 
 /* ============================================================
@@ -2699,7 +2700,7 @@ function toast(msg, ms){
 }
 
 /* 탭 */
-function setTab(t){
+function setTab(t, opts){
   closeFnPop();
   $$('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   $$('.view').forEach(v=>v.classList.remove('on'));
@@ -2707,7 +2708,7 @@ function setTab(t){
   if (t === 'talk') renderTalk();
   if (t === 'edit') renderEdit();
   if (t === 'history') renderHistory();
-  window.scrollTo({top:0});
+  if (!(opts && opts.keepScroll)) window.scrollTo({top:0});
   if (t === 'doc') setTimeout(observeSections, 60);
 }
 $('#tabs').addEventListener('click', e => {
@@ -2734,8 +2735,9 @@ document.addEventListener('click', e => {
     const name = a.dataset.doc;
     if (name === CURDOC) { window.scrollTo(0,0); return; }
     const res = resolveDoc(name);
-    goto(res);
-    setTab('doc');
+    /* 같은 문서 안 섹션 이동(#갓·#루미큐브·#타락)은 scrollIntoView를 살리려고 탭 전환을 먼저, 스크롤 없이 */
+    if (res.section && res.doc === CURDOC){ setTab('doc', {keepScroll:true}); goto(res); }
+    else { goto(res); setTab('doc'); }
     return;
   }
   const none = e.target.closest('[data-none]');

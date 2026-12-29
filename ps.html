@@ -3057,7 +3057,7 @@ function deepLegendHtml(){
     <div class="fm-lg-body">
       <div class="fm-lg-sec">3안 순수 모양 5각 — 영웅 평균 대비 ±%p에서 5축 평균을 뺀 편차 · 5축 평균 = 0 · 크기·총점 아님</div>
       ${pss3AxisLegendHtml()}
-      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>처치 관여는 10분당이 아니라 내 처치 ÷ 상대 팀 데스 합 · 생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
       <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSS3 ? PSS3.sets.per_min : 526}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
       ${pss3SubLegendHtml()}
       <div class="fm-lg-sec">세부 수치</div>
@@ -3210,7 +3210,7 @@ function pscLegendHtml(){
     <div class="fm-lg-body">
       <div class="fm-lg-sec">3안 순수 모양 5각 — 영웅 평균 대비 ±%p에서 5축 평균을 뺀 편차 · 5축 평균 = 0 · 크기·총점 아님</div>
       ${pss3AxisLegendHtml()}
-      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
+      <div class="fm-lg-row wide"><b>계산</b><span>내 10분당 값 ÷ 같은 영웅 평소 기대값 − 1 (%) − 다섯 축 평균 <em>처치 관여는 10분당이 아니라 내 처치 ÷ 상대 팀 데스 합 · 생존↓ = 데스가 적을수록 + (부호 반전) · 가운데 점선 오각형 = 0(평균) · 점선 밖이면 그 축이 강점 · 그래프 반지름만 역할별 고정 눈금으로 자르고 숫자는 원래 편차 그대로 · 영웅 미확인 판은 제외</em></span></div>
       <div class="fm-lg-row wide"><b>최근 20판</b><span>그 역할 incl_per_min 판 중 날짜 최신 20판 — 모양 5각·세부역할군 비중도 최근 20판 기준 <em>2층 카드·맞라이너 Δ·판당 합계는 통산 값 · 30판 미만 "소표본" 표시</em></span></div>
       <div class="fm-lg-sec">세부역할군 비중 막대 — 5v5 분당 ${PSC.sets.per_min}판 중 그 역할 판수 · 가장 많이 픽한 1개 = 이름 옆 대표 배지</div>
       ${pss3SubLegendHtml()}

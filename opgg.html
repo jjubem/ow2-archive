@@ -926,7 +926,7 @@ function heroView(){
 const AX_HELP = {
   damage: "적에게 넣은 피해량이에요.",
   healing: "아군을 치유한 양이에요.",
-  mitigation: "방벽이나 방어 기술 등으로 막아 낸 피해량(경감)이에요.",
+  kill_part: "우리 팀이 잡은 적 중 내가 함께한 비율이에요.",
   eliminations: "점수판의 처치 수예요. 결정타만 센 게 아니라, 내가 피해를 준 적이 쓰러진 것까지 들어가요.",
   assists: "점수판의 도움 수예요. 직접 때려서 잡은 것 말고, 힐·강화·방해 같은 걸로 아군의 처치를 거든 횟수예요.",
   deaths: "얼마나 덜 죽었는지예요. 죽은 횟수가 적을수록 숫자가 커져요."
@@ -936,7 +936,7 @@ function axHelpHtml(mem, role, mode){
   if (!a) return "";
   const v = x.shape[x.axes.indexOf(a)];
   const read = Math.abs(v) < 0.05 ? "본인의 다섯 스탯 평균과 같다는 뜻이에요." : `본인의 다섯 스탯 평균보다 ${Math.abs(v).toFixed(1)}%p ${v > 0 ? "높다는" : "낮다는"} 뜻이에요.`;
-  return `<div class="ax-help" role="status"><p><b>${esc(a.k)}</b> ${AX_HELP[a.col]}</p><p>10분당 기록을 같은 영웅의 평소 기록과 비교했어요. <b>${esc(pss3Signed(v))}</b> 표시는 ${read}</p><button data-ax-close="${esc(state.ax)}" aria-label="설명 닫기">✕</button></div>`;
+  return `<div class="ax-help" role="status"><p><b>${esc(a.k)}</b> ${AX_HELP[a.col]}</p><p>${a.col === "kill_part" ? "이 비율을 같은 영웅의 평소 비율과" : "10분당 기록을 같은 영웅의 평소 기록과"} 비교했어요. <b>${esc(pss3Signed(v))}</b> 표시는 ${read}</p><button data-ax-close="${esc(state.ax)}" aria-label="설명 닫기">✕</button></div>`;
 }
 function styleView(){
   if (!PSS3) return `<p class="err">스타일 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`;

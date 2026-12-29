@@ -11,7 +11,8 @@
     ["ps.html", "주정PS", '<path d="M5 20V11M12 20V4M19 20v-6"/>'],
     ["opgg.html", "주정GG", '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'],
     ["archive.html", "기록보관소", '<path d="M3.5 4.5h17v4h-17zM5 8.5v11h14v-11M10 12.5h4"/>'],
-    ["namuwiki.html", "나무위키", '<path d="M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4"/>']
+    ["namuwiki.html", "나무위키", '<path d="M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4"/>'],
+    ["fancafe.html", "팬카페", '<path d="M4 5h16v11H9l-5 4z"/>']
   ];
   const here = location.pathname.split("/").pop();
 

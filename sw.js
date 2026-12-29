@@ -6,6 +6,7 @@ const SLOW_MS = 8000;        // 이만큼 기다려도 답이 없으면 저장�
 const SLOW_AGAIN_MS = 1000;  // 이미 저장본을 쓴 화면은 나머지 파일도 오래 기다리지 않음
 const CORE = [
   "opgg.html", "ps.html", "archive.html", "namuwiki.html", "app.js", "manifest.webmanifest",
+  "fancafe.html", "fancafe_data.js",
   "data.js", "carry_v1.js", "deep_v3.js", "ps_cards_v4.js", "ps_shape3_v1.js", "saber.js", "stats20.js",
   "img/players/jujeong.webp", "img/players/namgeuk.webp", "img/players/yeoni.webp",
   "img/players/geobuk.webp", "img/players/jeongseong.webp", "img/players/baum.webp"

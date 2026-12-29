@@ -1,0 +1,26 @@
+{
+  "source": [
+    "https://overwatch.blizzard.com/ko-kr/news/",
+    "https://overwatch.blizzard.com/ko-kr/news/patch-notes/"
+  ],
+  "items": [
+    {
+      "kind": "패치노트",
+      "title": "오버워치 패치 노트 - 2026년 12월 9일 - 부록",
+      "date": "2026-12-23",
+      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-23"
+    },
+    {
+      "kind": "패치노트",
+      "title": "Overwatch Retail Patch Notes – December 18, 2026",
+      "date": "2026-12-18",
+      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-18"
+    },
+    {
+      "kind": "공식 뉴스",
+      "title": "오버워치 6시즌: 그림자 추적에서 사건을 해결하세요",
+      "date": "2026-12-08",
+      "url": "https://overwatch.blizzard.com/ko-kr/news/24316571/6/"
+    }
+  ]
+}

@@ -404,8 +404,22 @@
   .ggad-notice span { display: block; font-size: 11.5px; margin-top: 2px; color: #4a4f5c; font-weight: 600; }
   .ggad-doors { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
   .ggad-doors i { width: 25px; height: 33px; display: grid; place-items: center; background: #e9e4f1; border: 1.5px solid #7c5cc4; color: #c22f2f; font-style: normal; font-weight: 900; font-size: 17px; }
+  /* 7 진짜 공지 (블리자드 공식 패치노트·뉴스 · 주정 페이지 회전 후보 전용) */
+  .ggad.real { --gg-accent: #ffcf4a; }
+  .ggad.real .ggad-brand { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ggad-live { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #ff4d4d; color: #ffffff; font-size: 11.5px; font-weight: 900; line-height: 1.35; letter-spacing: 0.1px; }
+  .ggad.real .ggad-title { font-size: 19px; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ggad.real .ggad-desc { color: #9fc2ff; font-weight: 700; }
+  .ggad.real .ggad-cta { background: #6cc8ff; color: #0c1733; }
+  .gg-realvis { background: linear-gradient(160deg, #101c3c, #1a2450); padding: 24px 8px 8px; }
+  .gg-realvis svg { display: block; width: 100px; height: auto; }
   @media (max-width: 600px) {
     .ggad-in { grid-template-columns: minmax(0,1fr) 122px; height: 176px; }
+    .ggad.real .ggad-brand { gap: 4px; }
+    .ggad-live { font-size: 10.5px; padding: 1.5px 6px; }
+    .ggad.real .ggad-title { font-size: 15px; line-height: 1.26; margin-bottom: 3px; }
+    .gg-realvis { padding: 20px 5px 6px; }
+    .gg-realvis svg { width: 76px; }
     .ggad-copy { padding: 28px 8px 12px 13px; }
     .ggad-brand { font-size: 11px; }
     .ggad-title { font-size: 16.5px; letter-spacing: -0.3px; }
@@ -1194,14 +1208,54 @@ function memberAd(m){
   <div class="ggad-note" role="status"></div>
 </aside>`;
 }
+/* ── 📰 진짜 공지 — 블리자드 공식 패치노트·뉴스(ow2_news.json)를 주정 페이지 회전 후보에만 추가 ──
+   파일이 없거나 네트워크가 실패해도 REAL_NEWS는 빈 배열로 남고 기존 6명 패러디 광고만 그대로 돈다 */
+let REAL_NEWS = [];
+const REAL_KEY_PREFIX = "news:";
+const realKey = i => REAL_KEY_PREFIX + i;
+const isRealKey = k => typeof k === "string" && k.indexOf(REAL_KEY_PREFIX) === 0;
+function loadRealNews(){
+  if (!("fetch" in window)) return;
+  fetch("ow2_news.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+    const items = j && Array.isArray(j.items) ? j.items : [];
+    REAL_NEWS = items.filter(n => n && typeof n.title === "string" && n.title.trim()
+      && typeof n.url === "string" && /^https:\/\/overwatch\.blizzard\.com\//.test(n.url))
+      .slice(0, 3).map(n => ({
+        title: n.title.trim(),
+        kind: String(n.kind || "공식 뉴스"),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(n.date || "") ? n.date : "",
+        url: n.url
+      }));
+  }).catch(() => {});
+}
+function realNewsAd(i){
+  const n = REAL_NEWS[i]; if (!n) return "";
+  return `<aside class="ggad real" data-ggad-ad data-ad-key="${realKey(i)}" data-why="자동으로 가져온 최신 소식이에요." aria-label="진짜 공지: ${esc(n.kind)} ${esc(n.title)}">
+  <div class="ggad-in">
+    <div class="ggad-copy">
+      <span class="ggad-brand"><b class="ggad-live">${esc(n.kind)}</b></span>
+      <strong class="ggad-title">${esc(n.title)}</strong>
+      ${n.date ? `<p class="ggad-desc">${esc(n.date)}</p>` : ""}
+      <a class="ggad-cta" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+    </div>
+    <div class="ggad-vis gg-realvis" aria-hidden="true">
+      <svg viewBox="0 0 120 100" aria-hidden="true"><rect x="26" y="14" width="68" height="72" rx="6" fill="#f1f5ff"/><rect x="34" y="24" width="38" height="8" rx="2" fill="#ff4d4d"/><rect x="34" y="38" width="52" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="48" width="46" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="58" width="50" height="5" rx="2" fill="#9fb3d9"/><rect x="34" y="68" width="30" height="5" rx="2" fill="#9fb3d9"/><circle cx="88" cy="72" r="17" fill="#6cc8ff"/><path d="M80 72l6 6 11-13" fill="none" stroke="#0c1733" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="ggad-bar"><span>진짜 공지</span><span><button type="button" data-ggad-why aria-label="이 공지가 표시되는 이유">ⓘ</button><button type="button" data-ggad-x aria-label="공지 닫기">✕</button></span></div>
+  <div class="ggad-note" role="status"></div>
+</aside>`;
+}
+const adCardHtml = k => isRealKey(k) ? realNewsAd(+k.slice(REAL_KEY_PREFIX.length)) : memberAd(k);
 /* ── 📣 멤버 광고 회전 — 첫 화면은 본인 광고 고정 → 10초마다 나머지 5명 광고 랜덤 전환 ──
    ⓘ/✕ 안내 열림 · 호버 · 화면 밖 · 탭 비활성 시 일시정지 · 멤버 전환 시 clearInterval · 닫은 광고는 다시 안 뜸 */
-const adClosed = new Set();   // 닫은 광고(멤버 키) — 세션 동안 제외
+const adClosed = new Set();   // 닫은 광고(멤버 키 또는 news:i) — 세션 동안 제외
 const adState = { mem: null, cur: null, timer: null, hover: false, off: false, io: null };
-const adSlotHtml = () => (adState.mem && adState.mem !== RANDOM && adState.cur && !adClosed.has(adState.cur)) ? memberAd(adState.cur) : "";
+const adSlotHtml = () => (adState.mem && adState.mem !== RANDOM && adState.cur && !adClosed.has(adState.cur)) ? adCardHtml(adState.cur) : "";
 const SLIM_AD_HTML = `<div class="ggad-slim" data-infeed-ad aria-label="패러디 광고: 여니 안란 대처 학원"><span class="s-ava" aria-hidden="true"><img src="img/players/yeoni.webp" alt="" width="24" height="24" decoding="async"><i>🎤</i></span><span class="s-tag">AD</span><span class="s-txt">여니 안란 대처 학원 — “안란은 안란으로 대처해야 돼” · 왕의 길 2초 3명 특강</span><span class="s-cta">수강 신청 →</span></div>`;
 function pickNextAd(){
   const pool = MEMBERS.filter(k => k !== adState.mem && !adClosed.has(k));
+  if (adState.mem === "주정") REAL_NEWS.forEach((_, i) => { const k = realKey(i); if (!adClosed.has(k)) pool.push(k); });   // 주정 페이지에서만 진짜 공지 후보 추가
   if (!pool.length) return null;
   const others = pool.filter(k => k !== adState.cur);
   const src = others.length ? others : pool;
@@ -1214,7 +1268,7 @@ function adTick(){
   if (host.querySelector(".ggad-note.on")) return;          // ⓘ/✕ 안내 열림 → 일시정지
   const next = pickNextAd(); if (!next) return;
   adState.cur = next;
-  host.innerHTML = memberAd(next);
+  host.innerHTML = adCardHtml(next);
 }
 function afterAdRender(){
   clearInterval(adState.timer); adState.timer = null;
@@ -1415,10 +1469,11 @@ document.addEventListener("click", ev => {
     note.append(sp, row);
     note.classList.add("on");
   };
-  if (ev.target.closest("[data-ggad-why]")) showNote("이 광고가 표시되는 이유: " + ad.dataset.why, [["돌아가기", hideNote]]);
+  if (ev.target.closest("[data-ggad-why]")) showNote((ad.classList.contains("real") ? "이 공지가 표시되는 이유: " : "이 광고가 표시되는 이유: ") + ad.dataset.why, [["돌아가기", hideNote]]);
   else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); ad.remove(); }], ["계속 보기", hideNote]]);
 });
 route();
+loadRealNews();   // 진짜 공지(ow2_news.json) 비동기 로드 — 실패해도 페이지·기존 광고 회전에 영향 없음
 </script>
 </body>
 </html>

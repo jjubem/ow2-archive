@@ -489,6 +489,33 @@
   .rm-num { text-align: right; font-size: 14px; color: var(--text); white-space: nowrap; }
   .rm-num small { display: block; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 10.5px; font-weight: 600; color: var(--muted); }
   .rm-note { margin-top: 10px; font-size: 11px; line-height: 1.55; color: var(--muted); }
+  /* ── 🔐 역할군 탭 (관리자 전용) ── */
+  .sr-sc { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .sr-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .sr-top, .sr-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .sr-top { margin-bottom: 8px; border-left: 5px solid var(--mc); }
+  .sr-top h3, .sr-card h3 { font-size: 14.5px; font-weight: 800; }
+  .sr-top ul { list-style: none; margin-top: 4px; font-size: 14px; line-height: 1.7; }
+  .sr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; align-items: start; }
+  .sr-b + .sr-b { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); }
+  .sr-card h3 + .sr-b { margin-top: 8px; }
+  .sr-h { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 7px; margin-bottom: 5px; font-size: 13.5px; }
+  .sr-h b { font-weight: 800; }
+  .sr-h small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .sr-h .face { width: 34px; border-radius: 9px; }
+  .sr-r { display: grid; grid-template-columns: 38px minmax(0, 1fr) 60px 90px; align-items: center; gap: 7px; min-height: 24px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sr-r .num { text-align: right; font-size: 16px; }
+  .sr-r small { text-align: right; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .sr-r.on, .sr-r.on .num { color: var(--text); }
+  .sr-t { position: relative; height: 11px; border-radius: 4px; background: #eef1f5; }
+  .sr-t::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #33475a; }
+  .sr-t i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--surface); border: 1.5px solid #9aa5b1; }
+  .sr-r.on .sr-t i { background: var(--mc); border-color: color-mix(in srgb, var(--mc) 70%, #1c2c3c); }
+  .sr-pick { display: grid; gap: 5px; margin-bottom: 10px; }
+  .sr-pick div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .sr-pick span { width: 30px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .sr-pick button { min-height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid #c5cfdb; background: var(--surface); font-size: 12.5px; font-weight: 700; color: #3e5062; }
+  .sr-pick button[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
 </style>
 </head>
 <body>
@@ -769,7 +796,7 @@ const ALIAS = { "주정": ["주정뱅이"], "남극": ["눈이빨감"], "여니"
 const TABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["style", "스타일"]];
 const RTABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["merc", "용병 전적"]];
 const PAGE = 30;   // 최근 전적 처음 표시 / 더보기 한 번에 30판
-const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", ax: null, limit: PAGE };
+const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", ax: null, limit: PAGE, srBy: "p", srBase: "team", srSub: "" };
 
 function faceHtml(m){
   if (m === RANDOM) return `<span class="face chip dice" aria-hidden="true">🎲</span>`;
@@ -952,6 +979,78 @@ function styleView(){
 }
 const helpHtml = () => `<div class="help"><b>캐리력 100 = 1인분</b>이에요. 그 판의 맵과 영웅에 맞춰 실제 기록을 점수로 바꿨고, 100을 넘으면 제 몫을 다 하고도 더 한 거예요.<br><b>MVP</b> 승팀 1등 · <b>ACE</b> 패팀 1등. <b>공격</b> 주황 · <b>수비</b> 청록 · 없는 판은 회색 모드명으로 표시해요. 닉네임은 그 경기 점수판 원문 그대로라 배틀태그 숫자는 없어요.<br>주정뱅이팀이 직접 만든 팬 페이지로, OP.GG 서비스와는 관련이 없어요.</div>`;
 
+/* ── 🔐 역할군 (관리자 모드 전용) ── carry_v1.js의 a(실제)·e(기준)를 바로 읽어서, 새 판이 들어가면 저절로 쌓임
+   관리자 모드는 ps.html·archive.html에서 PIN으로 엶 (같은 저장 키). 여기서는 탭을 보일지만 정함 */
+const isAdmin = () => { try { return !!localStorage.getItem("ow2_admin_pin"); } catch (e) { return false; } };
+const SUBROLES = {
+  team: {   // roles.html 분류. 시온·벤데타는 roles.html에 없어서 임시로 플랭커
+    "돌격": { "다이브탱": "디바 윈스턴 레킹볼 둠피스트 해저드", "브롤탱": "라인하르트 라마트라 마우가 정커퀸 오리사 로드호그", "방벽탱": "시그마 자리야 도미나 디몬" },
+    "공격": { "원거리딜": "캐서디 애쉬 솔져 위도우 소전 프레야 시에라 엠레 바스티온", "포킹딜": "파라 에코 한조 정크랫 토르비욘 시메트라 메이", "플랭커": "트레이서 겐지 리퍼 벤처 솜브라 안란 허드슨 벤데타 시온" },
+    "지원": { "딜서폿": "일리아리 우양 젠야타 모이라 솜브라 브리기테", "중간힐": "아나 루시우 미즈키", "고치유": "캣 키리코 바티스트 주노 독트린 라이프위버", "메르시": "메르시" }
+  },
+  blizz: {   // 게임 안 공식 세부 역할
+    "돌격": { "개시자": "디바 둠피스트 해저드 윈스턴 레킹볼", "투사": "마우가 오리사 로드호그 자리야", "강건한 자": "디몬 도미나 정커퀸 라마트라 라인하르트 시그마" },
+    "공격": { "전문가": "바스티온 엠레 허드슨 정크랫 메이 솔져 시메트라 토르비욘", "수색가": "에코 프레야 파라 시에라 솜브라", "측면 공격가": "안란 겐지 리퍼 시온 트레이서 벤데타 벤처", "명사수": "애쉬 캐서디 한조 소전 위도우" },
+    "지원": { "전술가": "아나 바티스트 캣 루시우 솜브라 젠야타", "의무관": "키리코 라이프위버 메르시 모이라", "생존왕": "브리기테 독트린 일리아리 주노 미즈키 우양" }
+  }
+};
+const SR_SHORT = { "솔저: 76": "솔져", "D.Va": "디바", "D.VA": "디바", "D.Mon": "디몬", "D.MON": "디몬", "벤쳐": "벤처", "위도우메이커": "위도우", "제트팩 캣": "캣" };
+const srHero = h => SR_SHORT[h] || h;
+const SR_KEYS = ["처치", "피해", "치유", "도움", "죽음", "힐비중"], SR_ORDER = [5, 1, 2, 0, 3, 4];   // 저장 순서 / 화면 순서
+const SR_MIN = 5, SR_Z = 2.58, SR_FEW = 20;   // 색을 채우는 최소 판수 · 기준 · 소표본 표기선
+const healShare = a => a[1] + a[2] ? a[2] / (a[1] + a[2]) * 100 : 0;
+const srVals = (r, k) => r[k].concat(healShare(r[k]));
+// 한 판에 얼마나 흔들리는지: 양 팀 전원의 (실제 − 기준), 역할별 합동
+const SR_SD = {};
+ROLES.forEach(role => { const q = ROWS.filter(r => r.r === role).map(r => { const a = srVals(r, "a"), e = srVals(r, "e"); return a.map((v, i) => v - e[i]); });
+  SR_SD[role] = SR_KEYS.map((_, i) => q.length ? Math.sqrt(mean(q.map(d => d[i] * d[i]))) : 1); });
+function srCalc(mem, role, heroes){
+  const q = ROWS.filter(r => r.p === mem && r.r === role && (!heroes || heroes.includes(srHero(r.h)))), n = q.length;
+  if (!n) return null;
+  const avg = k => { const v = [0, 1, 2, 3, 4].map(i => mean(q.map(r => r[k][i]))); return v.concat(healShare(v)); };
+  const A = avg("a"), E = avg("e"), cnt = new Map();
+  q.forEach(r => cnt.set(srHero(r.h), (cnt.get(srHero(r.h)) || 0) + 1));
+  return { n, heroes: [...cnt].sort((x, y) => y[1] - x[1]), st: SR_ORDER.filter(i => i < 5 || role === "지원").map(i => {
+    const d = A[i] - E[i], sd = SR_SD[role][i] || 1, z = d / (sd / Math.sqrt(n));
+    return { i, d, a: A[i], e: E[i], z, b: d / sd, ok: n >= SR_MIN && Math.abs(z) >= SR_Z }; }) };
+}
+const srBig = i => i === 1 || i === 2;
+const srNum = (v, i) => srBig(i) ? fmtN(Math.round(Math.abs(v))) : Math.abs(v).toFixed(1) + (i === 5 ? "%p" : "");
+const srDiff = v => (Math.abs(v.d) < (srBig(v.i) ? 0.5 : 0.05) ? "" : v.d > 0 ? "+" : "−") + srNum(v.d, v.i);
+const srN = n => `${n}판${n < SR_FEW ? " · 소표본" : ""}`;
+function srBlock(name, x, face){
+  const abs = (v, i) => srBig(i) ? fmtN(Math.round(v)) : v.toFixed(1) + (i === 5 ? "%" : "");
+  return `<div class="sr-b"><div class="sr-h">${face || ""}<b>${esc(name)}</b><small>${srN(x.n)} · ${x.heroes.slice(0, 3).map(h => `${esc(heroName(h[0]))} ${h[1]}`).join(", ")}</small></div>
+    ${x.st.map(v => { const w = Math.min(50, Math.abs(v.b) * 40), k = SR_KEYS[v.i];
+      return `<div class="sr-r${v.ok ? " on" : ""}"><span>${k}</span><span class="sr-t"><i style="${v.d < 0 ? "right" : "left"}:50%;width:${Math.max(w, 0.8).toFixed(1)}%"></i></span><b class="num">${srDiff(v)}</b><small>${abs(v.a, v.i)} / ${abs(v.e, v.i)}</small></div>`; }).join("")}</div>`;
+}
+function srHeadline(mem){
+  const hits = [], add = (x, g, role, skip) => x && x.st.forEach(v => { if (v.ok && (role === "지원" || v.i !== 2) && !(skip && hits.some(h => h.role === role && h.v.i === v.i))) hits.push({ v, g, role }); });
+  ROLES.forEach(role => Object.entries(SUBROLES[state.srBase][role]).forEach(([g, hs]) => add(srCalc(mem, role, hs.split(" ")), g, role)));
+  ROLES.forEach(role => add(srCalc(mem, role), role + " 전체", role, true));
+  hits.sort((a, b) => Math.abs(b.v.z) - Math.abs(a.v.z));
+  return hits.length ? hits.slice(0, 3).map(h => `<li><b>${esc(h.g)}</b> ${SR_KEYS[h.v.i]} ${srDiff(h.v)}</li>`).join("") : "<li>아직 뚜렷한 버릇이 없어요. 판이 쌓이면 여기에 나와요.</li>";
+}
+function subroleView(){
+  const base = SUBROLES[state.srBase], byRole = state.srBy === "s", m = state.mem;
+  const names = role => Object.entries(base[role]).filter(([, hs]) => MEMBERS.some(p => srCalc(p, role, hs.split(" "))));
+  let body;
+  if (byRole) {
+    const all = ROLES.flatMap(role => names(role).map(([g, hs]) => ({ role, g, hs: hs.split(" ") })));
+    const cur = all.find(x => x.g === state.srSub) || all[all.length - 1];
+    body = !cur ? "" : `<div class="sr-pick">${ROLES.map(role => `<div><span>${role}</span>${all.filter(x => x.role === role).map(x => `<button data-sr-sub="${esc(x.g)}" aria-pressed="${x === cur}">${esc(x.g)}</button>`).join("")}</div>`).join("")}</div>
+      <div class="sr-grid">${MEMBERS.map(p => { const x = srCalc(p, cur.role, cur.hs); return x ? `<section class="sr-card" style="--mc:${COLORS[p]}">${srBlock(p, x, faceHtml(p))}</section>` : ""; }).join("")}</div>`;
+  } else {
+    body = `<section class="sr-top"><h3>기준과 가장 다른 점</h3><ul>${srHeadline(m)}</ul></section>
+      <div class="sr-grid">${ROLES.map(role => { const t = srCalc(m, role); return t ? `<section class="sr-card"><h3>${role}</h3>${srBlock("전체", t)}${names(role).map(([g, hs]) => { const x = srCalc(m, role, hs.split(" ")); return x ? srBlock(g, x) : ""; }).join("")}</section>` : ""; }).join("")}</div>`;
+  }
+  return `<div class="sec-h"><h2>역할군별 버릇<small class="sr-sc">관리자 전용 · ${GAME_MAP.size}판 (${CARRY.dates.map(dateTxt).join(" · ")})</small></h2></div>
+  <div class="sr-ctl"><div class="seg" role="group" aria-label="보는 방식">${pressed("sr-by", "p", state.srBy, "이 멤버")}${pressed("sr-by", "s", state.srBy, "역할군별")}</div>
+  <div class="seg" role="group" aria-label="분류 기준">${pressed("sr-base", "team", state.srBase, "우리 팀 분류")}${pressed("sr-base", "blizz", state.srBase, "공식 분류")}</div></div>
+  ${body}
+  <div class="help"><b>보는 법</b> 가운데 선이 같은 맵·영웅의 넥슨 기준 기록이에요. 우리는 빠른 대전이라 그 판 10명 기록량에 맞춰 조정했어요. 큰 숫자는 한 판당 차이, 작은 숫자는 실제 / 기준이에요.<br>색이 찬 막대는 판 운으로 보기 어려운 차이(${SR_MIN}판 이상), 빈 막대는 아직 운일 수 있는 차이예요. 죽음은 왼쪽일수록 덜 죽은 거예요. 힐비중은 치유 ÷ (피해 + 치유)예요.</div>`;
+}
+
 /* ── 🎲 랜덤·용병: 6인 프로필과 같은 .prof 헤더 + 3탭(최근 전적 · 영웅·역할 · 용병 전적) ── */
 const guestRows = () => ROWS.filter(r => r.p === GUEST);
 function randomCompareHtml(){
@@ -1023,7 +1122,8 @@ function mercView(){
 
 const VIEW = { recent: recentView, hero: heroView, style: styleView };
 const RVIEW = { recent: randomView, hero: heroView, merc: mercView };
-const viewsOf = () => state.mem === RANDOM ? RVIEW : VIEW;
+const viewsFor = mem => mem === RANDOM ? RVIEW : isAdmin() ? Object.assign({}, VIEW, { subrole: subroleView }) : VIEW;
+const viewsOf = () => viewsFor(state.mem);
 
 /* ── 📣 멤버별 맞춤 패러디 광고 (한 화면에 1개 · 랜덤·용병 화면엔 없음) ── */
 const MEMBER_ADS = {
@@ -1141,7 +1241,7 @@ function render(){
     adState.cur = (state.mem !== RANDOM && !adClosed.has(state.mem)) ? state.mem : null;   // 첫 화면은 본인 광고 고정
   }
   if (!CARRY) { $("#main").innerHTML = `<p class="err">전적 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
-  const isR = state.mem === RANDOM, tabs = isR ? RTABS : TABS;
+  const isR = state.mem === RANDOM, tabs = isR ? RTABS : isAdmin() ? TABS.concat([["subrole", "역할군"]]) : TABS;
   $("#main").innerHTML = `<div style="--mc:${isR ? RCOLOR : COLORS[state.mem]}">${profile()}
     <div class="tabs" role="tablist" aria-label="전적 보기">${tabs.map(([k, t]) => `<button role="tab" id="t-${k}" data-tab="${k}" aria-controls="tab" aria-selected="${k === state.tab}">${t}</button>`).join("")}</div>
     <div id="tab" role="tabpanel" aria-labelledby="t-${state.tab}"></div></div>${helpHtml()}`;
@@ -1152,20 +1252,20 @@ function route(){
   let p = []; try { p = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {}
   const mem = p[0] === RANDOM ? RANDOM : (MEMBERS.includes(p[0]) ? p[0] : "주정");
   if (mem !== state.mem) Object.assign(state, { res: "all", hf: "", game: null, hero: null, limit: PAGE });
-  const v = mem === RANDOM ? RVIEW : VIEW;
+  const v = viewsFor(mem);
   if (p[1] && !v[p[1]]) history.replaceState(null, "", "#" + encodeURIComponent(mem));
   state.mem = mem;
   state.tab = v[p[1]] ? p[1] : "recent";
   render();
 }
 function go(mem, tab){
-  const v = mem === RANDOM ? RVIEW : VIEW, t = v[tab] ? tab : "recent";
+  const v = viewsFor(mem), t = v[tab] ? tab : "recent";
   const h = "#" + encodeURIComponent(mem) + (t !== "recent" ? "/" + t : "");
   if (location.hash === h) route(); else { history.pushState(null, "", h); route(); }
 }
 // 펼칠 때 누른 줄이 화면에서 움직이지 않게 다시 그리기
 function redraw(attr, val, keep){
-  const find = () => [...document.querySelectorAll(`#tab [data-${attr}]`)].find(e => e.dataset[attr] === val);
+  const find = () => [...document.querySelectorAll(`#tab [data-${attr.replace(/[A-Z]/g, c => "-" + c.toLowerCase())}]`)].find(e => e.dataset[attr] === val);
   const y = keep && find().getBoundingClientRect().top;
   renderTab();
   const el = find(); if (!el) return;
@@ -1244,6 +1344,9 @@ document.addEventListener("click", ev => {
   else if (d.hero) { state.hero = state.hero === d.hero ? null : d.hero; redraw("hero", d.hero, true); }
   else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
   else if (d.axClose) toggleAx(d.axClose);
+  else if (d.srBy) { state.srBy = d.srBy; redraw("srBy", d.srBy); }
+  else if (d.srBase) { state.srBase = d.srBase; redraw("srBase", d.srBase); }
+  else if (d.srSub) { state.srSub = d.srSub; redraw("srSub", d.srSub); }
   else if (d.mode) { state.mode = d.mode; redraw("mode", d.mode); }
   else if (d.rematch) openRematchConfirm(d.rematch);
   else if ("rmOk" in d) showRematch(rmNick);
@@ -1252,6 +1355,9 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#hf").focus({ preventScroll: true }); } });
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
+// 다른 화면에서 관리자 모드를 열거나 닫고 돌아오면 역할군 탭도 맞춰 바꿈
+addEventListener("storage", e => { if (e.key === "ow2_admin_pin" || e.key === null) route(); });
+addEventListener("pageshow", e => { if (e.persisted) route(); });
 
 /* ── N판 만난 닉네임 확인 → 전적 모달 ── */
 const rmOv = $("#rmOv"), rmBody = $("#rmBody");

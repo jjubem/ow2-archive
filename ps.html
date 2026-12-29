@@ -1544,6 +1544,12 @@ function periodSeasonNums(){
   if (fPeriod === "y26") return allSeasonNums().filter(n => !isYear2025(n));
   return allSeasonNums();
 }
+// 요약줄(k50-sum)에 붙는 현재 기간 꼬리표 — 2025년 제외가 기본이라는 걸 판수 옆에서 바로 보여 준다
+function periodShortLabel(){
+  if (fPeriod === "recent") return "최근 2.0시즌";
+  if (fPeriod === "y26") return "2025년 제외";
+  return "25년 포함";
+}
 // 상세 화면 부제: 현재 선택된 시즌 필터(2026년 전적 / 최근 2시즌 / 25년 포함 전체 / 특정 시즌)를 그대로 표시
 function seasonSubtitle(){
   if (fSeason !== "all") return "시즌 " + fSeason;
@@ -1766,7 +1772,7 @@ function k50NoteHtml(ms) {
   return `
     <div class="k50-note">
       <div class="k50-line">
-        <span class="k50-sum">팀 평균 <b>${(mu * 100).toFixed(1)}%</b> · 점수 <b>100.0</b> = 평균 · <b>현재 적용 k = ${k}</b> (${n}판)</span>
+        <span class="k50-sum">팀 평균 <b>${(mu * 100).toFixed(1)}%</b> · 점수 <b>100.0</b> = 평균 · <b>현재 적용 k = ${k}</b> (${n}판 · ${periodShortLabel()})</span>
         <button type="button" class="k50-toggle" onclick="toggleCalc()" aria-expanded="${calcOpen ? "true" : "false"}">티어 기준·계산법 ${calcOpen ? "▴" : "▾"}</button>
       </div>
       ${calcOpen ? `<div class="k50-more">

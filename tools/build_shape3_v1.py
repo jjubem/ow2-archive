@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""ps_shape3_v1.js 생성기 — 5각 '순수 모양' + 세부역할군 비중.
+"""ps_shape3_v1.js 생성기 — '순수 모양'(공격·돌격 4각 · 지원 5각) + 세부역할군 비중.
 
 사용: python3 tools/build_shape3_v1.py <master_players.csv> <master_matches.csv> [출력.js]
       (master_v1_20261225. CSV는 저장소에 넣지 않음)
 
 원래 스크립트가 저장소에 없어 기존 ps_shape3_v1.js 결과를 그대로 재현하도록 다시 만든 것.
-계산: 집합 = incl_per_min=Y. 영웅별 평소 값 = 같은 역할·영웅을 한 전원(아군·상대) 기록 합 ÷ 분모 합.
-      raw = 내 기록 합 ÷ Σ(평소 값 × 내 분모) − 1 (%), 데스는 부호 반전. shape = raw − 다섯 축 평균.
-      분모 = 경기 시간. 처치 관여만 분모 = 그 판 상대 팀 데스 합 (시간으로 나누지 않음).
+계산: 집합 = incl_per_min=Y. 영웅별 평소 값 = 같은 역할·영웅을 한 전원(아군·상대) 기록 합 ÷ 경기 시간 합.
+      raw = 내 기록 합 ÷ Σ(평소 값 × 내 경기 시간) − 1 (%), 데스는 부호 반전. shape = raw − 그 역할 축 평균(4축 또는 5축).
       r20 = 영웅이 확인된 판 중 최근 20판. 평소 값은 전체 판 것을 그대로 씀.
 """
 import csv
@@ -20,18 +19,17 @@ MEMBERS = ["주정", "남극", "여니", "거북", "정성", "바움"]
 COLORS = {"주정": "#ef5148", "남극": "#58a8f2", "여니": "#f6cb2e", "거북": "#5ec46c", "정성": "#a98bf0", "바움": "#f472b6"}
 ROLES = ["돌격", "공격", "지원"]
 ROLE_LIMIT = {"돌격": 20, "공격": 35, "지원": 30}
-KP = "kill_part"   # 처치 관여 = 내 처치 ÷ 상대 팀 데스 합
 
 
 def ax(k, col, desc, inv=False):
     return {"k": k, "col": col, "desc": desc, "inv": inv}
 
 
+FOUR = [ax("화력", "damage", "피해"), ax("처치", "eliminations", "처치"),
+        ax("생존", "deaths", "덜 죽음", True), ax("도움", "assists", "도움")]   # 위 → 오른쪽 → 아래 → 왼쪽
 AXES = {
-    "돌격": [ax("처치 관여", KP, "처치 비율"), ax("압박", "damage", "피해"), ax("처치", "eliminations", "처치"),
-           ax("생존", "deaths", "덜 죽음", True), ax("연계", "assists", "도움")],
-    "공격": [ax("화력", "damage", "피해"), ax("처치", "eliminations", "처치"), ax("생존", "deaths", "덜 죽음", True),
-           ax("도움", "assists", "도움"), ax("처치 관여", KP, "처치 비율")],
+    "돌격": FOUR,
+    "공격": FOUR,
     "지원": [ax("딜지원", "damage", "피해"), ax("힐집중", "healing", "치유"), ax("처치", "eliminations", "처치"),
            ax("생존", "deaths", "덜 죽음", True), ax("연계", "assists", "도움")],
 }
@@ -86,19 +84,12 @@ def load(players, matches):
         r.update(id=p["master_id"], side=p["side"], player=p["player"], role=p["role"],
                  hero=ALIAS.get(p["hero"], p["hero"]), order=order(m), min=float(m["duration_min"]))
         rows.append(r)
-    deaths = defaultdict(list)
-    for r in rows:
-        deaths[r["id"], r["side"]].append(r["deaths"])
-    for r in rows:
-        d = deaths[r["id"], "enemy" if r["side"] == "ally" else "ally"]
-        r["opp_deaths"] = sum(d) if d and None not in d else None   # 빈칸이 있으면 0으로 채우지 않고 제외
     return rows, len(ms)
 
 
 def cell(r, col):
-    """(기록, 분모) — 하나라도 비면 None"""
-    num, den = (r["eliminations"], r["opp_deaths"]) if col == KP else (r[col], r["min"])
-    return None if num is None or den is None else (num, den)
+    """(기록, 경기 시간) — 빈칸이면 None (0으로 채우지 않음)"""
+    return None if r[col] is None else (r[col], r["min"])
 
 
 def baseline(rows):
@@ -168,10 +159,9 @@ def build(rows, n_matches):
         "members": MEMBERS, "colors": COLORS, "roles": ROLES, "roleLimit": ROLE_LIMIT, "axes": AXES, "subroles": SUBROLES, "cards": cards}
 
 
-HEAD = """/* OW2.PS 5각 3안 '순수 모양' + 세부역할군 비중 v1 — tools/build_shape3_v1.py 로 생성. 손으로 고치지 말 것.
+HEAD = """/* OW2.PS 3안 '순수 모양'(공격·돌격 4각 · 지원 5각) + 세부역할군 비중 v1 — tools/build_shape3_v1.py 로 생성. 손으로 고치지 말 것.
    출처: master_matches.csv incl_per_min=Y {n}판 + master_players.csv ({src}).
-   편차 = 영웅별 10분당 기대값 대비 ±% 차이 − 그 5축 평균(순수 모양 · 5축 평균 = 0) · OVR/총점/순위 없음
-   처치 관여 = 내 처치 ÷ 그 판 상대 팀 데스 합. 비율이라 10분당으로 나누지 않고, 영웅별 평소 값과의 비교는 같음 */
+   편차 = 영웅별 10분당 기대값 대비 ±% 차이 − 그 역할 축 평균(순수 모양 · 축 평균 = 0) · OVR/총점/순위 없음 */
 """
 
 if __name__ == "__main__":

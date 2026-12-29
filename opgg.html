@@ -409,15 +409,19 @@
   .ggad.real .ggad-brand { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .ggad-live { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #ff4d4d; color: #ffffff; font-size: 11.5px; font-weight: 900; line-height: 1.35; letter-spacing: 0.1px; }
   .ggad.real .ggad-title { font-size: 19px; line-height: 1.28; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ggad.real.has-sum .ggad-in { height: 242px; }
+  .ggad.real .ggad-sum { margin: 0 0 7px; font-size: 13px; font-weight: 600; line-height: 1.42; color: #dbe7ff; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ggad.real .ggad-desc { color: #9fc2ff; font-weight: 700; }
   .ggad.real .ggad-cta { background: #6cc8ff; color: #0c1733; }
   .gg-realvis { background: linear-gradient(160deg, #101c3c, #1a2450); padding: 24px 8px 8px; }
   .gg-realvis svg { display: block; width: 100px; height: auto; }
   @media (max-width: 600px) {
     .ggad-in { grid-template-columns: minmax(0,1fr) 122px; height: 176px; }
+    .ggad.real.has-sum .ggad-in { height: 214px; }
     .ggad.real .ggad-brand { gap: 4px; }
     .ggad-live { font-size: 10.5px; padding: 1.5px 6px; }
     .ggad.real .ggad-title { font-size: 15px; line-height: 1.26; margin-bottom: 3px; }
+    .ggad.real .ggad-sum { margin-bottom: 5px; font-size: 11.5px; line-height: 1.42; }
     .gg-realvis { padding: 20px 5px 6px; }
     .gg-realvis svg { width: 76px; }
     .ggad-copy { padding: 28px 8px 12px 13px; }
@@ -1224,7 +1228,8 @@ function loadRealNews(){
         title: n.title.trim(),
         kind: String(n.kind || "공식 뉴스"),
         date: /^\d{4}-\d{2}-\d{2}$/.test(n.date || "") ? n.date : "",
-        url: n.url
+        url: n.url,
+        summary: typeof n.summary === "string" ? n.summary.trim() : ""
       }));
     applyRealNewsFirstCard();
   }).catch(() => {});
@@ -1242,11 +1247,12 @@ function applyRealNewsFirstCard(){
 }
 function realNewsAd(i){
   const n = REAL_NEWS[i]; if (!n) return "";
-  return `<aside class="ggad real" data-ggad-ad data-ad-key="${realKey(i)}" data-why="자동으로 가져온 최신 소식이에요." aria-label="진짜 공지: ${esc(n.kind)} ${esc(n.title)}">
+  return `<aside class="ggad real${n.summary ? " has-sum" : ""}" data-ggad-ad data-ad-key="${realKey(i)}" data-why="자동으로 가져온 최신 소식이에요." aria-label="진짜 공지: ${esc(n.kind)} ${esc(n.title)}">
   <div class="ggad-in">
     <div class="ggad-copy">
       <span class="ggad-brand"><b class="ggad-live">${esc(n.kind)}</b></span>
       <strong class="ggad-title">${esc(n.title)}</strong>
+      ${n.summary ? `<p class="ggad-sum">${esc(n.summary)}</p>` : ""}
       ${n.date ? `<p class="ggad-desc">${esc(n.date)}</p>` : ""}
       <a class="ggad-cta" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
     </div>

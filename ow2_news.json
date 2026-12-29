@@ -8,19 +8,22 @@
       "kind": "패치노트",
       "title": "오버워치 패치 노트 - 2026년 12월 9일 - 부록",
       "date": "2026-12-23",
-      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-23"
+      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-23",
+      "summary": "5대5: 오리사 '수호의 창' 적중 시 초기 밀쳐내기 18→12 감소"
     },
     {
       "kind": "패치노트",
       "title": "Overwatch Retail Patch Notes – December 18, 2026",
       "date": "2026-12-18",
-      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-18"
+      "url": "https://overwatch.blizzard.com/ko-kr/news/patch-notes/#patch-2026-12-18",
+      "summary": "5대5: 정커퀸 '도륙' 재사용 대기시간 7→9초 증가"
     },
     {
       "kind": "공식 뉴스",
       "title": "오버워치 6시즌: 그림자 추적에서 사건을 해결하세요",
       "date": "2026-12-08",
-      "url": "https://overwatch.blizzard.com/ko-kr/news/24316571/6/"
+      "url": "https://overwatch.blizzard.com/ko-kr/news/24316571/6/",
+      "summary": "허드슨 합류·블리자드 월드 개편, 꼭꼭 숨어라·겨울 수사(12/9~1/5)"
     }
   ]
 }

@@ -115,6 +115,23 @@ def parse_news(page):
     return out
 
 
+def load_existing_summaries():
+    """기존 ow2_news.json의 항목별 summary를 URL 기준으로 보존한다(없거나 실패하면 빈 dict)."""
+    try:
+        with open(OUT_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return {}
+    out = {}
+    for it in data.get("items", []) if isinstance(data, dict) else []:
+        if not isinstance(it, dict):
+            continue
+        url, summary = it.get("url"), it.get("summary")
+        if isinstance(url, str) and url and isinstance(summary, str) and summary.strip():
+            out[url] = summary.strip()
+    return out
+
+
 def dedupe(items):
     seen, out = set(), []
     for it in items:
@@ -150,6 +167,12 @@ def main():
     patch = sorted(dedupe(patch), key=key, reverse=True)[:MAX_PER_SOURCE]
     news = sorted(dedupe(news), key=key, reverse=True)[:MAX_PER_SOURCE]
     items = sorted(patch + news, key=key, reverse=True)[:MAX_ITEMS]
+
+    prev_summaries = load_existing_summaries()
+    for it in items:
+        s = prev_summaries.get(it.get("url", ""))
+        if s:
+            it["summary"] = s
 
     data = {
         "source": [NEWS_URL, PATCH_URL],

@@ -135,6 +135,12 @@ def add(path, save):
             if b in s: err.append(f'금지어 "{b}": {w}')
         if '~' == s.strip()[-1:]: warn.append(f'물결로 끝남: {w}')
     if new and min(p['time'] for p in new) < max(p['time'] for p in D['posts']): warn.append('이미 있는 최신 글보다 과거 시각의 새 글이 있음. 일부러 그런 게 아니면 고칠 것')
+    nc = [c for p in new for c in p['comments']]
+    if len(nc) >= 20:
+        r = sum(c['reply'] for c in nc) / len(nc)
+        if r < .3: warn.append(f'대댓글이 {r:.0%}뿐임. 서로 말을 걸게 고칠 것(40%쯤)')
+        for a, k in C.Counter(a for p in new for a in {c['author'] for c in p['comments']}).items():
+            if len(new) >= 5 and k > len(new) * .7: warn.append(f'출석부 느낌: {a}가 새 글 {len(new)}개 중 {k}개에 나옴')
     for p in new:
         if p['board'] not in BOARDS: err.append(f'없는 게시판 {p["board"]}: {p["title"]}')
         if p['title'] in oldt: err.append(f'전에 쓴 제목: {p["title"]}')

@@ -1700,8 +1700,10 @@ function bbStats(g, w, mu, k) {
   };
 }
 
-function tierFromDelta(d) {
-  if (d >= 6.0) return "OP";
+// OP는 해당 표의 줄(영웅 또는 멤버×영웅) 판수가 OP_MIN_G 이상일 때만. 모자라면 Δ가 +6.0 이상이어도 1티어. 다른 티어 컷은 판수와 무관.
+const OP_MIN_G = 10;
+function tierFromDelta(d, g) {
+  if (d >= 6.0 && g >= OP_MIN_G) return "OP";
   if (d >= 3.0) return "1";
   if (d >= 0.0) return "2";
   if (d >= -3.0) return "3";
@@ -1748,7 +1750,7 @@ function buildHeroTable(ms) {
 
   let rows = Object.values(map).map(x => {
     const st = bbStats(x.g, x.w, mu, k);
-    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
+    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta, x.g) };
   });
   if (!rows.length) return [];
 
@@ -1782,8 +1784,8 @@ function k50NoteHtml(ms) {
         <b>k = ${k} 베타-이항 통일안</b> · μ = 기간 실제 팀 승률 <b>${(mu * 100).toFixed(3)}%</b> (${w}/${n}승) · <b>${kWhy}</b> · <b>현재 적용 k = ${k}</b><br>
         <span class="k50-formula">α = ${k}μ + 승 · β = ${k}(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
         <div class="k50-cuts">
-          <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0</span>
-          <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0</span>
+          <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0 · ${OP_MIN_G}판 이상</span>
+          <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0 (${OP_MIN_G}판 미만이면 +6.0 이상도 1티어)</span>
           <span class="cut"><span class="tier-pill t-2">2티어</span> 0.0 ≤ Δ &lt; +3.0</span>
           <span class="cut"><span class="tier-pill t-3">3티어</span> −3.0 ≤ Δ &lt; 0.0</span>
           <span class="cut"><span class="tier-pill t-4">4티어</span> −6.0 ≤ Δ &lt; −3.0</span>
@@ -1915,7 +1917,7 @@ function buildMemberHeroTable(ms) {
 
   let rows = Object.values(map).map(x => {
     const st = bbStats(x.g, x.w, mu, k);
-    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta) };
+    return { ...x, ...st, k, pr: x.g / totalGames * 100, tier: tierFromDelta(st.delta, x.g) };
   });
   if (!rows.length) return [];
 

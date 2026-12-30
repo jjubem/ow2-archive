@@ -115,6 +115,12 @@
   }
   .t-OP { background: linear-gradient(135deg, #ef4444, #f97316); }
   .t-1 { background: #2563eb; }
+  .few-op { display: inline-block; font-size: 9px; font-weight: 800; line-height: 1.2; color: #fb923c; white-space: nowrap; letter-spacing: -0.4px; }
+  .tier-pill.few { position: relative; box-shadow: 0 0 0 1.5px #fb923c; }
+  .tier-pill.few::after { content: "*"; position: absolute; right: -8px; top: -5px; font-size: 13px; line-height: 1; color: #fb923c; }
+  .few-op.big { font-size: 11.5px; letter-spacing: 0; }
+  .few-op-note .tier-pill { min-width: 26px; padding: 2px 4px; font-size: 9.5px; margin-right: 10px; }
+  .few-op-note { padding: 7px 12px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); }
   .t-2 { background: #059669; }
   .t-3 { background: #d97706; }
   .t-4 { background: #475569; }
@@ -1154,7 +1160,7 @@ window.psHome = function(){
   viewTab = "hero";
   selectedHero = null;
   selectedMemberHero = null;
-  fRole = "전체"; fSeason = "all"; fPeriod = "y26"; fMember = "all"; searchQ = "";
+  fRole = "전체"; fSeason = "all"; fPeriod = "recent"; fMember = "all"; searchQ = "";
   const sb = document.getElementById("searchBox");
   if (sb) sb.value = "";
   hideQPop();
@@ -1173,10 +1179,11 @@ window.setMasterStatus = function(s){
 window.setStRate = function(r){ stRate = r === "game" ? "game" : "ten"; hideQPop(); render(); };
 
 let viewTab = "hero";
-let masterStatusFilter = "전체";  // 영웅별 장인 상태 배지 필터
+const MASTER_FIRST = "단독 장인"; // 장인 탭을 열면 처음 보이는 배지
+let masterStatusFilter = MASTER_FIRST;  // 영웅별 장인 상태 배지 필터
 let fRole = "전체";
 let fSeason = "all";
-let fPeriod = "y26";   // "y26" = 2026년 전적만(2025년 제외 · 기본값) · "recent" = 최근 2시즌 · "all" = 25년 전적까지 포함한 전체
+let fPeriod = "recent";   // "recent" = 최근 2시즌(기본값) · "y26" = 2026년 전적만(2025년 제외) · "all" = 25년 전적까지 포함한 전체
 let fMember = "all";
 let searchQ = "";
 let sortKey = "delta";
@@ -1513,6 +1520,7 @@ function renderAd() {
 
 window.setViewTab = function(t) {
   viewTab = t;
+  if (t === "masters") masterStatusFilter = MASTER_FIRST;
   selectedHero = null;
   selectedMemberHero = null;
   hideQPop();
@@ -1540,7 +1548,7 @@ function periodSeasonNums(){
   if (fPeriod === "y26") return allSeasonNums().filter(n => !isYear2025(n));
   return allSeasonNums();
 }
-// 요약줄(k50-sum)에 붙는 현재 기간 꼬리표 — 2025년 제외가 기본이라는 걸 판수 옆에서 바로 보여 준다
+// 요약줄(k50-sum)에 붙는 현재 기간 꼬리표 — 지금 어느 기간인지 판수 옆에서 바로 보여 준다
 function periodShortLabel(){
   if (fPeriod === "recent") return "최근 2.0시즌";
   if (fPeriod === "y26") return "2025년 제외";
@@ -1704,6 +1712,16 @@ function tierFromDelta(d, g) {
   return "5";
 }
 
+// 점수는 OP인데 판수가 모자라 1티어로 내려온 줄
+function isFewOp(r) { return r.tier === "1" && r.delta >= 6.0 && r.g < OP_MIN_G; }
+function tierCellHtml(r) {
+  const few = isFewOp(r);
+  return `<span class="tier-pill t-${r.tier}${few ? " few" : ""}"${few ? ` title="점수는 OP인데 ${r.g}판이라 1티어 (OP는 ${OP_MIN_G}판부터)"` : ""}>${r.tier === "OP" ? "OP" : r.tier + "T"}</span>`;
+}
+function fewOpNote(rows) {
+  return rows.some(isFewOp) ? `<div class="few-op-note"><span class="tier-pill t-1 few">1T</span> 표본부족 · 점수는 OP인데 ${OP_MIN_G}판이 안 돼서 1티어</div>` : "";
+}
+
 function masterBadge(P) {
   if (P >= MASTER_P_CUT.master) return "장인";
   if (P >= MASTER_P_CUT.likely) return "유력";
@@ -1778,7 +1796,7 @@ function k50NoteHtml(ms) {
         <span class="k50-formula">α = ${k}μ + 승 · β = ${k}(1−μ) + 패 → 사후평균 m = α/(α+β) → <b>Δ = 100(m − μ)</b> [%p] · <b>P</b> = 80% 하한 = 100·BetaInv(0.20, α, β) · <b>q</b> = μ 초과 확률 = 100·(1 − BetaCDF(μ, α, β)) [%]</span>
         <div class="k50-cuts">
           <span class="cut"><span class="tier-pill t-OP">OP</span> Δ ≥ +6.0 · ${OP_MIN_G}판 이상</span>
-          <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0 (${OP_MIN_G}판 미만이면 +6.0 이상도 1티어)</span>
+          <span class="cut"><span class="tier-pill t-1">1티어</span> +3.0 ≤ Δ &lt; +6.0 (${OP_MIN_G}판 미만이면 +6.0 이상도 1티어, 주황 테두리+별표)</span>
           <span class="cut"><span class="tier-pill t-2">2티어</span> 0.0 ≤ Δ &lt; +3.0</span>
           <span class="cut"><span class="tier-pill t-3">3티어</span> −3.0 ≤ Δ &lt; 0.0</span>
           <span class="cut"><span class="tier-pill t-4">4티어</span> −6.0 ≤ Δ &lt; −3.0</span>
@@ -1849,7 +1867,7 @@ function renderHeroDetail(heroName, ms, tableRows) {
     <div class="hero-header">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:10px">
-          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
+          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>${isFewOp(row) ? `<span class="few-op big">표본부족 · ${OP_MIN_G}판까지 ${OP_MIN_G - row.g}판 남음</span>` : ""}
           <div>
             <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${row.hero}</div>
             <div style="font-size:12px;color:var(--muted)">${row.role} · ${seasonSubtitle()}</div>
@@ -1977,7 +1995,7 @@ function renderMemberHeroDetail(key, ms, mhRows) {
     <div class="hero-header">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:10px">
-          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>
+          <span class="tier-pill t-${row.tier}" style="font-size:13px;padding:4px 9px">${row.tier === "OP" ? "OP" : row.tier + "티어"}</span>${isFewOp(row) ? `<span class="few-op big">표본부족 · ${OP_MIN_G}판까지 ${OP_MIN_G - row.g}판 남음</span>` : ""}
           <div>
             <div style="font-size:19px;font-weight:800"><span class="role-dot r-${row.role}"></span>${esc(row.memLabel)} · ${esc(row.hero)}</div>
             <div style="font-size:12px;color:var(--muted)">${row.role} · ${seasonSubtitle()}</div>
@@ -2153,6 +2171,7 @@ function masterRowHtml(r) {
 function renderMastersView() {
   const data = buildMasterTable();
   const { rows, statusCounts, holders, mu, N, W, latestS } = data;
+  if (masterStatusFilter !== "전체" && !statusCounts[masterStatusFilter]) masterStatusFilter = "전체"; // 해당 배지가 없으면 전체
   const filterActive = masterStatusFilter !== "전체";
   const visRows = filterActive ? rows.filter(r => r.status === masterStatusFilter) : rows;
   const statusChips =
@@ -3417,8 +3436,8 @@ function render() {
 
   const recent = recentSeasonNums();
   document.getElementById("periodChips").innerHTML =
-    `<button class="chip ${fPeriod==='y26'?'active':''}" onclick="fPeriod='y26';fSeason='all';render()" title="2025년 전적 118판은 빼고 2026년 전적만 계산">📅 26년 전적</button>` +
     `<button class="chip ${fPeriod==='recent'?'active':''}" onclick="fPeriod='recent';fSeason='all';render()">⚡ 최근 2시즌</button>` +
+    `<button class="chip ${fPeriod==='y26'?'active':''}" onclick="fPeriod='y26';fSeason='all';render()" title="2025년 전적 118판은 빼고 2026년 전적만 계산">📅 26년 전적</button>` +
     `<button class="chip ${fPeriod==='all'?'active':''}" onclick="fPeriod='all';fSeason='all';render()" title="2025년 전적(2025-09-21 ~ 10-03)까지 포함해 전체로 계산">➕ 25년 포함</button>` +
     `<span style="font-size:11px;color:var(--muted);align-self:center">${fPeriod === "recent"
       ? (recent.length ? `최근 2.0시즌 · ${recent[0]} ~ ${recent[recent.length - 1]}` : "최근 2.0시즌 · 기록 없음")
@@ -3463,6 +3482,7 @@ function render() {
           <h2>👤 멤버 × 영웅 티어 <span style="font-size:11px;color:var(--muted);font-weight:500">행 누르면 상세</span></h2>
           <button type="button" class="detail-toggle" id="detailToggle" onclick="toggleDetail()" aria-expanded="${showDetail ? "true" : "false"}">${showDetail ? "상세 데이터 접기 ▴" : "상세 데이터 보기 ▾"}</button>
         </div>
+        ${fewOpNote(mhRows)}
         <div class="table-wrap">
           <table class="ps-table k50 v3${showDetail ? " show-detail" : ""}">
             <thead>
@@ -3482,7 +3502,7 @@ function render() {
             <tbody>
               ${mhRows.map(r => `
                 <tr onclick="selectedMemberHero='${jsq(r.key)}';render()">
-                  <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
+                  <td class="c">${tierCellHtml(r)}</td>
                   <td><div class="mh-cell"><span class="mh-mem">${esc(r.memLabel)}</span><span class="mh-hero"><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></span></div></td>
                   <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
                   <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>
@@ -3516,6 +3536,7 @@ function render() {
         <h2>🦸 영웅 티어 <span style="font-size:11px;color:var(--muted);font-weight:500">행 누르면 상세</span></h2>
         <button type="button" class="detail-toggle" id="detailToggle" onclick="toggleDetail()" aria-expanded="${showDetail ? "true" : "false"}">${showDetail ? "상세 데이터 접기 ▴" : "상세 데이터 보기 ▾"}</button>
       </div>
+      ${fewOpNote(rows)}
       <div class="table-wrap">
         <table class="ps-table k50 v3${showDetail ? " show-detail" : ""}">
           <thead>
@@ -3535,7 +3556,7 @@ function render() {
           <tbody>
             ${rows.map(r => `
               <tr onclick="selectedHero='${jsq(r.hero)}';render()">
-                <td class="c"><span class="tier-pill t-${r.tier}">${r.tier === "OP" ? "OP" : r.tier + "T"}</span></td>
+                <td class="c">${tierCellHtml(r)}</td>
                 <td><span class="role-dot r-${r.role}"></span><b>${esc(r.hero)}</b></td>
                 <td class="r num ${deltaCls(r.delta)}">${(100 + r.delta).toFixed(1)}</td>
                 <td class="r num det-col ${deltaCls(r.delta)}">${fmtDelta(r.delta)}</td>

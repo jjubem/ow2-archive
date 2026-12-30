@@ -14,7 +14,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button{fo
 .egdot{flex:none;width:3px;height:3px;border-radius:50%;background:#9aa0a6;opacity:.35;animation:egblink 3s ease-in-out infinite}
 @keyframes egblink{0%,100%{opacity:.35}50%{opacity:.85}}
 .w{max-width:1100px;margin:0 auto;padding:0 10px}
-.ban{background:var(--g);color:#fff;min-height:0;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
+.ban{background:#03c75a;color:#fff;min-height:0;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
 .ban>div:first-child{min-width:0;justify-self:start}
 .vf{display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:-2px;flex:none}
 .r .n .vf{width:13px;height:13px;margin-left:1px}
@@ -177,7 +177,7 @@ const D=window.FANCAFE_DATA,IMG={"주정": "img/players/jujeong.webp", "남극":
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),K='fancafe-v1';
 const col={'주정':'#ef5148','남극':'#58a8f2','여니':'#f6cb2e','거북':'#5ec46c','정성':'#a98bf0','바움':'#f472b6'},T=Object.keys(col);
 const G='바움·정성·용병',gp=b=>['바움','정성','용병','랜덤'].includes(b)?G:b;
-const nm=b=>b=='전체'?'전체글보기':b=='인기글'?'인기글':b=='패치노트'?'패치노트':b=='단체/잡담'?'자유게시판':b==G?G:b+' 응원방';
+const nm=b=>b=='전체'?'전체글보기':b=='인기글'?'인기글':b=='패치노트'?'패치노트':b=='단체/잡담'?'자유게시판':b==G||b=='일상/뉴스'?b:b+' 응원방';
 $('mc').textContent=D.members.length+'명';
 // ── 숨은 관리자 모드(초상화 로고 5번 탭) · 서버 없음 — 편집은 이 브라우저(localStorage)에만 저장 ──
 const AMK='fancafe_admin_mode_v1',EDK='fancafe_admin_edits_v1';
@@ -239,7 +239,7 @@ const threadHtml=p=>{
   }).join('');
 };
 // ── 관리자 모드(초상화 로고 5번 탭 ON/OFF)에서만: 글쓰기 · 글 수정/삭제 · 댓글 수정 — 서버 없음, 이 브라우저에만 저장 ──
-const boardOpts=sel=>[['단체/잡담','자유게시판'],['주정','주정 응원방'],['남극','남극 응원방'],['여니','여니 응원방'],['거북','거북 응원방'],[G,G]].map(([v,l])=>`<option value="${v}"${v===gp(sel)?' selected':''}>${l}</option>`).join('');
+const boardOpts=sel=>[['단체/잡담','자유게시판'],['일상/뉴스','일상/뉴스'],['주정','주정 응원방'],['남극','남극 응원방'],['여니','여니 응원방'],['거북','거북 응원방'],[G,G]].map(([v,l])=>`<option value="${v}"${v===gp(sel)?' selected':''}>${l}</option>`).join('');
 const writeForm=()=>{
   if(!adminOn){location.hash=bl(bk,pn);return}
   menu('전체');
@@ -362,8 +362,8 @@ const at=s=>e(s).replace(/^@([^\s&]+)/,(m,n)=>`<a class="tg" href="${ul(n)}">@${
 const jt=k=>{const m=k.match(/^([가-힣]+)(.*)$/u),n=m&&m[1];if(!m||!(T.includes(n)||D.hero[n]))return`<span class="je">${e(k)}</span>`;return`<span class="jp">${T.includes(n)?`<img src="${IMG[n]}" alt="${n}">`:`<b>${n[0]}</b><img src="${e(D.hero[n])}" alt="${n}" onerror="this.remove()">`}${m[2]?`<i>${e(m[2])}</i>`:''}</span>`};
 const jj=l=>{const m=l.match(/^\[짤: (.+?) \| (.+)\]$/);return m?`<span class="jj"><span>${m[1].split(/\s+/).map(jt).join('')}</span><small>${e(m[2])}</small></span>`:`<span class="at">${e(l)}</span>`};
 const isP=l=>/^\[(첨부 이미지|짤): .*\]$/.test(l),lnk=l=>e(l).replace(/(https?:\/\/[^\s()<>]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'),body=p=>p.body.map(l=>isP(l)?jj(l):lnk(l)).join('\n');
-const menu=on=>{const a=(b,c='')=>`<a class="${c}${b==on?' on':''}" href="${bl(b)}"${b==on?' aria-current="page"':''}>${nm(b)}</a>`;$('mn').innerHTML=a('전체','bg')+a('인기글','bg')+a('패치노트','bg')+a('단체/잡담','bg')+`<hr><h3>응원방</h3>${['주정','남극','여니','거북',G].map(k=>a(k,'in')).join('')}<hr><a class="${on=='members'?'on':''}" href="#members">회원 목록</a>`;const x=$('mn').querySelector('.on');if(x&&!matchMedia('(min-width:861px)').matches)$('mn').scrollLeft=x.offsetLeft-60};
-const PB='패치읽어줌',pbPin=()=>{let b=null;for(const p of D.posts)if(p.author===PB&&p.title.startsWith('[패치]')&&(!b||p.time>b.time||(p.time===b.time&&p.no>b.no)))b=p;return b},row=(p,no)=>{const pc=!!no&&p.author===PB;return `<div class="r${no?' no':''}" data-p="${p.no}"><span class="c0">${no?'<span class="lb">공지</span>':e(p.board=='단체/잡담'?'자유게시판':gp(p.board))}</span><a class="s" href="#p${p.no}">${pc?'<span class="pbc">공지 · 패치</span>':''}${e(p.title)}${p.body.some(isP)?'<span class="pic" title="사진"></span>':''}${totalC(p)?`<i>[${totalC(p)}]</i>`:''}</a><span class="n">${av(p.author,'sm')}${nk(p.author)}${vb(p.author)}</span><span class="dt">${dt(p.time)}</span><span class="vw">${dispView(p)}</span><span class="li">${p.rec+like.has(p.no)}</span><a class="bx" href="#p${p.no}"><b>${totalC(p)}</b>댓글</a></div>`};
+const menu=on=>{const a=(b,c='')=>`<a class="${c}${b==on?' on':''}" href="${bl(b)}"${b==on?' aria-current="page"':''}>${nm(b)}</a>`;$('mn').innerHTML=a('전체','bg')+a('인기글','bg')+a('패치노트','bg')+a('단체/잡담','bg')+a('일상/뉴스','bg')+`<hr><h3>응원방</h3>${['주정','남극','여니','거북',G].map(k=>a(k,'in')).join('')}<hr><a class="${on=='members'?'on':''}" href="#members">회원 목록</a>`;const x=$('mn').querySelector('.on');if(x&&!matchMedia('(min-width:861px)').matches)$('mn').scrollLeft=x.offsetLeft-60};
+const PB='패치읽어줌',pbPin=()=>{let b=null;for(const p of D.posts)if(p.author===PB&&p.title.startsWith('[패치]')&&(!b||p.time>b.time||(p.time===b.time&&p.no>b.no)))b=p;return b},row=(p,no)=>{const pc=!!no&&p.author===PB;return `<div class="r${no?' no':''}" data-p="${p.no}"><span class="c0">${no?'<span class="lb">공지</span>':e(p.board=='단체/잡담'?'자유게시판':gp(p.board)==G&&bk==G?'용병':gp(p.board)).replace('·용병','·<br>용병')}</span><a class="s" href="#p${p.no}">${pc?'<span class="pbc">공지 · 패치</span>':''}${e(p.title)}${p.body.some(isP)?'<span class="pic" title="사진"></span>':''}${totalC(p)?`<i>[${totalC(p)}]</i>`:''}</a><span class="n">${av(p.author,'sm')}${nk(p.author)}${vb(p.author)}</span><span class="dt">${dt(p.time)}</span><span class="vw">${dispView(p)}</span><span class="li">${p.rec+like.has(p.no)}</span><a class="bx" href="#p${p.no}"><b>${totalC(p)}</b>댓글</a></div>`};
 const ADS=[
  {to:'#p47',t:'간장공장 직원 모집',d:'공장장님이 말을 끝까지 못 함 · 간장 냄새 나면 우대',ic:'[짤: 주정🍶 거북🍶 | 간장_공장_채용공고.jpg]',c:'견학 후기 보기 →'},
  {to:'#p44',t:'주정변호인 법률사무소',d:'승소는 아직 없음 · 재판장님은 매번 존경함',ic:'[짤: 주정⚖️ 📜 | 무죄_주장_전문.jpg]',c:'변론 보러 가기 →'},
@@ -399,7 +399,7 @@ $('v').addEventListener('click',v=>{const r=v.target.closest('.r[data-p]');if(r&
 document.addEventListener('click',v=>{const a=v.target.closest('a[href^="#"]');if(a){pos[cur]=scrollY;clk=true;if(a.closest('#mn,.ban'))kw=''}},true);
 const go=()=>{const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=k&&D.posts.find(p=>p.no==k[1]);let q=[];try{q=h.split('/').map(decodeURIComponent)}catch{}
 cu=q[0]=='u'?M[q[1]]:null;document.body.classList.toggle('prof',!!cu);const back=!clk&&pos[location.hash];clk=false;cur=location.hash;
-if(p){post(p)}else{cp=null;if(h=='write'){if(adminOn){cu=null;writeForm();scrollTo(0,0);return}else{history.replaceState(null,'',bl(bk,pn));cur=location.hash}}if(cu)user(cu);else if(h=='members')mem();else{const n=+q.at(-1);const B=gp(q[1]);bk=['인기글','패치노트','주정','남극','여니','거북',G,'단체/잡담'].includes(B)?B:'전체';pn=q[0]=='b'&&q.length>2&&n>0?n:1;list()}}
+if(p){post(p)}else{cp=null;if(h=='write'){if(adminOn){cu=null;writeForm();scrollTo(0,0);return}else{history.replaceState(null,'',bl(bk,pn));cur=location.hash}}if(cu)user(cu);else if(h=='members')mem();else{const n=+q.at(-1);const B=gp(q[1]);bk=['인기글','패치노트','주정','남극','여니','거북',G,'단체/잡담','일상/뉴스'].includes(B)?B:'전체';pn=q[0]=='b'&&q.length>2&&n>0?n:1;list()}}
 const x=p&&k[2]&&document.querySelector(`.c[data-i="${k[2]}"]`);if(x){x.classList.add('me');x.scrollIntoView({block:'center'})}else scrollTo(0,back||0)};
 // ── 이스터에그 #3: 헤더 제목 8% 확률(세션 1회 제한) · 상단 안내문 2번 탭(2.5초, 100%) → 암전 1초 → 회원 닉네임 채팅 55~65줄 겹침 홍수(점점 빨라지다 18~28ms 폭포) → 정적 → 주정현 "조용히해라" → 좌우로 흩어지며 복귀 (~8.7초) · 회원 목록 3탭 = 영구 봉인 ──
 const EGG_SEEN='jjcafe_egg_seen';

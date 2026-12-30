@@ -9,7 +9,7 @@ import json, re, sys, random, datetime as dt, collections as C
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MEM = {'주정': '주정', '남극': '남극', '명상': '여니', '거북': '거북', '정성': '정성', '바움': '바움'}
-BOARDS = ['단체/잡담', '주정', '남극', '여니', '거북', '정성', '바움']
+BOARDS = ['단체/잡담', '주정', '남극', '여니', '거북', '정성', '바움', '일상/뉴스']
 KST = dt.timezone(dt.timedelta(hours=9))
 BAN = ['손님', '오미야게', '상자깡', '브~골', '브론즈', 'WAR', '전체 평균', '제육', '대반전', '몇 승', '빅3', '설문', '루미', '로또',
        '네이버', '공식', '가중치', '씨발', '시발', '병신', '지랄', '새끼', '좆', 'ㅂㅅ', '쇼츠', '실화냐', '팝콘각', '레전드']

@@ -4,6 +4,7 @@
 <meta name="apple-mobile-web-app-title" content="주정뱅이팀">
 <meta name="theme-color" content="#2f7d43">
 <script src="app.js"></script>
+<script>const CAFE_ADMIN_GATE=true;/* 관리자 PIN 입장 잠금 스위치 — false 한 줄로 해제 */try{if(CAFE_ADMIN_GATE&&!((JSON.parse(sessionStorage.getItem('fancafe_auth_v1')||'null')||{}).role==='admin'))document.documentElement.classList.add('aglock')}catch(e){if(CAFE_ADMIN_GATE)document.documentElement.classList.add('aglock')}</script>
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--g:#2f7d43;--l:#e6e6e6;--t:#666}
@@ -189,7 +190,23 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 .cbtn{border-radius:999px;padding:9px 18px}
 .cf .cfbt{display:flex;gap:6px;align-items:center}
 .cf .cfbt .b{padding:8px 14px}
+/* ── 관리자 PIN 입장 잠금(CAFE_ADMIN_GATE) ── */
+html.aglock body{overflow:hidden}
+html.aglock .top,html.aglock .w,html.aglock .aiw,html.aglock .lm{display:none!important}
+.ag{display:none}
+html.aglock .ag{display:flex;position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#2f7d43 0%,#245f34 100%);align-items:center;justify-content:center;padding:22px;overflow:auto}
+.agc{width:100%;max-width:360px;background:#fff;border-radius:18px;padding:30px 22px 22px;box-shadow:0 14px 40px rgba(0,0,0,.28);text-align:center}
+.agc h1{font-size:21px;line-height:1.35;color:#1b3d25;font-weight:800;word-break:keep-all;letter-spacing:-.3px}
+.agc .agd{font-size:13.5px;line-height:1.55;color:#54705c;margin:10px 0 18px;word-break:keep-all}
+.agc input{display:block;width:100%;border:1.5px solid #c9dccd;border-radius:10px;padding:13px 12px;font:inherit;font-size:19px;letter-spacing:3px;text-align:center;background:#fff;color:#222}
+.agc input:focus{outline:2px solid #2f7d43;outline-offset:0;border-color:#2f7d43}
+.agc .agm{min-height:20px;font-size:12.5px;font-weight:700;color:#c8362b;line-height:1.45;margin:8px 0 12px;text-align:center}
+.agc .agbtn{display:block;width:100%;border:0;border-radius:10px;background:#2f7d43;color:#fff;font-weight:800;font-size:15px;padding:13px 0}
+.agc .agbtn:hover{background:#276838}
+.agc .agbtn:disabled{opacity:.6;cursor:default}
+@media(max-width:400px){.agc{padding:26px 18px 18px}.agc h1{font-size:19px}}
 </style></head><body>
+<div class="ag" id="ag"><form class="agc" id="agf" role="dialog" aria-modal="true" aria-labelledby="agh"><h1 id="agh">🔒 주정뱅이팀 팬카페</h1><p class="agd">당분간 관리자 비밀번호가 있어야 입장할 수 있어요.</p><input id="agp" type="password" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="관리자 비밀번호" aria-label="관리자 비밀번호"><p class="agm" id="agm" role="status"></p><button type="submit" class="agbtn" id="agb">입장</button></form></div>
 <div class="top">가상 팬카페 · 회원과 글은 창작, 방문자 댓글·AI 답글 포함</div>
 <div class="w"><div class="ban"><div><h1><a href="#list">주정뱅이팀 팬카페</a></h1><p>구독자보다 회원이 많은 카페</p></div><div class="f" id="f"></div><div class="au" id="au"></div></div>
 <div class="g"><aside><div class="info"><div class="o"><span class="av" id="mg"></span><div><span class="gr">매니저</span><b><a href="#u/%EC%9C%A0%EB%A6%AC%EC%BB%B5">유리컵</a></b></div></div><dl><dt>카페 만든 날</dt><dd>2026.04.05.</dd><dt>회원</dt><dd><a href="#members" id="mc"></a></dd></dl></div>
@@ -519,9 +536,9 @@ const openLogin=(msg,cb)=>{afterLogin=typeof cb==='function'?cb:null;const m=$('
 const closeLogin=()=>{const m=$('lm');if(m)m.hidden=true;$('lpi').value='';$('lpe').textContent='';afterLogin=null};
 const rerenderCurrent=()=>{if(cp){post(cp)}else{const sf=$('sf');if(sf){const y=scrollY;list();scrollTo(0,y)}}};
 const dropSession=()=>{const wasAdmin=!!(sess&&sess.role==='admin');sess=null;ssess(SK,'');if(wasAdmin){adminPin='';ssess(APK,'')}refreshHeader();refreshAdmin()};
-const sessionLost=()=>{dropSession();rerenderCurrent();openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.')};
+const sessionLost=()=>{dropSession();if(CAFE_ADMIN_GATE){showGate();return}rerenderCurrent();openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.')};
 const applySession=(pin,role)=>{sess={pin:fwDigits(pin),role};ssess(SK,JSON.stringify(sess));if(role==='admin'){adminPin=sess.pin;ssess(APK,sess.pin)}else if(adminPin){adminPin='';ssess(APK,'')}refreshHeader();refreshAdmin()};
-const logout=()=>{dropSession();if(location.hash==='#write'){history.replaceState(null,'',bl(bk,pn));cur=location.hash;list();scrollTo(0,0)}else rerenderCurrent()};
+const logout=()=>{dropSession();if(CAFE_ADMIN_GATE){showGate();return}if(location.hash==='#write'){history.replaceState(null,'',bl(bk,pn));cur=location.hash;list();scrollTo(0,0)}else rerenderCurrent()};
 const doLogin=async()=>{
   const inp=$('lpi'),msg=$('lpe'),btn=$('lms');const pin=fwDigits(inp.value);inp.value=pin;
   if(!pin){msg.textContent='PIN을 입력해 주세요';inp.focus();return}
@@ -538,6 +555,30 @@ const doLogin=async()=>{
     if(res.status===404)msg.textContent='서버가 아직 로그인 기능을 지원하지 않아요 (Worker v2 업데이트 전)';
     else if(res.json&&res.json.error&&res.json.error.message)msg.textContent=res.json.error.message;
     else msg.textContent='로그인하지 못했어요 ('+res.status+')';
+  }catch(err){msg.textContent='서버에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요'}
+  finally{btn.disabled=false}
+};
+// ── 관리자 PIN 입장 잠금 (CAFE_ADMIN_GATE=true 일 때만) · 검증은 기존 Worker POST /auth → role==='admin' 만 통과 ──
+const gateLocked=()=>CAFE_ADMIN_GATE&&!isAdmin();
+const showGate=()=>{document.documentElement.classList.add('aglock');const p=$('agp'),m=$('agm');if(p)p.value='';if(m){m.textContent='';m.className='agm'}setTimeout(()=>{try{$('agp').focus()}catch{}},40)};
+const openCafe=()=>{document.documentElement.classList.remove('aglock');const p=$('agp'),m=$('agm');if(p)p.value='';if(m)m.textContent='';bootCafe();go()};
+const doGate=async()=>{
+  const inp=$('agp'),msg=$('agm'),btn=$('agb');if(!inp||btn.disabled)return;
+  const pin=fwDigits(inp.value);inp.value=pin;
+  if(!pin){msg.className='agm';msg.textContent='관리자 비밀번호를 입력해 주세요';inp.focus();return}
+  btn.disabled=true;msg.className='agm';msg.textContent='확인 중…';
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    let res;
+    try{
+      const r=await fetch(DEFAULT_AI_URL+'/auth',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin}),signal:ctl.signal});
+      let j=null;try{j=await r.json()}catch{}
+      res={ok:r.ok,status:r.status,json:j||{}};
+    }finally{clearTimeout(tm)}
+    if(res.ok&&res.json.ok===true&&res.json.role==='admin'){applySession(pin,'admin');msg.textContent='';openCafe();return}
+    if(res.ok&&res.json.ok===true&&res.json.role==='member')msg.textContent='관리자 비밀번호로만 입장할 수 있어요';
+    else if(res.json&&res.json.error&&res.json.error.message)msg.textContent=String(res.json.error.message);
+    else msg.textContent='입장하지 못했어요 ('+res.status+')';
   }catch(err){msg.textContent='서버에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요'}
   finally{btn.disabled=false}
 };
@@ -707,8 +748,9 @@ aitog.onclick=async()=>{
   }catch(err){aips.textContent='바꾸지 못했어요 · '+errMsg(null,err);aips.className='aistt bad'}
   finally{aitog.disabled=false}
 };
-refreshAI();refreshAdmin();refreshHeader();fetchPosts();
-if(okAI(getAI()))pingAI(getAI(),1);
+const bootCafe=()=>{refreshAI();refreshAdmin();refreshHeader();fetchPosts();if(okAI(getAI()))pingAI(getAI(),1)};
+$('agp').addEventListener('input',v=>{const x=v.target,c=fwOnly(x.value);if(c!==x.value)x.value=c});
+$('agf').addEventListener('submit',v=>{v.preventDefault();doGate()});
 $('lmx').onclick=closeLogin;
 $('lm').addEventListener('click',v=>{if(v.target===$('lm'))closeLogin()});
 $('lpi').addEventListener('input',v=>{const x=v.target,c=fwOnly(x.value);if(c!==x.value)x.value=c});
@@ -805,9 +847,10 @@ $('v').addEventListener('click',v=>{const r=v.target.closest('.r[data-p]');if(r&
 if(RV){$('qm').onclick=()=>{mode=!mode;$('o').hidden=true;draw()};$('cl').onclick=()=>{ids.clear();draw()};
 $('cp').onclick=async()=>{const m='시안 가짜 티 댓글: '+([...ids].sort((a,b)=>a-b).join(', ')||'없음');try{await navigator.clipboard.writeText(m);$('n').textContent='복사했어. 채팅에 붙여넣어줘'}catch{$('o').textContent=m;$('o').hidden=false}}}
 document.addEventListener('click',v=>{const a=v.target.closest('a[href^="#"]');if(a){pos[cur]=scrollY;clk=true;if(a.closest('#mn,.ban'))kw=''}},true);
-const go=()=>{const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=k&&D.posts.find(p=>p.no==k[1]);let q=[];try{q=h.split('/').map(decodeURIComponent)}catch{}
+const go=()=>{if(gateLocked()){showGate();return}const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=k&&D.posts.find(p=>p.no==k[1]);let q=[];try{q=h.split('/').map(decodeURIComponent)}catch{}
 cu=q[0]=='u'?M[q[1]]:null;document.body.classList.toggle('prof',!!cu);const back=!clk&&pos[location.hash];clk=false;cur=location.hash;
 if(p){post(p);loadShared(p)}else{cp=null;if(h=='write'){if(sess){cu=null;writeForm();scrollTo(0,0);return}else{history.replaceState(null,'',bl(bk,pn));cur=location.hash;openLogin('글을 쓰려면 로그인이 필요해요.',()=>{location.hash='#write'})}}if(cu)user(cu);else if(h=='members')mem();else{const n=+q.at(-1);const B=gp(q[1]);bk=['인기글','패치노트','주정','남극','거북',G,'단체/잡담'].includes(B)?B:'전체';pn=q[0]=='b'&&q.length>2&&n>0?n:1;list()}}
 draw();const x=p&&k[2]&&document.querySelector(`.c[data-i="${k[2]}"]`);if(x){x.classList.add('me');x.scrollIntoView({block:'center'})}else scrollTo(0,back||0)};
-addEventListener('hashchange',go);go();
+addEventListener('hashchange',go);
+if(gateLocked())showGate();else{bootCafe();go()}
 }</script></body></html>

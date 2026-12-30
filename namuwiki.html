@@ -60,7 +60,7 @@ a:active{opacity:.7}
 /* ── 문서 탭 ── */
 .tabbar{
   position:sticky; top:calc(48px + env(safe-area-inset-top)); z-index:35;
-  display:flex; overflow-x:auto; scrollbar-width:none;
+  display:flex;
   background:var(--surface); border-bottom:1px solid var(--line);
 }
 .tabbar::-webkit-scrollbar{display:none}
@@ -330,22 +330,24 @@ table.hist .jan{font-size:10.5px;font-weight:800;color:var(--muted);border:1px s
 .topbar .brand{user-select:none;-webkit-tap-highlight-color:transparent}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:5px}
 .fold-head .mf-sub{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px}
-.sitenav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 12px}
-.sitenav a{
-  display:flex;align-items:center;justify-content:center;min-width:0;
-  padding:6px 2px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.3;
-  border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);
-  text-decoration:none;white-space:nowrap;
-}
-.sitenav a.cur{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.sitenav a:active{opacity:.7}
+details.aff{position:relative;flex:none}
+details.aff summary{list-style:none;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+details.aff summary::-webkit-details-marker{display:none}
+details.aff summary::after{content:"▾";margin-left:3px;font-size:.85em}
+details.aff[open] summary::after{content:"▴"}
+details.aff nav{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:176px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+details.aff nav a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px;border-radius:7px;color:var(--text);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+details.aff nav a:hover{background:var(--surface-2)}
+details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
+.tabbar .aff{margin-left:auto}
+.tabbar .aff summary{padding:9px 13px;font-size:13px;font-weight:700;color:var(--muted)}
+.tabbar .aff nav{right:8px;top:calc(100% + 4px)}
 @media(max-width:380px){
   .topbar{gap:4px;padding-left:9px;padding-right:9px}
   .topbar .brand{gap:4px;font-size:15px}
   .topbar .brand .pdb{font-size:8.5px;padding:0 2px}
   .top-actions{gap:4px}
-  .sitenav{gap:4px}
-  .sitenav a{font-size:11.5px}
+  .tabbar button,.tabbar .aff summary{padding-left:9px;padding-right:9px}
 }
 /* ── 9장 가상 MMR 곡선 그래프 (v7 소메뉴 정리 뒤 mmchart만 복구) ── */
 .mmchart{border:1px solid var(--line);border-radius:3px;background:var(--surface);padding:6px 6px 0;margin:0 0 8px;overflow:hidden}
@@ -518,6 +520,7 @@ h3.sub.memhead .mempic img{display:block;width:38px;height:38px;border-radius:10
   <button data-tab="talk">토론</button>
   <button data-tab="edit">편집</button>
   <button data-tab="history">역사</button>
+  <details class="aff"><summary>제휴사이트</summary><nav aria-label="제휴사이트"><a href="opgg.html">주정GG<small>전적 검색</small></a><a href="ps.html">주정PS<small>영웅 통계</small></a><a href="archive.html">기록보관소<small>경기 기록</small></a><a href="fancafe.html">팬카페<small>수다방</small></a><a href="roles.html">역할군 기준<small>영웅 분류</small></a></nav></details>
 </nav>
 
 <div id="findbar">
@@ -530,13 +533,6 @@ h3.sub.memhead .mempic img{display:block;width:38px;height:38px;border-radius:10
 
 <main>
   <div class="sheet">
-    <nav class="sitenav" aria-label="주정뱅이팀 페이지 5종">
-      <a href="ps.html">주정PS</a>
-      <a href="opgg.html">주정GG</a>
-      <a href="archive.html">기록보관소</a>
-      <a href="namuwiki.html" class="cur" aria-current="page">나무위키</a>
-      <a href="fancafe.html">팬카페</a>
-    </nav>
     <section class="view on" id="view-doc">
       <div id="crumbs"></div>
       <div id="backrow"></div>
@@ -559,6 +555,7 @@ h3.sub.memhead .mempic img{display:block;width:38px;height:38px;border-radius:10
 <div id="fnpop" hidden></div>
 <div id="toast"></div>
 
+<script src="subroles.js"></script>
 <script>
 /* ============================================================
    CORE — 5:5 846판 집계 (DOM 없음). 검증: quickjs에서 이 블록만 실행.
@@ -571,6 +568,11 @@ const MATCHES = SEED.matches.map((a, i) => ({
   d:a[0], s:a[1], w:a[2], n:a[3], m:a[4], sd:a[5],
   p:Object.fromEntries(a[6]), e:a[7]||[], x:a[8]||[], _gi:i
 })).filter(m => m.n === 5);
+/* 7.5항용: 6:6 판수와, 6:6까지 넣은 주정 아나 전적 */
+const SIX = (() => {
+  const ana = SEED.matches.filter(a => a[6].some(([k,h]) => k === '주정' && h === '아나'));
+  return { g:SEED.matches.filter(a => a[3] === 6).length, anaG:ana.length, anaW:ana.filter(a => a[2]).length };
+})();
 const MEMBERS = SEED.members;
 const HEROES = SEED.heroes;
 const MAPS = SEED.maps;
@@ -589,28 +591,10 @@ const ROLE_OFFICIAL = { 탱커: '돌격', 딜러: '공격', 힐러: '지원' };
 const roleLabel = r => ROLE_OFFICIAL[r] || r;
 const cmpKo = (a, b) => String(a).localeCompare(String(b), 'ko');
 
-/* ── 9종 세부 역할군 (2026-12-15 2.5편 확정안) ─────────────────────
-   탱 4(다이브·러쉬·포킹·변칙) · 딜 2(메인·서브) · 힐 3(메인·플렉스·서브)
-   딜브라 = 서브딜(리메이크 전 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러) */
-const SUBROLE_GROUPS = {
-  다이브탱: ["윈스턴","디바","둠피스트","레킹볼","해저드"],
-  러쉬탱: ["라인하르트","자리야","정커퀸","마우가","라마트라","디몬"],
-  포킹탱: ["시그마","오리사","도미나"],
-  변칙탱: ["로드호그"],
-  메인딜: ["캐서디","솔져","애쉬","위도우","소전","바스티온","프레야","엠레","시에라","한조"],
-  서브딜: ["겐지","트레이서","파라","리퍼","메이","벤쳐","정크랫","시메트라","에코","딜브라","안란","벤데타","토르비욘","시온","허드슨"],
-  메인힐: ["바티스트","라이프위버","주노","독트린","메르시","루시우"],
-  플렉스힐: ["아나","우양","키리코"],
-  서브힐: ["젠야타","일리아리","미즈키","캣","브리기테","솜브라","모이라"]
-};
-const SUBROLE_LIST = Object.keys(SUBROLE_GROUPS);
-const SUBROLE_GROUP = { 다이브탱:'탱커', 러쉬탱:'탱커', 포킹탱:'탱커', 변칙탱:'탱커', 메인딜:'딜러', 서브딜:'딜러', 메인힐:'힐러', 플렉스힐:'힐러', 서브힐:'힐러' };
-const HERO_SUBROLE = (() => {
-  const o = {};
-  for (const [sub, list] of Object.entries(SUBROLE_GROUPS)) for (const h of list) o[h] = sub;
-  return o;
-})();
-const subRoleOf = h => HERO_SUBROLE[h] || '서브딜';
+/* ── 세부 역할군 — 분류는 subroles.js 한 곳에서 관리한다. 이름을 여기 직접 적지 않는다 ── */
+const SUBROLE_LIST = OW2_SUBROLES.groups.map(g => g.name);
+const SUBROLE_GROUP = Object.fromEntries(OW2_SUBROLES.groups.map(g => [g.name, g.broad]));
+const subRoleOf = h => OW2_SUBROLES.of(h, SEED.heroes[h]).name;
 
 function groupBy(list, keyFn){
   const m = new Map();
@@ -834,7 +818,7 @@ function computeStats(){
 const S = computeStats();
 
 /* ── 10부작(2026-12-15) + 2.5편에서 확인된 팩트 ─────────────────────────
-   세부 역할군 · 막판 승률 · 토르비욘 수비 조커 · 아우키 플렉스힐 · 탱커 미러전
+   세부 역할군 · 막판 승률 · 토르비욘 수비 조커 · 아우키 합산 · 탱커 미러전
    모든 값은 이 문서 본문과 같은 5:5 846판 원본에서 바로 집계한다 (파티 픽 기준,
    용병까지 넣은 값이 필요한 곳만 따로 밝혀 적는다). */
 const SUB = (() => {
@@ -886,7 +870,10 @@ const SUB = (() => {
     const w = list.filter(m => m.w === 1).length;
     return {g:list.length, w, wr:pct(w, list.length)};
   };
-  const subFlex = suppPair.get(['서브힐','플렉스힐'].sort().join('+')) || {g:0,w:0};
+  const AUKI = ['아나','우양','키리코'];
+  const auki = {g:0, w:0};
+  for (const m of MATCHES) for (const h of Object.values(m.p)) if (AUKI.includes(h)) { auki.g++; auki.w += m.w; }
+  const bestSupp = [...suppPair].map(([k,o]) => ({k, g:o.g, w:o.w, wr:pct(o.w, o.g)})).filter(o => o.g >= 30).sort((a,b) => b.wr-a.wr || b.g-a.g)[0] || {k:'-', g:0, w:0, wr:0};
   const teamRows = rows(team);
 
   return {
@@ -898,9 +885,7 @@ const SUB = (() => {
     torbi: {all: torbiAll.length, allDef: torbiAll.filter(m => m.sd === '수비').length,
             party: torbiParty.length, partyDef: torbiParty.filter(m => m.sd === '수비').length,
             w: torbiPartyW, wr: pct(torbiPartyW, torbiParty.length)},
-    auxi: {flex: teamRows.find(r => r.sub === '플렉스힐'), sub: teamRows.find(r => r.sub === '서브힐'),
-           anaKiri: pairOf('아나','키리코'),
-           subFlex: {g:subFlex.g, w:subFlex.w, wr:pct(subFlex.w, subFlex.g)}},
+    auxi: {all: {g:auki.g, w:auki.w, wr:pct(auki.w, auki.g)}, anaKiri: pairOf('아나','키리코'), bestSupp},
     mirror: {자리야: mirror('자리야'), 라마트라: mirror('라마트라')}
   };
 })();
@@ -1248,6 +1233,10 @@ function wl(name){
   return `<span class="wl-no" data-none="${esc(name)}">${esc(name)}</span>`;
 }
 
+/* 멤버를 나열하는 줄에서 쓰는 짧은 이름 (문서 이름은 그대로) */
+const shortName = n => n === '주정뱅이' ? '주정' : n;
+const wlShort = n => wl(n).replace(`>${n}<`, `>${shortName(n)}<`);
+
 function table(head, rows){
   return `<div class="tw"><table class="w"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
@@ -1290,6 +1279,7 @@ function tocHTML(items){
    ───────────────────────────────────────────── */
 /* ── 문서 1(주정뱅이팀) 편집 역사 — 10장 문서 역사 표와 역사 탭이 함께 쓴다 ── */
 const HISTORY = [
+  ['r58','2026-12-30 22:00','주정뱅이팀','7.5 집계 기준(5:5와 6:6) 신설·목차 빠진 항목 추가·문서 역사에 팬카페 추가·모탱 중복 정리·세부 역할군 분류 교체·캐리력 v2 반영',-1830,'m'],
   ['r57','2026-12-30 00:20','주정뱅이팀','5:5 846판 기준 통일(전적·시즌·멤버·랜덤매칭 재집계)·갓·루미큐브·타락을 용병 허브 2.1~2.3으로 통합(문서 9개)·7.2 랜덤매칭 요약 신설·여담 20줄 정리',-1240,'m'],
   ['r56','2026-12-29 14:00','주정뱅이팀','894판 갱신(12-28 12판 8승 4패 합산)·가상 MMR 재계산·영웅별 장인 공동 수상 반영·진영 미기록 문구 정리·7.10 수라바사 역스윕과 경기일기 2호 여담 추가',2980,'p'],
   ['r55','2026-12-28 11:10','주정뱅이팀','882판 갱신(10-16 누락 6판 복구·12-27 18판 합산)·전적 분석 고도화 약사 신설·빅4 초상화·개인별 확정 여담 통합',2130,'p'],
@@ -1308,8 +1298,8 @@ const HISTORY = [
     ['r42','2026-12-14 14:31','주정뱅이팀','멤버 문서 6개 분리, 링크 연결',312,'p'],
     ['r41','2026-12-14 14:02','주정뱅이팀','인포박스 최장 연승 수치 갱신',86,'p'],
     ['r40','2026-12-13 23:58','주정뱅이팀','요일별 표 추가 (목요일 19판)',204,'p'],
-    ['r38','2026-12-13 22:41','남극','문단 삭제: 16연승은 운이다',-151,'m'],
     ['r39','2026-12-13 22:42','주정뱅이','되돌리기: r38 → r37',151,'p'],
+    ['r38','2026-12-13 22:41','남극','문단 삭제: 16연승은 운이다',-151,'m'],
     ['r37','2026-12-13 21:10','여니','아나 306판 근거 추가',178,'p'],
     ['r36','2026-12-13 20:02','거북','천적 문단 신설 (라마트라 40.8%)',265,'p'],
     ['r35','2026-12-13 19:40','정성','벤쳐 48판 70.8% 언급',97,'p'],
@@ -1352,13 +1342,17 @@ function buildGroup(){
     {n:'3', t:'시즌별 전적', id:'sec-3'},
     {n:'4', t:'전장', id:'sec-4'},
     {n:'5', t:'영웅 풀', id:'sec-5'},
-    {n:'5.7', t:'세부 역할군 9종', id:'sec-5-7', sub:true},
+    {n:'5.7', t:'세부 역할군', id:'sec-5-7', sub:true},
     {n:'6', t:'기록', id:'sec-6'},
     {n:'6.6', t:'이기고 끄는 팀', id:'sec-6-6', sub:true},
     {n:'7', t:'사건 사고', id:'sec-7'},
+    {n:'7.1', t:'용병 의존 논란', id:'sec-7-1', sub:true},
     {n:'7.2', t:'랜덤매칭 — 모딜·모힐·모탱', id:'sec-7-2', sub:true},
+    {n:'7.3', t:'4인과 5인, 그리고 3인', id:'sec-7-3', sub:true},
+    {n:'7.4', t:'아나 점유율', id:'sec-7-4', sub:true},
+    {n:'7.5', t:'집계 기준 — 5:5와 6:6', id:'sec-7-5', sub:true},
     {n:'7.6', t:'토르비욘 수비 조커', id:'sec-7-6', sub:true},
-    {n:'7.7', t:'아우키 플렉스힐 착시', id:'sec-7-7', sub:true},
+    {n:'7.7', t:'아우키 합산 착시', id:'sec-7-7', sub:true},
     {n:'7.8', t:'돌격 미러전', id:'sec-7-8', sub:true},
     {n:'7.9', t:'모탱 괴담과 팩트체크', id:'sec-7-9', sub:true},
     {n:'8', t:'여담', id:'sec-8'},
@@ -1377,7 +1371,7 @@ function buildGroup(){
       <tbody>
       ${r('설립', '2025-09-21')}
       ${r('활동 기간', `${S.dates[0]} ~ ${S.dates[S.dates.length-1]}<br><span class="small">${S.spanDays}일 중 ${S.days}일 출전</span>`)}
-      ${r('인원', `6인<br><span class="small">${S.members.map(m=>wl(m.label)).join(' · ')}</span>`)}
+      ${r('인원', `6인<br><span class="small">${S.members.map(m=>wlShort(m.label)).join(' · ')}</span>`)}
       ${r('통산 전적', `<span class="em">${num(S.total)}판</span> ${S.wins}승 ${S.losses}패<br>승률 <b>${S.wr}%</b>`)}
       ${r('최고 시즌', `S${bestSeason.s} · ${bestSeason.wr}% <span class="small">(${bestSeason.g}판)</span>`)}
       ${r('최악 시즌', `S${worstSeason.s} · ${worstSeason.wr}% <span class="small">(${worstSeason.g}판)</span>`)}
@@ -1520,7 +1514,7 @@ function buildGroup(){
   <h3 class="sub" id="sec-5-4"><span class="num">5.4.</span>듀오 시너지 (같은 판 아군 조합)</h3>
   ${table(['조합','판','승','승률'], S.bestDuos.map(dRow))}
   <p>${S.bestDuos[0].a} + ${S.bestDuos[0].b} <b>${S.bestDuos[0].g}판 ${S.bestDuos[0].wr}%</b>. 두 영웅이 같은 판에 있을 때 유독 잘 풀렸다. ${S.bestDuos.filter(d=>d.a==='우양'||d.b==='우양').length}개에 <b>우양</b>이 들어 있다는 점은 이 팟의 성향을 잘 설명한다.</p>
-  <p class="small">반대로 ${S.worstDuos[0].a} + ${S.worstDuos[0].b}는 ${S.worstDuos[0].g}판 ${S.worstDuos[0].wr}%. ~~둘 다 좋은 픽인데 같이 쓰면 안 되는 이유는 아무도 모른다.~~</p>
+  <p class="small">반대로 ${S.worstDuos[0].a} + ${S.worstDuos[0].b}는 ${S.worstDuos[0].g}판 ${S.worstDuos[0].wr}%.</p>
   <h3 class="sub" id="sec-5-5"><span class="num">5.5.</span>천적</h3>
   ${table(['상대 영웅','맞붙은 판','승률'], S.hardEnemies.map(eRow))}
   <p>가장 까다로운 상대는 ${S.hardEnemies[0].name}(${S.hardEnemies[0].g}판 ${S.hardEnemies[0].wr}%). ${S.hardEnemies[1].name}${josaTail(S.hardEnemies[1].name,'은','는')} ${S.hardEnemies[1].g}판 ${S.hardEnemies[1].wr}%로 표본도 많고 승률도 낮다. 이 정도면 천적이라고 불러도 된다.</p>
@@ -1528,11 +1522,12 @@ function buildGroup(){
   <h3 class="sub" id="sec-5-6"><span class="num">5.6.</span>역할별 밸런스</h3>
   ${table(['역할','출전 슬롯','전적','승률'], S.roles.map(r=>`<tr><td>${roleTag(r.name)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
   <p>세 역할의 승률 차이는 ${Math.round((Math.max(...S.roles.map(r=>r.wr))-Math.min(...S.roles.map(r=>r.wr)))*10)/10}%p다. 어느 역할이 문제라고 지목하기 어렵다. 이게 좋은 건지 나쁜 건지는 ${num(S.total)}판을 뛰어본 사람만 안다.</p>
-  <h3 class="sub" id="sec-5-7"><span class="num">5.7.</span>세부 역할군 9종</h3>
-  <p>돌격·공격·지원 셋으로만 나누면 안 보이는 게 있다. 같은 지원이라도 아나와 젠야타는 하는 일이 다르고, 같은 공격이라도 캐서디와 토르비욘은 나오는 순간이 다르다. 2026-12-15 유튜브 「주정뱅이팀 838판」 2.5편에서 정한 9종 분류로 ${num(S.total)}판을 다시 쪼개면 이렇게 된다${fn(`2.5편 확정안 그대로. 돌격 4종(다이브·러쉬·포킹·변칙) · 공격 2종(메인·서브) · 지원 3종(메인·플렉스·서브). 파티원 픽만 셈했고 이름 없는 용병 픽은 뺐다.`)}.</p>
+  <h3 class="sub" id="sec-5-7"><span class="num">5.7.</span>세부 역할군</h3>
+  <p>돌격·공격·지원 셋으로만 나누면 안 보이는 게 있다. 같은 지원이라도 아나와 젠야타는 하는 일이 다르고, 같은 공격이라도 캐서디와 토르비욘은 나오는 순간이 다르다. <a href="roles.html">팀 역할군 기준</a>으로 ${num(S.total)}판을 다시 쪼개면 이렇게 된다${fn(`${['탱커','딜러','힐러'].map(b=>`${roleLabel(b).replace(/<[^>]+>/g,'')} ${SUBROLE_LIST.filter(s=>SUBROLE_GROUP[s]===b).length}종(${SUBROLE_LIST.filter(s=>SUBROLE_GROUP[s]===b).join('·')})`).join(' · ')}. 파티원 픽만 셈했고 이름 없는 용병 픽은 뺐다.`)}.</p>
   ${table(['세부 역할군','광역','판','전적','승률'], SUB.team.map(r=>`<tr data-role="${r.group}"><td><b>${r.sub}</b></td><td class="n small">${roleLabel(r.group)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
-  <p>가장 잘 풀린 자리는 <b>서브힐 ${SUB.team.find(r=>r.sub==='서브힐').wr}%</b>(${SUB.team.find(r=>r.sub==='서브힐').g}판)다. 서브딜 ${SUB.team.find(r=>r.sub==='서브딜').wr}%(${SUB.team.find(r=>r.sub==='서브딜').g}판)과 다이브탱 ${SUB.team.find(r=>r.sub==='다이브탱').wr}%(${SUB.team.find(r=>r.sub==='다이브탱').g}판), 러쉬탱 ${SUB.team.find(r=>r.sub==='러쉬탱').wr}%(${SUB.team.find(r=>r.sub==='러쉬탱').g}판)이 뒤를 잇는다. 반대로 가장 많이 꺼낸 자리 셋 중 둘인 <b>플렉스힐 ${SUB.team.find(r=>r.sub==='플렉스힐').g}판 ${SUB.team.find(r=>r.sub==='플렉스힐').wr}%</b>, <b>메인딜 ${SUB.team.find(r=>r.sub==='메인딜').g}판 ${SUB.team.find(r=>r.sub==='메인딜').wr}%</b>는 팀 평균(${S.wr}%)에도 못 미친다. 남은 한 자리인 서브딜이 그걸 메우고 있다${fn(`변칙탱(로드호그)은 ${SUB.team.find(r=>r.sub==='변칙탱').g}판 ${SUB.team.find(r=>r.sub==='변칙탱').wr}%로 9종 중 최하지만, 표본이 ${SUB.team.find(r=>r.sub==='변칙탱').g}판이라 이 숫자로 로드호그를 평가하긴 어렵다.`)}.</p>
-  <p class="small">분류가 헷갈리는 둘만 못 박아 둔다. <b>딜브라는 서브딜</b>(리메이크 전 공격 시절의 픽이다) · <b>솜브라는 서브힐</b>(리메이크 후 지원이다). 같은 이름처럼 보이지만 지금 데이터에서는 서로 다른 역할군이고, 둘을 합쳐서 “브라”라고 부르면 표가 틀어진다. 아나·우양·키리코는 플렉스힐, 로드호그는 변칙탱으로 고정이다. 이 각주를 빼먹으면 토론 문서가 100줄 늘어난다</p>`;
+  ${(() => { const q = SUB.team.filter(r=>r.g>=50), by = q.slice().sort((a,b)=>b.wr-a.wr||b.g-a.g), hi = by[0], lo = by[by.length-1], mo = q.slice().sort((a,b)=>b.g-a.g)[0], few = SUB.team.filter(r=>r.g>0&&r.g<50);
+    return `<p>가장 잘 풀린 자리는 <b>${hi.sub} ${hi.wr}%</b>(${hi.g}판)고, ${by.slice(1,3).map(r=>`${r.sub} ${r.wr}%(${r.g}판)`).join(', ')}가 뒤를 잇는다. 가장 안 풀린 자리는 <b>${lo.sub} ${lo.wr}%</b>(${lo.g}판)다. ${mo.g===lo.g ? `하필 가장 많이 꺼낸 자리도 여기다. 팀 평균(${S.wr}%)보다 ${Math.round((S.wr-lo.wr)*10)/10}%p 낮다` : `가장 많이 꺼낸 자리는 <b>${mo.sub} ${mo.g}판</b>이고, 승률 ${mo.wr}%로 팀 평균(${S.wr}%)${mo.wr>S.wr?'보다 높다':mo.wr<S.wr?'에 못 미친다':'과 같다'}`}${few.length?fn(`50판이 안 되는 ${few.map(r=>`${r.sub}(${r.g}판 ${r.wr}%)`).join(', ')}는 표본이 적어 순위에서 뺐다.`):''}.</p>`; })()}
+  <p class="small">분류가 헷갈리는 둘만 못 박아 둔다. <b>딜브라는 ${subRoleOf('딜브라')}</b>(리메이크 전 공격 시절의 픽이다) · <b>솜브라는 ${subRoleOf('솜브라')}</b>(리메이크 후 지원이다). 같은 이름처럼 보이지만 지금 데이터에서는 서로 다른 역할군이고, 둘을 합쳐서 “브라”라고 부르면 표가 틀어진다. 이 각주를 빼먹으면 토론 문서가 100줄 늘어난다</p>`;
 
   /* 6. 기록 */
   const wd = S.weekday, wdMax = Math.max(...wd.map(w=>w.g));
@@ -1568,25 +1563,21 @@ function buildGroup(){
   <h3 class="sub" id="sec-7-1"><span class="num">7.1.</span>용병 의존 논란</h3>
   <p>${S.merc.g}판(${S.merc.share}%)에 용병이 있었다. 용병 포함 승률은 ${S.merc.wr}%, 포함되지 않은 경기는 ${pct(S.wins-S.merc.w,S.total-S.merc.g)}%. 차이는 ${Math.round(Math.abs(pct(S.wins-S.merc.w,S.total-S.merc.g)-S.merc.wr)*10)/10}%p에 불과하다. 용병이 없으면 더 잘 이겼다는 주장도, 용병이 있어서 이겼다는 주장도 이 숫자로는 성립하지 않는다.</p>
   <h3 class="sub" id="sec-7-2"><span class="num">7.2.</span>랜덤매칭 — 모딜·모힐·모탱</h3>
-  <p>원본 21열에 이름이 없고 13·14열에 영웅만 적힌 자리를 공격이면 <b>모딜</b>, 지원이면 <b>모힐</b>, 돌격이면 <b>모탱</b>이라고 부른다. 이름 있는 용병은 빼고 센 5:5 846판 기준 랜덤매칭은 역할 기준 ${RAND.roleEntries}회다. <b>모딜 ${RT['딜러'].g}판 ${f1(RT['딜러'].wr)}% · 모힐 ${RT['힐러'].g}판 ${f1(RT['힐러'].wr)}% · 모탱 ${RT['탱커'].g}판 ${f1(RT['탱커'].wr)}%</b>로, 모탱은 반타작에 조금 못 미친다.</p>
-  ${table(['구분','판','승','패','승률'], [
-    `<tr><td>모딜(모르는 딜러)</td><td class="n">${RT['딜러'].g}판</td><td class="n">${RT['딜러'].w}승</td><td class="n">${RT['딜러'].l}패</td><td class="n">${f1(RT['딜러'].wr)}%</td></tr>`,
-    `<tr><td>모힐(모르는 힐러)</td><td class="n">${RT['힐러'].g}판</td><td class="n">${RT['힐러'].w}승</td><td class="n">${RT['힐러'].l}패</td><td class="n">${f1(RT['힐러'].wr)}%</td></tr>`,
-    `<tr><td>모탱(모르는 탱커)</td><td class="n">${RT['탱커'].g}판</td><td class="n">${RT['탱커'].w}승</td><td class="n">${RT['탱커'].l}패</td><td class="n">${f1(RT['탱커'].wr)}%</td></tr>`
-  ])}
-  <p>자리 수로 보면 돌격 846자리 중 모탱이 ${f1(pct(RT['탱커'].g, RSLOT['탱커']))}%, 공격 1,692자리 중 모딜이 ${f1(pct(RT['딜러'].g, RSLOT['딜러']))}%, 지원 1,692자리 중 모힐이 ${f1(pct(RT['힐러'].g, RSLOT['힐러']))}%다. 자세한 모탱 픽과 연패 흐름은 ${wl('용병')} 문서 3장, 괴담 검증은 7.9에 이어서 적었다.</p>
+  <p>원본 21열에 이름이 없고 13·14열에 영웅만 적힌 자리를 공격이면 <b>모딜</b>, 지원이면 <b>모힐</b>, 돌격이면 <b>모탱</b>이라고 부른다. 이름 있는 용병은 빼고 센 5:5 846판 기준 랜덤매칭은 역할 기준 ${RAND.roleEntries}회다. <b>모딜 ${RT['딜러'].g}판 ${f1(RT['딜러'].wr)}% · 모힐 ${RT['힐러'].g}판 ${f1(RT['힐러'].wr)}% · 모탱 ${RT['탱커'].g}판 ${f1(RT['탱커'].wr)}%</b>다. 모탱 괴담이 맞는지는 7.9에서 따진다.</p>
   <h3 class="sub" id="sec-7-3"><span class="num">7.3.</span>4인과 5인, 그리고 3인</h3>
   <p>4인 출전 ${mc4.g}판 ${mc4.wr}%, 5인 출전 ${mc5.g}판 ${mc5.wr}%, 3인 출전 ${mc3.g}판 ${mc3.wr}%(2026-10-16, 4승 2패)다. 셋을 합치면 ${mc4.g+mc5.g+mc3.g}판으로 전체 ${S.total}판과 정확히 맞는다. 인원이 많다고 승률이 오르지도, 적다고 떨어지지도 않는다. 조합 문제라는 결론이 나오지만 조합을 기록하지 않았으므로 여기서 멈춘다.</p>
   <h3 class="sub" id="sec-7-4"><span class="num">7.4.</span>아나 점유율</h3>
   <p>아나는 ${ana.g}판으로 전체 출전 슬롯 ${num(S.slots)}개의 <b>${ana.share}%</b>를 차지한다. 세 판에 한 번꼴로 아나가 나온다는 뜻이다. 그런데 아나의 승률은 ${ana.wr}%로, 전체 승률 ${S.wr}%보다 낮다. 가장 많이 쓰는 영웅의 승률이 팀 평균보다 낮은 것은 흔한 일이지만, 문서에 적어두면 얘기가 달라진다.</p>
+  <h3 class="sub" id="sec-7-5"><span class="num">7.5.</span>집계 기준 — 5:5와 6:6</h3>
+  <p>이 문서의 전적은 전부 <b>5:5</b> 기준이다. 6:6으로 치른 ${SIX.g}판은 뺐고, 그 판들은 <a href="archive.html">기록보관소</a>의 6:6 기록 탭에 따로 있다. 둘을 섞으면 숫자가 달라진다. ${wl('주정뱅이')} 아나는 5:5로 ${jAna.g}판 ${jAna.w}승인데, 6:6까지 넣으면 ${SIX.anaG}판 ${SIX.anaW}승이다. ~~1승 늘었다고 결론이 달라지지는 않는다~~</p>
   <h3 class="sub" id="sec-7-6"><span class="num">7.6.</span>토르비욘은 수비 전용 조커</h3>
   <p>토르비욘은 이 팟의 <b>수비 전용 카드</b>다. 픽 ${SUB.torbi.all}회 가운데 <b>${SUB.torbi.allDef}회가 수비</b>${fn(`용병·랜덤 픽까지 포함한 값이다. 파티원 픽만 보면 ${SUB.torbi.party}판 중 ${SUB.torbi.partyDef}판이 수비, 승률 ${SUB.torbi.wr}%(${SUB.torbi.w}승)다. 2.5편은 용병 픽까지 넣은 ${SUB.torbi.all}픽 기준으로 토르비욘을 소개했다.`)}. 공격에서는 거의 꺼내지 않는다. ~~공격에서 토르비욘을 꺼내는 순간은 보통 이미 지고 있을 때다~~</p>
   <p>문제는 이 숫자가 <b>생존자 편향</b>이라는 점이다. 수비에서 토르비욘이 풀린 판만 토르비욘이 끝까지 남고, 막힌 판은 중간에 다른 픽으로 갈아탄다. 그래서 ${SUB.torbi.wr}%를 “토르비욘을 잘한다”로 읽으면 안 되고, “수비에서 통하는 상대가 있을 때만 골라 꺼냈다”로 읽어야 한다. 표본 ${SUB.torbi.party}판도 그 선택의 결과지, 실력의 증거가 아니다.</p>
-  <h3 class="sub" id="sec-7-7"><span class="num">7.7.</span>아우키 플렉스힐 착시</h3>
-  <p>아나·우양·키리코는 2.5편에서 <b>플렉스힐</b>로 묶였다. 셋을 합치면 ${SUB.auxi.flex.g}판 ${SUB.auxi.flex.wr}%로 팀 평균보다 조금 낮은, 평범한 숫자다. 그런데 셋을 갈라 보면 이야기가 달라진다. ${wl('우양')} ${hW.g}판 ${hW.wr}%, ${wl('키리코')} ${hK.g}판 ${hK.wr}%, ${wl('아나')} ${hA.g}판 ${hA.wr}%다. 잘하는 하나가 둘의 부진을 가려 주고 있었던 셈이다${fn(`세 영웅은 같은 플렉스힐로 묶이지만 승률은 ${Math.round((hW.wr-Math.min(hA.wr,hK.wr))*10)/10}%p 넘게 벌어진다. ${wl('우양')}이 이 팟의 플렉스힐 승률을 혼자 끌어올렸다.`)}.</p>
-  <p>조합으로 보면 더 선명하다. <b>아나+키리코</b>를 같이 들면 ${SUB.auxi.anaKiri.g}판 ${SUB.auxi.anaKiri.wr}%(${SUB.auxi.anaKiri.w}승)인데, <b>서브힐+플렉스힐</b> 조합은 ${SUB.auxi.subFlex.g}판 ${SUB.auxi.subFlex.wr}%다. 같은 지원 두 자리인데 <b>${Math.round((SUB.auxi.subFlex.wr-SUB.auxi.anaKiri.wr)*10)/10}%p</b> 벌어진다. 아나와 키리코를 같이 꺼내는 건 이 팟에서 가장 비싼 조합이라는 뜻이다. 둘 다 좋은 픽인데 같이 들면 왜 이러는지는 아무도 모른다${fn(`2.5편에서는 용병 픽까지 넣어 아나+키리코 39.8%(83판), 서브힐+플렉스힐 61.0%(241판)로 소개했다. 집계 범위가 다를 뿐 방향은 같다.`)}</p>
+  <h3 class="sub" id="sec-7-7"><span class="num">7.7.</span>아우키 합산 착시</h3>
+  <p>아나·우양·키리코는 2.5편에서 플렉스힐 하나로 묶였다. ${new Set(['아나','우양','키리코'].map(subRoleOf)).size===1?`지금 분류에서도 셋 다 ${subRoleOf('아나')}이다`:`지금 분류에서는 아나 ${subRoleOf('아나')}, 우양 ${subRoleOf('우양')}, 키리코 ${subRoleOf('키리코')}로 나뉜다`}. 셋을 합치면 ${SUB.auxi.all.g}판 ${SUB.auxi.all.wr}%로 팀 평균보다 조금 낮은, 평범한 숫자다. 그런데 셋을 갈라 보면 이야기가 달라진다. ${wl('우양')} ${hW.g}판 ${hW.wr}%, ${wl('키리코')} ${hK.g}판 ${hK.wr}%, ${wl('아나')} ${hA.g}판 ${hA.wr}%다. 잘하는 하나가 둘의 부진을 가려 주고 있었던 셈이다${fn(`한데 묶어 놓고 봐도 셋의 승률은 ${Math.round((hW.wr-Math.min(hA.wr,hK.wr))*10)/10}%p 넘게 벌어진다. ${wl('우양')}이 셋의 평균을 혼자 끌어올렸다.`)}.</p>
+  <p>조합으로 보면 더 선명하다. <b>아나+키리코</b>를 같이 들면 ${SUB.auxi.anaKiri.g}판 ${SUB.auxi.anaKiri.wr}%(${SUB.auxi.anaKiri.w}승)인데, 지원 조합 중 가장 잘 풀린 <b>${(([a,b]) => a===b ? `${a} 둘` : `${a}+${b}`)(SUB.auxi.bestSupp.k.split('+'))}</b> 조합은 ${SUB.auxi.bestSupp.g}판 ${SUB.auxi.bestSupp.wr}%다. 같은 지원 두 자리인데 <b>${Math.round((SUB.auxi.bestSupp.wr-SUB.auxi.anaKiri.wr)*10)/10}%p</b> 벌어진다. 아나와 키리코를 같이 꺼내는 건 이 팟에서 가장 비싼 조합이라는 뜻이다${fn(`지원 조합은 30판 이상만 비교했다. 2.5편에서는 용병 픽까지 넣어 아나+키리코를 39.8%(83판)로 소개했다. 집계 범위가 다를 뿐 방향은 같다.`)}</p>
   <h3 class="sub" id="sec-7-8"><span class="num">7.8.</span>돌격 미러전 — 자리야는 이기고 라마트라는 진다</h3>
-  <p>같은 영웅이 양쪽에 다 나온 판을 미러전이라고 부른다. 이 팟은 <b>자리야 미러에서 ${SUB.mirror.자리야.g}판 ${SUB.mirror.자리야.w}승(${SUB.mirror.자리야.wr}%)</b>, <b>라마트라 미러에서 ${SUB.mirror.라마트라.g}판 ${SUB.mirror.라마트라.w}승(${SUB.mirror.라마트라.wr}%)</b>다. 둘 다 러쉬탱인데 결과가 정반대다${fn(`미러전은 “우리도 그 영웅, 상대도 그 영웅”인 판만 셈했다. 파티원 픽 기준이고 용병 픽은 뺐다.`)}.</p>
+  <p>같은 영웅이 양쪽에 다 나온 판을 미러전이라고 부른다. 이 팟은 <b>자리야 미러에서 ${SUB.mirror.자리야.g}판 ${SUB.mirror.자리야.w}승(${SUB.mirror.자리야.wr}%)</b>, <b>라마트라 미러에서 ${SUB.mirror.라마트라.g}판 ${SUB.mirror.라마트라.w}승(${SUB.mirror.라마트라.wr}%)</b>다. 둘 다 돌격인데 결과가 정반대다${fn(`미러전은 “우리도 그 영웅, 상대도 그 영웅”인 판만 셈했다. 파티원 픽 기준이고 용병 픽은 뺐다.`)}.</p>
   <p>자리야는 우리가 잡아도 이기고, 라마트라는 우리가 잡으면 진다. 라마트라 쪽은 ${SUB.mirror.라마트라.g}판뿐이라 단정하긴 어렵지만, 상대 라마트라가 나오면 유독 약하다는 4편(상대팀 스카우팅)의 결론과 방향이 같다. 이 문서 기준으로도 상대 라마트라는 ${(S.hardEnemies.find(e=>e.name==='라마트라')||{g:0,wr:0}).g}판 ${(S.hardEnemies.find(e=>e.name==='라마트라')||{g:0,wr:0}).wr}%로 천적 ${S.hardEnemies.findIndex(e=>e.name==='라마트라')+1}위다. 바로 옆에 있는 이름은 ${(S.hardEnemies.find(e=>e.name!=='라마트라')||{g:0,wr:0}).name}(${(S.hardEnemies.find(e=>e.name!=='라마트라')||{g:0,wr:0}).g}판 ${(S.hardEnemies.find(e=>e.name!=='라마트라')||{g:0,wr:0}).wr}%)다. 같은 카드라도 누가 잡는지에 따라 판이 갈린다는 4편의 결론이 이 표 하나로 설명된다. 미러전은 자존심이 아니라 계산이다</p>
   <h3 class="sub" id="sec-7-9"><span class="num">7.9.</span>모탱(모르는 탱커) 괴담과 팩트체크</h3>
   <p>고정팟에 랜덤매칭으로 한 자리가 비면, 그 자리에 들어온 모르는 사람을 공격이면 <b>모딜</b>, 지원이면 <b>모힐</b>, 돌격이면 <b>모탱</b>이라고 불렀다. 그중 <b>모탱이 재앙</b>이라는 게 팀의 옛 전설이었다. "${num(S.total)}판을 뛰어 보면 모탱이 걸린 판은 이미 끝났다"는 것. 그런데 원본에서 랜덤매칭 자리만 다시 세어 보면, 그 전설은 <b>딱 절반만 맞다</b>${fn(`원본 21열에 이름이 없고 13·14열에 영웅만 적힌 랜덤매칭 자리를 셌다. 이름 있는 용병(${GUEST_NAMED.map(wl).join('·')})은 뺐다. 한 판에 랜덤이 둘이면 포지션이 다를 때만 각각 한 번씩 셌다(역할 기준 ${RAND.roleEntries}회).`)}.</p>
@@ -1641,7 +1632,7 @@ function buildGroup(){
 
   /* 11. 문서 역사 */
   const sec10 = `<h2 class="sec" id="sec-11"><span class="num">11.</span>문서 역사</h2>
-  <p>이 문서는 r29로 생성된 뒤 r57까지 ${HISTORY.length}개 판으로 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
+  <p>이 문서는 r29로 생성된 뒤 r58까지 ${HISTORY.length}개 판으로 편집됐다. 편집 요약은 원본이 아니라 사람이 쓴 것이므로, 여기에만 사실과 다른 문장이 섞여 있을 수 있다.</p>
   <div class="tw" style="border:0"><table class="hist">
     <thead><tr><th>판</th><th>날짜</th><th>편집자 · 요약</th><th>증감</th></tr></thead>
     <tbody>${HISTORY.map(h=>`<tr><td class="r">${h[0]}</td><td class="r" style="width:auto">${h[1]}</td><td><b>${h[2]}</b> · ${h[3]}</td><td class="sz ${h[5]}">${h[4]>0?'+':''}${h[4]}</td></tr>`).join('')}</tbody>
@@ -1697,9 +1688,10 @@ ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
     `<tr><td class="n small wrap"><b>2026-12-27</b></td><td>18판 반영 <b>882판(483승 399패, 54.8%)</b></td></tr>`,
     `<tr><td class="n small wrap"><b>2026-12-28</b></td><td><b>캐리력 v1</b> 확정 + <b>주정GG</b> 오픈으로 <b>4종 세트(주정PS · 주정GG · 기록보관소 · 나무위키)</b> 완성 <span class="s">엑셀 한 장이 여기까지 왔다</span></td></tr>`,
     `<tr><td class="n small wrap"><b>2026-12-29</b></td><td>12-28 12판 반영 <b>894판(491승 403패, 54.9%)</b></td></tr>`,
-    `<tr><td class="n small wrap"><b>2026-12-30</b></td><td>5:5 <b>846판</b> 기준 통일(468승 378패, 55.3%) · 갓·루미큐브·타락을 용병 허브로 통합 · 7.2 랜덤매칭 요약 신설</td></tr>`
+    `<tr><td class="n small wrap"><b>2026-12-30</b></td><td>5:5 <b>846판</b> 기준 통일(468승 378패, 55.3%) · 갓·루미큐브·타락을 용병 허브로 통합 · 7.2 랜덤매칭 요약 신설</td></tr>`,
+    `<tr><td class="n small wrap"><b>2026-12-30</b></td><td><b>팬카페</b>까지 붙어 <b>5종 세트(주정PS · 주정GG · 기록보관소 · 나무위키 · 팬카페)</b> <span class="s">회원이 구독자보다 많다</span></td></tr>`
   ])}
-  <p class="small">12-28 줄의 <b>캐리력 v1</b>은 2026-12-20·12-27·12-28 50판(양 팀 10명) 점수판으로 만든 지표다. 100이 1인분이고, 화력·생존·지원 세 축으로 나뉜다.</p>`;
+  <p class="small">12-28 줄의 <b>캐리력 v1</b>은 2026-12-20·12-27·12-28 50판(양 팀 10명) 점수판으로 만든 지표다. 100이 1인분이고, 화력·생존·지원 세 축으로 나뉜다. 12-30에 비교 대상을 같은 맵·같은 영웅의 <b>빠른 대전</b> 평균으로 바꿨다(v2).</p>`;
 
   /* 11. 각주 — sec9 각주까지 F에 쌓인 뒤에 만든다 */
   const sec12 = `<h2 class="sec" id="sec-12"><span class="num">12.</span>각주</h2>
@@ -1709,7 +1701,7 @@ ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
   return {
     name:'주정뱅이팀',
     title:'주정뱅이팀',
-    sub:`<span>최근 수정 시각: <b>2026-12-30 00:20:00</b></span><span>조회 <b>${S.total}</b></span><span>편집 <b>57</b>회</span><span>토론 <b>6</b>건</span>`,
+    sub:`<span>최근 수정 시각: <b>2026-12-30 22:00:00</b></span><span>조회 <b>${S.total}</b></span><span>편집 <b>58</b>회</span><span>토론 <b>6</b>건</span>`,
     cat:`<b>분류:</b> ${wl('오버워치 2')}`,
     redirect:`<span class="q">「주정뱅이팀」, 「주정뱅이팀 고정팟」, 「주정뱅이 팟」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       이 문서는 <b>오버워치 2</b>의 6인 고정팟 <b>주정뱅이팀</b>의 ${num(S.total)}판 전적을 정리한 문서입니다.<br>
@@ -1717,7 +1709,7 @@ ${table(['티어 구간','점수','이 시뮬레이션의 기록'], [
       <span class="small">2026-12-15 유튜브 「주정뱅이팀 838판」 10부작 + 2.5편(세부 역할군)과 2026-12-21 리부트 3부작에서 나온 수치를 ${num(S.total)}판 원본으로 다시 검증해 반영했다.</span>`,
     html, fns:F,
     toc:TOC,
-    docmove:`<b>관련 문서</b>${S.members.map(m=>wl(m.label)).join(' · ')} · ${wl('용병')} · ${wl('주정뱅이팀 어워드')} · ${wl('빠른 대전')}`
+    docmove:`<b>관련 문서</b>${S.members.map(m=>wlShort(m.label)).join(' · ')} · ${wl('용병')} · ${wl('주정뱅이팀 어워드')} · ${wl('빠른 대전')}`
   };
 }
 
@@ -1772,7 +1764,7 @@ const MEM_EXTRA = {
       "\"우리 데이터상으로 첫 판 이기면 개 박는데?\" — 말하고 진짜 5연패를 찍었다. 데이터는 그렇게 말하지 않았는데도. ~~예언가인지 재앙인지~~",
       "내로남불 자추맨 — 남이 자추하면 \"이걸 자추를 하네\", 자기 한조 22처치 팟지에는 \"나 자추해야겠다\". 기준은 언제나 나다",
       "남극 vs 남극선인장 4:3 승 — \"짭 남극은 진짜 남극을 이길 수 없었다\". 상대 닉에 남극이 들어갔다고 그냥 넘어가지 않는다",
-      "\"저는 공격적인 힐러입니다\" — 말 그대로다. 지원 19판 캐리력 122.9에 생존 126.4(주정GG 통일 값)로, 지원하면서 생존이 1인분(100)을 훌쩍 넘는다. ~~힐러라 쓰고 암살자라 읽는다~~",
+      "\"저는 공격적인 힐러입니다\" — 말 그대로다. 지원 19판 캐리력 121.8에 생존 125.4(주정GG 통일 값)로, 지원하면서 생존이 1인분(100)을 훌쩍 넘는다. ~~힐러라 쓰고 암살자라 읽는다~~",
       "엔딩 쿠키 명대사: \"유튜브에 올려놓고 어떻게 봤냐고 물어보면 어떻게 해요?\" — 축하 영상 끝에 남긴 한마디가 본편보다 오래 기억됐다",
       "프레야 12판 2승 16.7%는 8판 이상 표본 최저 승률 2위다. 1위가 11.1%라서 굴욕은 조금 나눠 갖는 셈이다. 2위라서 다행이다",
       "힐 주다가 속이 타면 자기가 방벽을 들고 나선다는 설이 파다하다. 돌격 승률(58.8%)이 지원(55.8%)·공격(52.6%)보다 높은 걸 보면 그게 본업일지도 모른다",
@@ -1781,7 +1773,7 @@ const MEM_EXTRA = {
     roleNote:'역할 비중은 공격 42.1% · 지원 32.1% · 돌격 25.8%다. 세 역할 모두 200판을 넘긴 건 주정뱅이와 남극 둘뿐이고, 그중 이 사람이 공격에 가장 기울어 있다.',
     pickNote:'개인 승률 55.2%와 비교하면 아나 −4.7%p, 키리코 +6.9%p, 딜브라 −10.2%p다. 가장 많이 쓴 아나보다 두 번째로 많이 쓴 키리코가 낫다.',
     life:'자리야 33판 23승 69.7%, 시그마 22판 15승 68.2%, 애쉬 26판 17승 65.4%(표본 12판+). 셋 다 20판 넘는 표본에서 나온 값이라 인생픽 소리가 나온다. 힐 주던 사람이 전방을 미는 장면이 여기 있다',
-    ban:'딜브라 40판 18승 45.0%(표본 20판 이상 중 자기 승률 대비 최저). 30판 넘는 픽 중 유일한 4할대다. ~~딜브라가 서브딜로 분류된 뒤로 이 숫자는 더 아파졌다~~',
+    ban:'딜브라 40판 18승 45.0%(표본 20판 이상 중 자기 승률 대비 최저). 30판 넘는 픽 중 유일한 4할대다. ~~딜브라가 솜브라와 갈라진 뒤로 이 숫자는 더 아파졌다~~',
     award:'2026년 돌격 MVP 공동수상. 단순 승률 1위 175판 58.3%, 보정 +1.65%p. 여니(169판 57.4%, 보정 +2.02%p)와 두 기준 1위가 갈려 공동으로 받았다. 단순 승률로는 이쪽이 1위라 양보할 필요는 없었다 (2026-12-22 858판 시점 산정)',
     notable:[
       '시즌 최고 S3 65.5%(119판), 최저 S4 46.7%(30판). 837판이라 팀 등락과 거의 같다',
@@ -1802,7 +1794,7 @@ const MEM_EXTRA = {
       "연패 구간에서 진짜 끊어 주는 카드는 젠야타다. 2연패 이상 11판 중 8승, 승률 72.7%. 자리야로 흔들리다가 결국 젠야타로 돌아온다",
       "승률 55.6%로 정성(55.6%)과 공동 1위다. 표본은 754 대 322로 2.3배 차이다. 두 배 넘는 판수로 만든 숫자다",
       "역할별 승률은 돌격이 57.9%로 가장 높다. 정작 돌격은 159판으로 가장 적게 잡았는데 승률이 제일 좋다. 가장 적게 잡은 걸 가장 잘한다",
-      "수라바사 모이라 29처치 15도움 0데스, 캐리력 207.4. 50판 양 팀 10명을 통틀어 우리 팀 1판 최고점이다. ~~지원으로 29처치를 박고 안 죽었다~~",
+      "수라바사 모이라 29처치 15도움 0데스, 캐리력 208.8. 50판 양 팀 10명을 통틀어 우리 팀 1판 최고점이다. ~~지원으로 29처치를 박고 안 죽었다~~",
       "\"허드슨 실전에서 해보니까 못하겠다\" — ~~가장 빠른 자기 객관화~~",
       "위도우메이커 11판 8승(72.7%). 아나 장인답게 저격도 된다. 11판은 표본이 아니라 예고편이다",
       "말버릇은 \"다 왔어\". 1,000어절당 0.98번으로 나머지 셋(0.42번)의 두 배가 넘는다. ~~목표 지점 도착, 보고 끝~~"],
@@ -1832,11 +1824,11 @@ const MEM_EXTRA = {
       "대표 픽은 주노 106판 승률 53.8%. 팀원들 시중드는 순둥이 이미지의 근거다.",
       "~~선 넘으면 조용히 샷건 들고 방청소한다는 의혹이 있다~~",
       "가끔 공격으로 탈주해 리퍼 10판 9승 90.0%. 10판은 표본이 아니라 취향이다. ~~힐 주던 사람이 리퍼를 드는 순간은 팀원에게 빡쳐서 암살하러 가는 것이다~~",
-      "정크랫 15판 11승 73.3%. '정크랫 장인 출신설'의 근거다. ~~리퍼만큼은 아니지만 이 사람이 공격을 들면 왜 이렇게 잘 풀리는지는 아무도 모른다~~",
+      "정크랫 15판 11승 73.3%. '정크랫 장인 출신설'의 근거다.",
       "2연패 이상에서 바티스트를 들면 10판 7승(70.0%). 연패 구간에서 가장 믿을 만한 카드다. 힐러 본체가 결국 바티스트로 판을 되돌린다",
       "최근에는 탱커를 빼고 딜·힐 랜덤으로 돌린다(거북 한정). ~~탱커는 남들이 하는 거다~~",
       "5:5 기준 지원 승률 56.3%(465판 262승)로 팀 1위. 지원을 잡으면 이긴다 — 힐러 본체라는 별명은 승률에서 나왔다",
-      "딜러 캐리력 102.2 · 전체 생존 110.2 · 딜러 생존 115.1(주정GG 통일 값). 지원도 100.8이라, 공격과 지원 둘 다 1인분(100)을 넘는다",
+      "딜러 캐리력 102.6 · 전체 생존 109.9 · 딜러 생존 115.5(주정GG 통일 값). 지원도 100.1이라, 공격과 지원 둘 다 1인분(100)을 넘는다",
       "3단 반전: \"죽겠다\" → \"어 안 죽었다\" → \"아 죽었다\". ~~불멸의 딜러도 가끔은 죽는다~~"],
     roleNote:'역할 비중은 지원 59.2% · 공격 32.2% · 돌격 8.5%다. 지원과 돌격의 차이가 50.7%p로 여섯 중 가장 크다. 지원 비중이 6할에 가까운 것도 이 사람뿐이다.',
     pickNote:'개인 승률 55.4%와 비교하면 주노 −1.6%p, 우양 +3.9%p, 엠레 −5.4%p다. 가장 많이 쓴 셋 중 개인 승률을 넘는 건 우양뿐이다.',
@@ -1899,7 +1891,7 @@ const MEM_EXTRA = {
       "평소 승률은 59.1%(154판)로 6할에 가깝다. 그런데 2연패 이상 상태에서는 57판 35.1%로 꺾인다. 팀 평균 48.9%보다 낙폭이 훨씬 크다. 연패에는 함께 무너지는 쪽",
       "제일 낭만파 — 18판 평균 최적픽 지수 4.59로 팀에서 가장 낭만적인(?) 픽을 한다. 18판에서 12영웅을 썼다. ~~픽이 틀린 게 아니라 우리가 못 따라가는 것이다~~",
       "지인 버프 — 지인 용병(갓·루미큐브·타락)과 함께한 25판에서 승률 60.0%(15승 10패). ~~바움의 인맥이 곧 승률이다~~",
-      "지원을 잡으면 캐리력 98.1(7판 · 소표본)로 1인분(100)에 거의 닿는다. ~~1.9점은 다음 판에 받기로 했다~~"],
+      "지원을 잡으면 캐리력 97.5(7판 · 소표본)로 1인분(100)에 거의 닿는다. ~~2.5점은 다음 판에 받기로 했다~~"],
     roleNote:'역할 비중은 지원 38.4% · 공격 30.8% · 돌격 30.8%다. 가장 많은 역할과 가장 적은 역할의 차이가 7.6%p로 여섯 중 가장 고르고, 세 역할 판수가 81 · 65 · 65판으로 16판 안에 모여 있다.',
     pickNote:'개인 승률 52.6%와 비교하면 오리사 +5.3%p, 시그마 +3.6%p, 우양 −2.6%p다. 가장 많이 쓴 오리사가 가장 잘 맞는다.',
     life:'라마트라 12판 8승 66.7%, 시그마 16판 9승 56.3%(표본 12판+). 둘 다 10판대 표본이라 “인생픽”보다는 “이 판들에서는 좋았다”에 가깝다. 35개 우물 중 두 개는 물이 좋다',
@@ -1925,7 +1917,7 @@ function buildMember(mem){
   const TOC = [
     {n:'1', t:'개요', id:'m1'},
     {n:'2', t:'주력 영웅과 포지션', id:'m2'},
-    {n:'2.1', t:'세부 역할군 9종', id:'m2-1', sub:true},
+    {n:'2.1', t:'세부 역할군', id:'m2-1', sub:true},
     {n:'3', t:'특이사항', id:'m3'},
     {n:'4', t:'플레이 스타일', id:'m4'},
     {n:'5', t:'여담 · 밈', id:'m5'},
@@ -1974,7 +1966,7 @@ function buildMember(mem){
     : `영웅 폭 ${poolRank}위(${mem.distinct}종). 1위는 ${byPool[0].label}(${byPool[0].distinct}종, ${byPool[0].distinct - mem.distinct}종 차이)이다.`;
   const roleMax = mem.roles.reduce((a,b)=> b.share > a.share ? b : a);
   const roleMin = mem.roles.reduce((a,b)=> b.share < a.share ? b : a);
-  const defNote = `포지션 편차는 돌격·공격·지원 3포지션의 출전 비중에서 가장 높은 값과 가장 낮은 값의 차이(%p)다. 9종 세부 역할군은 이 계산에 들어가지 않는다. 수치가 작을수록 세 포지션을 고르게 쓴 것이고, 클수록 한 포지션에 쏠렸다는 뜻이며, 순위는 작은 순(고른 순)으로 매긴다. ${mem.label}의 경우 ${roleLabel(roleMax.role)} ${roleMax.share.toFixed(1)}% − ${roleLabel(roleMin.role)} ${roleMin.share.toFixed(1)}% = ${spread}%p다.`;
+  const defNote = `포지션 편차는 돌격·공격·지원 3포지션의 출전 비중에서 가장 높은 값과 가장 낮은 값의 차이(%p)다. 세부 역할군은 이 계산에 들어가지 않는다. 수치가 작을수록 세 포지션을 고르게 쓴 것이고, 클수록 한 포지션에 쏠렸다는 뜻이며, 순위는 작은 순(고른 순)으로 매긴다. ${mem.label}의 경우 ${roleLabel(roleMax.role)} ${roleMax.share.toFixed(1)}% − ${roleLabel(roleMin.role)} ${roleMin.share.toFixed(1)}% = ${spread}%p다.`;
   const spreadNote = spreadIdx === 0
     ? `포지션 편차 1위(가장 고른 쪽, ${spread}%p). 2위는 ${bySpread[1].label}(${spreadOf(bySpread[1])}%p)이다.`
     : `포지션 편차 ${spreadRank}위(${spread}%p${spreadIdx === S.members.length - 1 ? ', 가장 벌어진 쪽' : ''}). 1위(가장 고른 쪽)는 ${bySpread[0].label}(${spreadOf(bySpread[0])}%p)이다.`;
@@ -2011,9 +2003,9 @@ function buildMember(mem){
   ${table(['역할','출전','비중'], mem.roles.map(r=>`<tr><td>${roleTag(r.role)}</td><td class="n">${r.g}판</td><td class="n">${r.share}%</td></tr>`))}
   <p>${ex.roleNote}</p>
   <p>${ex.pickNote}</p>
-  <h3 class="sub" id="m2-1"><span class="num">2.1.</span>세부 역할군 9종</h3>
+  <h3 class="sub" id="m2-1"><span class="num">2.1.</span>세부 역할군</h3>
   ${table(['세부 역할군','광역','판','전적','승률'], subRows.map(r=>`<tr data-role="${r.group}"><td><b>${r.sub}</b></td><td class="n small">${roleLabel(r.group)}</td><td class="n">${r.g}</td><td class="n">${r.w}승 ${r.l}패</td><td class="n ${wrCls(r.wr)}">${r.wr}%</td></tr>`))}
-  <p>가장 많이 잡은 자리는 <b>${subMain.sub}</b> ${subMain.g}판(${subMain.wr}%)이다. 20판 넘는 자리만 보면 가장 잘 풀린 건 <b>${subTop.sub} ${subTop.wr}%</b>(${subTop.g}판), 가장 안 풀린 건 <b>${subLow.sub} ${subLow.wr}%</b>(${subLow.g}판)다${fn(`9종 분류는 2.5편 확정안 그대로다. 딜브라 = 서브딜(과거 공격 시절) · 솜브라 = 서브힐(리메이크 후 지원) · 아나·우양·키리코 = 플렉스힐 · 로드호그 = 변칙탱.`)}.</p>`;
+  <p>가장 많이 잡은 자리는 <b>${subMain.sub}</b> ${subMain.g}판(${subMain.wr}%)이다. 20판 넘는 자리만 보면 가장 잘 풀린 건 <b>${subTop.sub} ${subTop.wr}%</b>(${subTop.g}판), 가장 안 풀린 건 <b>${subLow.sub} ${subLow.wr}%</b>(${subLow.g}판)다${fn(`분류는 <a href="roles.html">팀 역할군 기준</a>을 따랐다. 딜브라는 ${subRoleOf('딜브라')}(과거 공격 시절), 솜브라는 ${subRoleOf('솜브라')}(리메이크 후 지원)로 센다.`)}.</p>`;
 
   const sec3 = `<h2 class="sec" id="m3"><span class="num">3.</span>특이사항</h2>
   <ul class="plain">
@@ -2050,7 +2042,7 @@ function buildMember(mem){
     redirect:`<span class="q">「${mem.label}」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       ${wl('주정뱅이팀')}의 멤버 문서입니다. 다른 멤버는 상단 칩이나 문서 이동 상자에서 고를 수 있습니다.`,
     html, fns:F, toc:TOC,
-    docmove:`<b>문서 이동 — 주정뱅이팀의 멤버</b>${S.members.map(m=>m.label===mem.label?`<b>${m.label}</b>`:wl(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')} · ${wl('주정뱅이팀 어워드')}`
+    docmove:`<b>문서 이동 — 주정뱅이팀의 멤버</b>${S.members.map(m=>m.label===mem.label?`<b>${shortName(m.label)}</b>`:wlShort(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')} · ${wl('주정뱅이팀 어워드')}`
   };
 }
 
@@ -2106,8 +2098,7 @@ function buildGuestHub(){
     {n:'2.3', t:'타락', id:'g2-3', sub:true},
     {n:'3', t:'랜덤매칭 — 모딜·모힐·모탱', id:'g3'},
     {n:'3.1', t:'이름 없는 용병', id:'g3-1', sub:true},
-    {n:'3.2', t:'모딜·모힐·모탱 전적', id:'g3-2', sub:true},
-    {n:'3.3', t:'모탱 픽과 연패·연승 흐름', id:'g3-3', sub:true},
+    {n:'3.2', t:'모딜·모힐·모탱', id:'g3-2', sub:true},
     {n:'4', t:'주요 기록', id:'g4'},
     {n:'4.1', t:'시즌별', id:'g4-1', sub:true},
     {n:'4.2', t:'영웅 풀', id:'g4-2', sub:true},
@@ -2186,9 +2177,9 @@ function buildGuestHub(){
   ${guestDetail(G, GUEST_EXTRA['갓'])}
 
   <h3 class="sub" id="g2-2"><span class="num">2.2.</span>루미큐브</h3>
-  <p>${L.g}판 ${L.w}승 ${L.l}패 <b>${L.wr}%</b>. 9명 중 <b>${rank9('루미큐브').rank}위</b>다. 6인 중 가장 낮은 사람이 바움 ${S.members.find(m=>m.id==='바움').wr}%이므로, 루미큐브는 이 팟에서 5할 아래로 내려간 유일한 사람이다. ${L.g}판으로 이 정도면 재능이다</p>
+  <p>${L.g}판 ${L.w}승 ${L.l}패 <b>${L.wr}%</b>. 9명 중 <b>${rank9('루미큐브').rank}위</b>지만, 표본이 ${L.g}판뿐이라 순위에 큰 의미는 없다</p>
   <p>돌격 ${L.roles.find(r=>r.name==='탱커').g}판(${L.roles.find(r=>r.name==='탱커').share}%)이 중심이다. 용병 셋 중 돌격이 가장 많은 사람이다. 4인이 지원을 채우고 루미큐브가 앞을 세우는 구도가 기본값이었던 셈이다. 오리사 ${hOf(L,'오리사').g}판(${hOf(L,'오리사').wr}%), 라마트라 ${hOf(L,'라마트라').g}판(${hOf(L,'라마트라').wr}%).</p>
-  <p>출전은 ${L.dayCount}일뿐이다. ${L.days.map(d=>`${d.d.slice(5)} ${d.g}판 ${d.w}승`).join(' · ')}. 마지막 날 ${L.days[L.days.length-1].g}판은 모두 졌다. 그래도 ${L.g}판으로 이 정도면 재능이다</p>
+  <p>출전은 ${L.dayCount}일뿐이다. ${L.days.map(d=>`${d.d.slice(5)} ${d.g}판 ${d.w}승`).join(' · ')}. 마지막 날 ${L.days[L.days.length-1].g}판은 모두 졌다</p>
   ${guestDetail(L, GUEST_EXTRA['루미큐브'])}
 
   <h3 class="sub" id="g2-3"><span class="num">2.3.</span>타락</h3>
@@ -2199,7 +2190,7 @@ function buildGuestHub(){
 
   const anonTop = AN.heroes.slice(0,8);
   const sec3 = `<h2 class="sec" id="g3"><span class="num">3.</span>랜덤매칭 — 모딜·모힐·모탱</h2>
-  <p>이 장은 이름 없는 용병 ${AN.g}판과 랜덤매칭(모딜·모힐·모탱) 상세를 함께 다룬다. 메인 문서 7.2에는 핵심 요약만, 괴담 검증은 메인 문서 7.9에 따로 적었다.</p>
+  <p>이 장은 이름 없는 용병 ${AN.g}판과 랜덤매칭(모딜·모힐·모탱)을 다룬다.</p>
   <h3 class="sub" id="g3-1"><span class="num">3.1.</span>이름 없는 용병</h3>
   <p>${AN.g}판 ${AN.w}승 ${AN.l}패 <b>${AN.wr}%</b>. 출전일 ${AN.dayCount}일, 영웅 ${AN.distinct}종. 이름이 없으니 사람은 셀 수 없고, 픽만 셀 수 있다.</p>
   <p>목요일은 <b>0판</b>이다. 이 팟의 목요일 ${thu.g}판이 전부 갓과 함께한 판이라, 이름 없는 용병이 목요일에 나온 기록은 없다.</p>
@@ -2207,20 +2198,9 @@ function buildGuestHub(){
   <p>최다 픽은 아나 ${AN.heroes[0].g}판(${AN.heroes[0].wr}%). 이 팟 전체 아나 승률 ${hOf({heroes:S.heroes},'아나').wr}%보다도 낮다. 반대로 벤데타 ${hOf(AN,'벤데타').g}판 ${hOf(AN,'벤데타').w}승(${hOf(AN,'벤데타').wr}%), 겐지 ${hOf(AN,'겐지').g}판 ${hOf(AN,'겐지').w}승(${hOf(AN,'겐지').wr}%), 모이라 ${hOf(AN,'모이라').g}판 ${hOf(AN,'모이라').wr}%는 잘 풀렸다.</p>
   ${table(['영웅','역할','판','전적','승률'], anonTop.map(h=>`<tr><td>${h.h}</td><td>${roleTag(h.role)}</td><td class="n">${h.g}</td><td class="n">${h.w}승 ${h.l}패</td><td class="n ${wrCls(h.wr)}">${h.wr}%</td></tr>`))}
   <p class="small">표는 많이 쓴 순 상위 8개다. 이름 없는 용병 ${AN.g}판에는 14열 동반 픽 ${AN.picks-AN.g}개가 포함되어 있다(그 ${AN.picks-AN.g}판은 3인 고정 멤버에 랜덤이 둘이었다).</p>
-  <h3 class="sub" id="g3-2"><span class="num">3.2.</span>모딜·모힐·모탱 전적</h3>
-  <p>랜덤매칭은 원본 21열에 이름이 없고 13·14열에 영웅만 적힌 자리다. 공격이면 모딜, 지원이면 모힐, 돌격이면 모탱이라고 부른다. 이름 있는 용병은 빼고, 한 판에 랜덤이 둘이면 포지션이 다를 때만 각각 한 번씩 셌다(역할 기준 ${RAND.roleEntries}회)${fn(`원본 21열에 이름이 없고 13·14열에 영웅만 적힌 랜덤매칭 자리를 셌다. 이름 있는 용병(${GUEST_NAMED.join('·')})은 뺐다. 한 판에 랜덤이 둘이면 포지션이 다를 때만 각각 한 번씩 셌다(역할 기준 ${RAND.roleEntries}회).`)}.</p>
-  ${table(['구분','판','승','패','승률','자리당 비중'], [
-    `<tr><td>모딜(모르는 딜러)</td><td class="n">${RT['딜러'].g}</td><td class="n">${RT['딜러'].w}승</td><td class="n">${RT['딜러'].l}패</td><td class="n">${f1(RT['딜러'].wr)}%</td><td class="n">${f1(pct(RT['딜러'].g, RSLOT['딜러']))}%</td></tr>`,
-    `<tr><td>모힐(모르는 힐러)</td><td class="n">${RT['힐러'].g}</td><td class="n">${RT['힐러'].w}승</td><td class="n">${RT['힐러'].l}패</td><td class="n">${f1(RT['힐러'].wr)}%</td><td class="n">${f1(pct(RT['힐러'].g, RSLOT['힐러']))}%</td></tr>`,
-    `<tr><td>모탱(모르는 탱커)</td><td class="n">${RT['탱커'].g}</td><td class="n">${RT['탱커'].w}승</td><td class="n">${RT['탱커'].l}패</td><td class="n">${f1(RT['탱커'].wr)}%</td><td class="n">${f1(pct(RT['탱커'].g, RSLOT['탱커']))}%</td></tr>`
-  ])}
-  <p>한 판에 돌격은 1자리, 공격과 지원은 2자리라서 ${num(S.total)}판이면 돌격 ${num(RSLOT['탱커'])}자리, 공격과 지원은 각 ${num(RSLOT['딜러'])}자리다. <b>모탱 ${RT['탱커'].g}회 / ${num(RSLOT['탱커'])}자리 = ${f1(pct(RT['탱커'].g, RSLOT['탱커']))}%</b>로, 돌격 자리의 ${f1(100 - pct(RT['탱커'].g, RSLOT['탱커']))}%는 고정팟이 독점했다. <b>모딜 ${RT['딜러'].g}회 / ${num(RSLOT['딜러'])}자리 = ${f1(pct(RT['딜러'].g, RSLOT['딜러']))}%</b>(공격 2자리), <b>모힐 ${RT['힐러'].g}회 / ${num(RSLOT['힐러'])}자리 = ${f1(pct(RT['힐러'].g, RSLOT['힐러']))}%</b>(지원 2자리)다.</p>
-  <p><b>모탱 ${RT['탱커'].g}판 ${RT['탱커'].w}승 ${RT['탱커'].l}패, 거의 반타작(${f1(RT['탱커'].wr)}%)</b>이다. <b>모딜 ${RT['딜러'].g}판 ${f1(RT['딜러'].wr)}%</b>보다 <b>${f1(RT['딜러'].wr - RT['탱커'].wr)}%p</b> 낮고, <b>모힐 ${RT['힐러'].g}판 ${f1(RT['힐러'].wr)}%</b>보다 ${f1(RT['힐러'].wr - RT['탱커'].wr)}%p 낮다. 숫자만 보면 모탱은 재앙이 아니라 반타작 언저리다.</p>
-  <p>모탱이 잡은 영웅도 곱씹어서는 안 된다. 3판 이상 나온 모탱 픽은 이렇다.</p>
-  ${table(['모탱 픽','판','승','패','승률'], RAND.tankList.filter(p=>p.g>=3).map(p=>`<tr><td>${p.h}</td><td class="n">${p.g}</td><td class="n">${p.w}승</td><td class="n">${p.l}패</td><td class="n">${f1(p.wr)}%</td></tr>`))}
-  <h3 class="sub" id="g3-3"><span class="num">3.3.</span>모탱 픽과 연패·연승 흐름</h3>
-  <p>모탱은 표본이 ${RT['탱커'].g}판뿐이다. 한 판 한 판이 크게 박히는 자리라, 평균이 반타작 언저리여도 <b>연패 직후</b>에 걸리면 얘기가 달라진다. 직전 경기까지 연패가 이어지던 판의 모탱은 <b>${RAND.loseStreak.g}판 ${RAND.loseStreak.w}승 ${RAND.loseStreak.l}패(${f1(RAND.loseStreak.wr)}%)</b>, 그중 <b>딱 1패만 찍은 직후</b>의 모탱은 <b>${RTB['1연패'].g}판 ${RTB['1연패'].w}승 ${RTB['1연패'].l}패(${f1(RTB['1연패'].wr)}%)</b>다${fn(`직전 경기까지의 연속 승패로 나눴다. 1연패 직후 ${RTB['1연패'].g}판(${RTB['1연패'].w}승 ${RTB['1연패'].l}패)과 2연패 이상 직후 ${RTB['2연패+'].g}판(${RTB['2연패+'].w}승 ${RTB['2연패+'].l}패, ${f1(RTB['2연패+'].wr)}%)을 합치면 연패 직후 ${RAND.loseStreak.g}판이다.`)}. 3판 이상 나온 모탱 픽 중 5할 미만은 ${RAND.worstPicks.filter(p=>p.wr < 50).map(p=>`<b>${p.h} ${p.g}판 ${p.w}승 ${p.l}패(${f1(p.wr)}%)</b>`).join(' · ')}다.</p>
-  <p>연패·연승 흐름과 랜덤 자리도 무관하지 않다. 직전 3연패 이상이던 ${R3['3연패+'].games}판에서 랜덤매칭 자리 ${R3T['3연패+']}회 중 <b>${R3['3연패+']['딜러']}회(${f1(pct(R3['3연패+']['딜러'], R3T['3연패+']))}%)가 모딜</b>이었다(전체 모딜 비중 ${f1(RT['딜러'].share)}%). 직전 3연승 이상이던 ${R3['3연승+'].games}판에서는 랜덤 ${R3T['3연승+']}회 중 모힐이 ${R3['3연승+']['힐러']}회(${f1(pct(R3['3연승+']['힐러'], R3T['3연승+']))}%)로 평소(${f1(RT['힐러'].share)}%)보다 늘었고, 정작 <b>모탱은 ${R3['3연승+']['탱커']}회(${f1(pct(R3['3연승+']['탱커'], R3T['3연승+']))}%)</b>뿐이었다. 3연승 뒤에 모탱이 온다고? 그건 기억이 만든 공포다</p>`;
+  <h3 class="sub" id="g3-2"><span class="num">3.2.</span>모딜·모힐·모탱</h3>
+  <p>모딜 ${RT['딜러'].g}판 ${f1(RT['딜러'].wr)}% · 모힐 ${RT['힐러'].g}판 ${f1(RT['힐러'].wr)}% · 모탱 ${RT['탱커'].g}판 ${f1(RT['탱커'].wr)}%. 세는 방법과 연패 직후 이야기는 ${wl('주정뱅이팀')} 문서 7.9에 있고, 여기에는 3판 이상 나온 모탱 픽만 적는다.</p>
+  ${table(['모탱 픽','판','승','패','승률'], RAND.tankList.filter(p=>p.g>=3).map(p=>`<tr><td>${p.h}</td><td class="n">${p.g}</td><td class="n">${p.w}승</td><td class="n">${p.l}패</td><td class="n">${f1(p.wr)}%</td></tr>`))}`;
 
   const sec4 = `<h2 class="sec" id="g4"><span class="num">4.</span>주요 기록</h2>
   <h3 class="sub" id="g4-1"><span class="num">4.1.</span>시즌별</h3>
@@ -2254,7 +2234,7 @@ function buildGuestHub(){
 
   return {
     name:'용병', title:'용병', trail:['주정뱅이팀'],
-    sub:`<span>최근 수정 시각: <b>2026-12-30 00:20:00</b></span><span>조회 <b>${A.g}</b></span><span>편집 <b>9</b>회</span><span>토론 <b>1</b>건</span>`,
+    sub:`<span>최근 수정 시각: <b>2026-12-30 22:00:00</b></span><span>조회 <b>${A.g}</b></span><span>편집 <b>10</b>회</span><span>토론 <b>1</b>건</span>`,
     cat:`<b>분류:</b> ${wl('주정뱅이팀')} · ${wl('오버워치 2')} · ${wl('게스트')} · ${wl('통계 문서')}`,
     redirect:`<span class="q">「용병」, 「게스트」, 「갓」, 「루미큐브」, 「타락」 검색어로 들어오셨다면 이 문서가 맞습니다.</span><br>
       ${wl('주정뱅이팀')}의 비고정 인원 문서입니다. 이름이 남은 세 사람(갓 · 루미큐브 · 타락)은 이 문서 2.1~2.3에 합쳐 정리했습니다.`,
@@ -2277,7 +2257,7 @@ const GUEST_EXTRA = {
     ],
     meme:[
       '45판 전부 공격. 돌격을 잡는 순간 그 사람은 갓이 아니다',
-      '리퍼 7판 2승 28.6%. 왜 꺼냈는지는 아무도 모른다. 꺼낸 사람이 기억을 못 한다',
+      '리퍼 7판 2승 28.6%',
       '시에라 1판, 소전 1판 — 둘 다 졌다. 1판짜리 기록은 기록이 아니라 사건이다',
       '목요일 10판은 전부 이 사람과 함께였다. 목요일은 갓이 없으면 열리지 않는 날이다',
       '들어온 45판 전부 4인 고정 라인업 + 갓이었다.'
@@ -2286,7 +2266,7 @@ const GUEST_EXTRA = {
   },
   '루미큐브': {
     tag:'돌격 위주',
-    lead:'19판을 사흘에 나눠 뛰었다. 용병 셋 중 유일하게 승률이 5할 아래다.',
+    lead:'19판을 사흘에 나눠 뛰었다. 용병 셋 중 표본이 가장 적다.',
     dayNote:'4/26(일) 8판 4승, 5/18(월) 9판 4승, 7/15(수) 2판 0승. 5/18 하루 9판이 가장 많고, 마지막 날 2판은 모두 졌다. 사흘 모두 다른 용병 없이 혼자 뛰었다.',
     heroNote:'돌격 10판(52.6%)이 중심이다. 용병 셋 중 유일하게 돌격이 가장 많은 사람이다. 오리사 7판(42.9%), 라마트라 3판(33.3%). 4인이 지원을 채우고 루미큐브가 앞을 세우는 구도가 기본값이었다.',
     notable:[
@@ -2297,10 +2277,9 @@ const GUEST_EXTRA = {
     meme:[
       '19판 전부 혼자 뛰었다. 용병이 둘 함께 들어온 판은 없었다',
       '지원으로 나온 바티스트·미즈키 각 1판 0승. 딜러로 들어간 시에라도 1판 0승이었다',
-      '오리사 7판이 최다 픽인데 승률은 42.9%. 제일 많이 쓴 픽이 제일 좋은 픽은 아니었다',
-      '6인 중 누구보다 승률이 낮다. 19판으로 이 정도면 재능이다'
+      '오리사 7판이 최다 픽인데 승률은 42.9%. 제일 많이 쓴 픽이 제일 좋은 픽은 아니었다'
     ],
-    fn:['5:5 기준 루미큐브의 판에 14열 동반 픽이 적힌 판은 0판이다.', '바움 52.6%가 6인 최저 승률이다.']
+    fn:['5:5 기준 루미큐브의 판에 14열 동반 픽이 적힌 판은 0판이다.']
   },
   '타락': {
     alias:'타락천사',
@@ -2316,9 +2295,9 @@ const GUEST_EXTRA = {
     ],
     meme:[
       '34판은 사흘에 몰려 있다. 10월 한 달간 세 번, 하루에 11판 안팎씩',
-      '원본 21열에는 타락으로 적혀 있고, 팟에서는 타락천사로 불린다. 천사가 빠진 이유는 아무도 모른다',
+      '원본 21열에는 타락으로 적혀 있고, 팟에서는 타락천사로 불린다',
       '아나 7판 71.4% vs 주정뱅이 아나 9판 11.1%. 같은 영웅, 다른 사람',
-      '오리사 2판 0승. 돌격으로 나오면 왜 이렇게 되는지는 아무도 모른다'
+      '오리사 2판 0승 · 소표본'
     ],
     fn:['13열(1인) 기준. 타락의 판에 14열 동반 픽이 적힌 판은 0판이다.', '10/10에는 이름 없는 용병 4판이 같은 날 함께했다.']
   }
@@ -2565,7 +2544,7 @@ function buildAwards(){
       ${wl('주정뱅이팀')}의 공식 연도별 MVP와 팀원 사기용 명예의 전당, 영웅별 장인 ${MA.rows.length}영웅을 모은 서브 문서입니다.`,
     html: ib + tocHTML(TOC) + sec1 + sec2 + sec3 + secMaster + sec5,
     fns:F, toc:TOC,
-    docmove:`<b>관련 문서</b>${wl('주정뱅이팀')} · ${S.members.map(m=>wl(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')}`
+    docmove:`<b>관련 문서</b>${wl('주정뱅이팀')} · ${S.members.map(m=>wlShort(m.label)).join(' · ')}<br><b style="margin-top:6px">상위 문서</b>${wl('주정뱅이팀')}`
   };
 }
 
@@ -2582,6 +2561,11 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let CURDOC = '주정뱅이팀';
 
+/* 문서 위 이름 줄: 평소엔 한 줄, 바움·갓·루미큐브·타락은 '용병'을 눌렀을 때만 둘째 줄로 */
+const SUB_CHIPS = ['바움', ...GUEST_NAMED];
+const MAIN_CHIPS = [...S.members.map(m=>m.label).filter(n=>!SUB_CHIPS.includes(n)), '용병'];
+const chipRow = (names, on) => `<div class="mchips">${names.map(n=>`<span role="button" tabindex="0" class="mchip${n===on?' on':''}" data-doc="${n}">${shortName(n)}</span>`).join('')}</div>`;
+
 function render(name, opts){
   opts = opts || {};
   const doc = DOCS[name] || DOCS['주정뱅이팀'];
@@ -2597,8 +2581,7 @@ function render(name, opts){
   $('#backrow').innerHTML = doc.name === '주정뱅이팀'
     ? ''
     : `<span role="button" tabindex="0" data-doc="주정뱅이팀">← 주정뱅이팀</span>
-       <div class="mchips">${S.members.map(m=>`<span role="button" tabindex="0" class="mchip${m.label===doc.name?' on':''}" data-doc="${m.label}">${m.label}</span>`).join('')}</div>
-       <div class="mchips">${['용병', ...GUEST_NAMED].map(n=>`<span role="button" tabindex="0" class="mchip${n===doc.name?' on':''}" data-doc="${n}">${n}</span>`).join('')}</div>`;
+       ${chipRow(MAIN_CHIPS, SUB_CHIPS.includes(doc.name) ? '용병' : doc.name)}${doc.name === '용병' || SUB_CHIPS.includes(doc.name) ? chipRow(SUB_CHIPS, doc.name) : ''}`;
 
   $('#docTitle').textContent = doc.title;
   $('#docSub').innerHTML = doc.sub;
@@ -3007,7 +2990,8 @@ ${A.days.map(d=>`* ${d.d}(${d.dow}) ${d.g}판 ${d.w}승`).join('\n')}
 function renderGuestHistory(){
   const isHub = CURDOC === '용병';
   const rows = isHub
-    ? [['r9','2026-12-30 00:20','5:5 846판 갱신 · 갓·루미큐브·타락 개별 문서를 허브 2.1~2.3으로 통합 · 3장 랜덤매칭 확장',-420,'m'],
+    ? [['r10','2026-12-30 22:00','2.2 루미큐브 문구 정리 · 3.2~3.3 모탱 중복을 메인 7.9로 합침',-1420,'m'],
+       ['r9','2026-12-30 00:20','5:5 846판 갱신 · 갓·루미큐브·타락 개별 문서를 허브 2.1~2.3으로 통합 · 3장 랜덤매칭 확장',-420,'m'],
        ['r8','2026-12-14 16:20','용병 허브 신설, 갓·루미큐브·타락 분리',1840,'p'],
        ['r6','2026-12-14 16:11',`이름 없는 용병 장 신설 (${MERC.anon.g}판)`,520,'p'],
        ['r4','2026-12-14 16:03','인포박스 목요일 항목 추가',96,'p'],
@@ -3287,5 +3271,7 @@ boot();
   agree.focus();
 })();
 </script>
+<script>/* 제휴 메뉴: 바깥을 누르거나 Esc면 닫기 */
+(()=>{const c=t=>document.querySelectorAll('details.aff[open]').forEach(d=>{if(!d.contains(t))d.open=false});document.addEventListener('click',e=>c(e.target));document.addEventListener('keydown',e=>{if(e.key==='Escape')c(null)})})();</script>
 </body>
 </html>

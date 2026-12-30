@@ -247,25 +247,31 @@
     background: var(--surface-2); border: 1px solid var(--border);
     display: inline-block; white-space: nowrap;
   }
-  .s-다이브탱 { color: #93c5fd; }
-  .s-러쉬탱 { color: #60a5fa; }
-  .s-포킹탱 { color: #3b82f6; }
-  .s-변칙탱 { color: #a5b4fc; }
-  .s-메인딜 { color: #fca5a5; }
-  .s-서브딜 { color: #f87171; }
-  .s-메인힐 { color: #86efac; }
-  .s-플렉스힐 { color: #4ade80; }
-  .s-서브힐 { color: #34d399; }
+  .s-탱커0 { color: #93c5fd; }
+  .s-탱커1 { color: #60a5fa; }
+  .s-탱커2 { color: #3b82f6; }
+  .s-탱커3 { color: #a5b4fc; }
+  .s-딜러0 { color: #fca5a5; }
+  .s-딜러1 { color: #f87171; }
+  .s-딜러2 { color: #fdba74; }
+  .s-딜러3 { color: #fda4af; }
+  .s-힐러0 { color: #86efac; }
+  .s-힐러1 { color: #4ade80; }
+  .s-힐러2 { color: #34d399; }
+  .s-힐러3 { color: #f9a8d4; }
   @media (prefers-color-scheme: light) {
-    .s-다이브탱 { color: #1d4ed8; }
-    .s-러쉬탱 { color: #2563eb; }
-    .s-포킹탱 { color: #1e40af; }
-    .s-변칙탱 { color: #4338ca; }
-    .s-메인딜 { color: #b91c1c; }
-    .s-서브딜 { color: #dc2626; }
-    .s-메인힐 { color: #15803d; }
-    .s-플렉스힐 { color: #047857; }
-    .s-서브힐 { color: #0f766e; }
+    .s-탱커0 { color: #1d4ed8; }
+    .s-탱커1 { color: #2563eb; }
+    .s-탱커2 { color: #1e40af; }
+    .s-탱커3 { color: #4338ca; }
+    .s-딜러0 { color: #b91c1c; }
+    .s-딜러1 { color: #dc2626; }
+    .s-딜러2 { color: #c2410c; }
+    .s-딜러3 { color: #be123c; }
+    .s-힐러0 { color: #15803d; }
+    .s-힐러1 { color: #047857; }
+    .s-힐러2 { color: #0f766e; }
+    .s-힐러3 { color: #be185d; }
   }
   .sub-role-details { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
   .sub-role-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -576,6 +582,7 @@
   </div>
 </div>
 
+<script src="subroles.js"></script>
 <script src="data.js"></script>
 <script>
 const SEED = window.OW2_SEED;
@@ -837,49 +844,22 @@ function buildHeroRoleMap() {
 let HEROES = buildHeroRoleMap();
 let MAPS = { ...readCustomMaps(), ...SEED.maps };
 
-// ── 9종 세부 역할군 (탱 4 · 딜 2 · 힐 3) ───────────────────────────────
-// 분류 기준은 2026-12-15 「주정뱅이팀 838판」 2.5편(세부 역할군) 확정안 그대로다. (이후 858판까지 누적)
-// 딜브라 = 서브딜(리메이크 전 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러).
-// 광역 역할(탱커·딜러·힐러)은 그대로 두고, 그 아래 한 단계만 더 나눈다.
-const SUBROLES = ["다이브탱", "러쉬탱", "포킹탱", "변칙탱", "메인딜", "서브딜", "메인힐", "플렉스힐", "서브힐"];
-const SUBROLE_GROUP = {
-  다이브탱: "탱커", 러쉬탱: "탱커", 포킹탱: "탱커", 변칙탱: "탱커",
-  메인딜: "딜러", 서브딜: "딜러",
-  메인힐: "힐러", 플렉스힐: "힐러", 서브힐: "힐러"
-};
-const BASE_HERO_SUBROLE = {
-  다이브탱: ["윈스턴", "디바", "둠피스트", "레킹볼", "해저드"],
-  러쉬탱: ["라인하르트", "자리야", "정커퀸", "마우가", "라마트라", "디몬"],
-  포킹탱: ["시그마", "오리사", "도미나"],
-  변칙탱: ["로드호그"],
-  메인딜: ["캐서디", "솔져", "애쉬", "위도우", "소전", "바스티온", "프레야", "엠레", "시에라", "한조"],
-  서브딜: ["겐지", "트레이서", "파라", "리퍼", "메이", "벤쳐", "정크랫", "시메트라", "에코", "딜브라", "안란", "벤데타", "토르비욘", "시온", "허드슨"],
-  메인힐: ["바티스트", "라이프위버", "주노", "독트린", "메르시", "루시우"],
-  플렉스힐: ["아나", "우양", "키리코"],
-  서브힐: ["젠야타", "일리아리", "미즈키", "캣", "브리기테", "솜브라", "모이라"]
-};
-// 이름 변경·역할 변경이 걸려도 세부 역할군이 비지 않게 하는 기본값 (광역 역할 기준)
-const SUBROLE_FALLBACK_BY_ROLE = { 탱커: "러쉬탱", 딜러: "서브딜", 힐러: "메인힐" };
-const HERO_SUBROLE = (() => {
-  const out = {};
-  for (const [sub, names] of Object.entries(BASE_HERO_SUBROLE)) for (const n of names) out[n] = sub;
-  return out;
-})();
-// 영웅 하나의 세부 역할군. 표에 없거나 광역 역할이 바뀌어 어긋나면 역할 기본값으로 떨어진다.
+// ── 세부 역할군 — 분류는 subroles.js 한 곳에서 관리한다. 이름을 여기 직접 적지 않는다 ──
+const SUBROLES = OW2_SUBROLES.groups.map(g => g.name);
+const SUBROLE_GROUP = Object.fromEntries(OW2_SUBROLES.groups.map(g => [g.name, g.broad]));
+const subTagCls = s => { const b = SUBROLE_GROUP[s]; return `s-${b}${OW2_SUBROLES.list(b).findIndex(g => g.name === s) % 4}`; };
+const subRoleHelp = () => ["탱커", "딜러", "힐러"].map(b => `${b} ${OW2_SUBROLES.list(b).length}(${OW2_SUBROLES.list(b).map(g => g.name).join("·")})`).join(" · ") + `. 딜브라=${subRoleOf("딜브라")}(과거 딜러) · 솜브라=${subRoleOf("솜브라")}(리메이크 후 힐러). <a href="roles.html">역할군 기준 보기</a>`;
+// 영웅 하나의 세부 역할군. 이름·광역 역할을 바꿔 둔 영웅도 바뀐 역할 안에서 찾는다.
 function subRoleOf(hero) {
-  const n = resolveHeroName(hero);
-  if (!n) return "서브딜";
-  const base = HERO_SUBROLE[originalHeroName(n)] || HERO_SUBROLE[n];
-  const role = HEROES[n];
-  if (base && (!role || SUBROLE_GROUP[base] === role)) return base;
-  return SUBROLE_FALLBACK_BY_ROLE[role] || "서브딜";
+  const n = resolveHeroName(hero) || hero;
+  return OW2_SUBROLES.of(originalHeroName(n) || n, HEROES[n]).name;
 }
 function emptySubRoles() {
   const o = {};
   for (const s of SUBROLES) o[s] = { w: 0, t: 0 };
   return o;
 }
-// 집계용: [{ sub, group, w, t, wr }] — 9종 전부, 판수 적은 순서로도 쓸 수 있게 내림차순 정렬
+// 집계용: [{ sub, group, w, t, wr }] — 전부, 판수 적은 순서로도 쓸 수 있게 내림차순 정렬
 function subRoleRows(agg) {
   return SUBROLES.map(s => ({
     sub: s, group: SUBROLE_GROUP[s],
@@ -1625,7 +1605,7 @@ function renderHeroLog(matches, mode) {
               <tr>
                 <td><span class="hs-hero">${esc(x.hero)}</span></td>
                 <td><span class="role-tag r-${x.role}">${x.role}</span></td>
-                <td><span class="sub-tag s-${x.sub}">${x.sub}</span></td>
+                <td><span class="sub-tag ${subTagCls(x.sub)}">${x.sub}</span></td>
                 <td>${x.t}</td>
                 <td style="color:var(--win);font-weight:700">${x.w}</td>
                 <td style="color:var(--loss);font-weight:700">${x.l}</td>
@@ -1636,9 +1616,9 @@ function renderHeroLog(matches, mode) {
         </table>
       </div>
       <details class="more-info" style="margin-top:8px">
-        <summary>기준 · 세부 역할군 9종 상세 보기 ▾</summary>
+        <summary>기준 · 세부 역할군 상세 보기 ▾</summary>
         <div class="sub" style="margin-top:6px">픽률 = 등장 판수 ÷ 전체 ${totalGames}판 · 승률 비교는 10판 이상 영웅만.</div>
-        <div class="sub" style="margin-top:4px;font-size:11px">탱커 4(다이브·러쉬·포킹·변칙) · 딜러 2(메인·서브) · 힐러 3(메인·플렉스·서브). 딜브라=서브딜(과거 딜러) · 솜브라=서브힐 · 아나·우양·키리코=플렉스힐 · 로드호그=변칙탱.</div>
+        <div class="sub" style="margin-top:4px;font-size:11px">${subRoleHelp()}</div>
       </details>
     </div>
   </div>`;
@@ -2214,16 +2194,16 @@ function renderMembers(matches, st) {
       }).join("")}
     </div>
     <details class="sub-role-details" style="margin-bottom:10px">
-      <summary>9종 세부 역할군 성적 펼치기 (탱 4 · 딜 2 · 힐 3)</summary>
+      <summary>세부 역할군 성적 펼치기</summary>
       <div class="sub-role-grid">
         ${subRoleRows(sp.ms.subroles).filter(r => r.t > 0).map(r => `
           <div class="sub-role-cell">
-            <div class="k"><span class="sub-tag s-${r.sub}">${r.sub}</span></div>
+            <div class="k"><span class="sub-tag ${subTagCls(r.sub)}">${r.sub}</span></div>
             <div class="v" style="color:${r.wr >= 56 ? "var(--win)" : r.wr < 45 ? "var(--loss)" : "var(--text)"}">${r.wr.toFixed(1)}%</div>
             <div class="n">${r.t}판 ${r.w}승</div>
           </div>`).join("")}
       </div>
-      <div class="sub" style="margin-top:6px;font-size:11px">딜브라 = 서브딜(과거 딜러 시절) · 솜브라 = 서브힐(리메이크 후 힐러) · 아나·우양·키리코 = 플렉스힐 · 로드호그 = 변칙탱. 위 기간·필터 기준 집계야.</div>
+      <div class="sub" style="margin-top:6px;font-size:11px">${subRoleHelp()} 위 기간·필터 기준 집계야.</div>
     </details>
     <div class="grid grid-2">
       ${spotCard("👑", "최고픽", sp.best, sp.bestStat, sp.bestComment)}

@@ -42,28 +42,6 @@ AXES = {
 }
 
 
-def sub(k, short, color, heroes, disp=None):
-    return {"k": k, "short": short, "color": color, "heroes": heroes, "disp": disp or heroes}
-
-
-SUBROLES = {
-    "돌격": [
-        sub("전선·방벽", "전선·방벽", "#3b82f6", ["라인하르트", "시그마", "라마트라", "오리사", "자리야", "도미나", "D.Mon"]),
-        sub("다이브·기동", "다이브", "#22d3ee", ["윈스턴", "디바", "둠피스트", "레킹볼", "해저드"]),
-        sub("브롤·근접난전", "브롤", "#8b5cf6", ["로드호그", "마우가", "정커퀸"])],
-    "공격": [
-        sub("원거리·히트스캔/포킹", "원거리", "#f97316", ["캐서디", "솔져", "애쉬", "위도우메이커", "소전", "한조", "엠레", "시에라", "프레야"]),
-        sub("플랭커·기습/기동", "플랭커", "#ef4444",
-            ["겐지", "트레이서", "리퍼", "벤처", "안란", "벤데타", "시온", "에코", "허드슨", "솜브라"],
-            ["겐지", "트레이서", "리퍼", "벤처", "안란", "벤데타", "시온", "에코", "허드슨", "공격 솜브라"]),
-        sub("지역장악·포킹", "포킹", "#eab308", ["바스티온", "정크랫", "파라", "토르비욘", "시메트라", "메이"])],
-    "지원": [
-        sub("딜서폿(D)", "딜서폿", "#14b8a6", ["일리아리", "우양", "젠야타", "모이라", "솜브라", "브리기테"],
-            ["일리아리", "우양", "젠야타", "모이라", "지원솜브라", "브리기테"]),
-        sub("중간(M)", "중간", "#3b82f6", ["아나", "루시우", "미즈키"]),
-        sub("고치유(H)", "고치유", "#22c55e", ["캣", "키리코", "바티스트", "주노", "독트린", "라이프위버"]),
-        sub("메르시", "메르시", "#ec4899", ["메르시"])],
-}
 ALIAS = {"솔저: 76": "솔져", "제트팩 캣": "캣", "D.VA": "디바", "D.Va": "디바", "벤쳐": "벤처", "디몬": "D.Mon", "D.MON": "D.Mon", "위도우": "위도우메이커"}
 UNKNOWN = {"?", "미확인", ""}
 STATS = ["eliminations", "assists", "deaths", "damage", "healing", "mitigation"]
@@ -153,16 +131,12 @@ def shape(rows, role, base, scale):
     return {"raw": [r1(v) for v in raw], "mean": r1(mean), "shape": [r1(v - mean) for v in pts]}
 
 
-def subs(rows, role, unk):
-    ns = [sum(r["hero"] in g["heroes"] for r in rows) for g in SUBROLES[role]]
-    tot = len(rows)
-    assert sum(ns) == tot, f"세부역할군에 없는 영웅: {role}"
-    exact = [n / tot * 100 for n in ns]
-    pct = [int(e) for e in exact]   # 합 100: 소수부 큰 순으로 1씩
-    for i in sorted(range(len(ns)), key=lambda i: pct[i] - exact[i])[:100 - sum(pct)]:
-        pct[i] += 1
-    return {"total": tot, "unk": unk, "groups": [{"k": g["k"], "short": g["short"], "n": n, "pct": p}
-            for g, n, p in zip(SUBROLES[role], ns, pct)], "rep": ns.index(max(ns))}
+def subs(rows, unk):
+    """영웅별 판수만 저장. 세부역할군으로 묶는 건 subroles.js가 화면에서 한다"""
+    h = defaultdict(int)
+    for r in rows:
+        h[r["hero"]] += 1
+    return {"total": len(rows), "unk": unk, "h": dict(sorted(h.items(), key=lambda x: (-x[1], x[0])))}
 
 
 def build(rows, n_matches):
@@ -178,15 +152,15 @@ def build(rows, n_matches):
             unk = sum(r["player"] == m and r["role"] == role and r["hero"] in UNKNOWN for r in mem)
             s, last = shape(ok, role, base, scale), ok[-20:]
             t = shape(last, role, base, scale)
-            cards[m][role] = {"n": len(ok), "unk": unk, **s, "sub": subs(ok, role, unk),
-                              "r20": {"n": len(last), "shape": t["shape"], "raw": t["raw"], "mean": t["mean"], "sub": subs(last, role, 0)}}
+            cards[m][role] = {"n": len(ok), "unk": unk, **s, "sub": subs(ok, unk),
+                              "r20": {"n": len(last), "shape": t["shape"], "raw": t["raw"], "mean": t["mean"], "sub": subs(last, 0)}}
     return {
-        "schema": "ow2_ps_shape3_v2", "built": "2026-12-29",
+        "schema": "ow2_ps_shape3_v2", "built": "2026-12-30",
         "source": f"{SRC} · master_matches.csv incl_per_min=Y {n_matches}판 + master_players.csv",
         "sets": {"per_min": n_matches, "shape_rows": len(known), "unknown_hero_rows": sum(r["hero"] in UNKNOWN for r in rows),
                  "blank_cells_skipped": sum(cell(r, a["col"]) is None for r in rows if r["role"] in AXES for a in AXES[r["role"]])},
         "members": MEMBERS, "colors": COLORS, "roles": ROLES, "roleLimit": ROLE_LIMIT, "k": K,
-        "scale": {role: {a["col"]: {"c": round(scale[role, a["col"]][0], 3), "sd": round(scale[role, a["col"]][1], 4)} for a in AXES[role]} for role in ROLES}, "axes": AXES, "subroles": SUBROLES, "cards": cards}
+        "scale": {role: {a["col"]: {"c": round(scale[role, a["col"]][0], 3), "sd": round(scale[role, a["col"]][1], 4)} for a in AXES[role]} for role in ROLES}, "axes": AXES, "cards": cards}
 
 
 HEAD = """/* OW2.PS 3안 '순수 모양'(공격·돌격 4각 · 지원 5각) + 세부역할군 비중 v1 — tools/build_shape3_v1.py 로 생성. 손으로 고치지 말 것.

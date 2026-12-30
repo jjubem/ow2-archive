@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MEM = {'주정': '주정', '남극': '남극', '명상': '여니', '거북': '거북', '정성': '정성', '바움': '바움'}
 BOARDS = ['단체/잡담', '주정', '남극', '여니', '거북', '정성', '바움', '일상/뉴스']
 KST = dt.timezone(dt.timedelta(hours=9))
-BAN = ['손님', '오미야게', '상자깡', '브~골', '브론즈', 'WAR', '전체 평균', '제육', '대반전', '몇 승', '빅3', '설문', '루미', '로또',
+BAN = ['손님', '오미야게', '상자깡', '브~골', '브론즈', 'WAR', '전체 평균', '제육', '대반전', '몇 승', '빅3', '설문', '로또',
        '네이버', '공식', '가중치', '씨발', '시발', '병신', '지랄', '새끼', '좆', 'ㅂㅅ', '쇼츠', '실화냐', '팝콘각', '레전드']
 
 def load(name):
@@ -27,10 +27,13 @@ def streak(w):
     return n
 
 def facts(day):
-    A = matches(); T = [m for m in A if m['d'] == day]; B = [m for m in A if m['d'] < day]
-    if not T: sys.exit(f'{day} 경기가 data.js에 없음')
+    # 기본은 5:5만 센다. 6:6은 판별 목록에만 (6:6)으로 보여 준다.
+    ALL = [m for m in matches() if m['d'] == day]; A = [m for m in matches() if m['n'] == 5]
+    T = [m for m in A if m['d'] == day]; B = [m for m in A if m['d'] < day]
+    if not ALL: sys.exit(f'{day} 경기가 data.js에 없음')
+    if not T: sys.exit(f'{day}은 6:6만 {len(ALL)}판. 카페 숫자는 5:5 기준이라 뽑을 글감 없음')
     up = [m for m in A if m['d'] <= day]; W = [m['w'] for m in T]
-    print(f'# {day} 글감 (이 숫자만 사실로 쓸 것. 집계는 이날까지)\n그날 {rate(W)}, 순서대로 ' + ''.join('승' if w else '패' for w in W))
+    print(f'# {day} 글감 (이 숫자만 사실로 쓸 것. 집계는 이날까지, 5:5만)\n그날 {rate(W)}, 순서대로 ' + ''.join('승' if w else '패' for w in W))
     if B:
         last = max(m['d'] for m in B); gap = (dt.date.fromisoformat(day) - dt.date.fromisoformat(last)).days
         print(f'직전 경기일 {last} ({gap}일 만), 그날 {rate([m["w"] for m in B if m["d"] == last])}')
@@ -41,7 +44,7 @@ def facts(day):
     print(f'그날 최장 {"연승" if bw else "연패"} {best}, 첫 판 {"승" if W[0] else "패"}, 막판 {"승" if W[-1] else "패"}')
     five = [m for m in up if m['n'] == 5]; print(f'5:5 누적 {rate([m["w"] for m in five])}, 시즌{T[-1]["s"]} {rate([m["w"] for m in five if m["s"] == T[-1]["s"]])}')
     print('\n## 판별')
-    for i, m in enumerate(T, 1):
+    for i, m in enumerate(ALL, 1):
         print(f'{i}. {m["m"]} {"승" if m["w"] else "패"}{" (6:6)" if m["n"] == 6 else ""} | ' + ', '.join(f'{MEM[k]} {h}' for k, h in m['p'].items() if k in MEM))
     print('\n## 오늘 나온 멤버×영웅 (괄호는 이날까지 전체)')
     for k, nm in MEM.items():

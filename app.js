@@ -19,7 +19,7 @@
   const css = document.createElement("style");
   css.textContent = `
     html.jj-app { --jjNav: 56px; }
-    html.jj-app .sitenav, html.jj-app .topnav { display: none; }
+    html.jj-app .sitenav, html.jj-app .topnav, html.jj-app details.aff { display: none; }
     html.jj-app body { padding-bottom: calc(var(--psAnchorH, 0px) + 28px + var(--jjNav) + env(safe-area-inset-bottom)) !important; }
     html.jj-app .psad-anchor { bottom: calc(var(--jjNav) + env(safe-area-inset-bottom)); }
     html.jj-app .toast, html.jj-app #toast { bottom: calc(var(--psAnchorH, 0px) + 20px + var(--jjNav) + env(safe-area-inset-bottom)); }

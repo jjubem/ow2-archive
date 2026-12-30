@@ -60,7 +60,7 @@
     max-width: 1040px; margin: 0 auto;
     padding: 12px 14px calc(84px + env(safe-area-inset-bottom));
   }
-  /* ── 공통 상단 내비 (허브·OW2.PS·기록보관소·나무위키 4페이지 통일 규격) ── */
+  /* ── 공통 상단 내비 (주정PS·주정GG·기록보관소·나무위키·팬카페 5페이지 통일 규격) ── */
   .topbar {
     position: sticky; top: 0; z-index: 60;
     padding: 8px 14px 9px; background: var(--bg); border-bottom: 1px solid var(--border);
@@ -90,7 +90,7 @@
   }
   .topnav {
     max-width: 560px; margin: 8px auto 0; padding: 3px;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   }
   .topnav a {
@@ -481,11 +481,12 @@
       <button class="btn-sec admin-lock" id="adminLockBtn" onclick="lockAdmin()">🔒 잠금</button>
     </div>
   </div>
-  <nav class="topnav" aria-label="주정뱅이팀 페이지 4종">
+  <nav class="topnav" aria-label="주정뱅이팀 페이지 5종">
     <a href="ps.html">주정PS</a>
     <a href="opgg.html">주정GG</a>
     <a href="archive.html" class="cur" aria-current="page">기록보관소</a>
     <a href="namuwiki.html">나무위키</a>
+    <a href="fancafe.html">팬카페</a>
   </nav>
 </header>
 <div class="wrap">

@@ -127,6 +127,7 @@ main{max-width:920px;margin:0 auto;padding:0 12px}
 }
 .infobox th,.infobox td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left;word-break:break-word}
 .infobox th{background:var(--table-head);width:33%;font-weight:700;color:var(--text-2);font-size:12.5px}
+.cav{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:2px 8px 2px 2px}
 .infobox td.ibpic{padding:0;text-align:center;background:var(--surface-2)}
 .infobox td.ibpic img{display:block;width:100%;max-width:322px;height:auto;margin:0 auto}
 @media(min-width:820px){
@@ -1914,6 +1915,8 @@ const MEM_EXTRA = {
 };
 
 const MEMBER_PIC = { 주정:'jujeong', 남극:'namgeuk', 명상:'yeoni', 거북:'geobuk', 정성:'jeongseong', 바움:'baum' };
+// 별칭: 멤버 문서 정보 상자에 나오고, 별칭 주소(#고라니)로도 그 문서가 열린다
+const MEMBER_NICK = { 주정:['주정'], 남극:['눈이빨감'], 명상:['명상'], 거북:['고라니','거북이','게으른거북이'], 정성:['정성민','jajajoanna'], 바움:['바움쿠헨'] };
 const MEMBER_YT = { 주정:'JJubem', 거북:'Superggorani' };
 function buildMember(mem){
   const ex = MEM_EXTRA[mem.id];
@@ -1985,6 +1988,7 @@ function buildMember(mem){
       <caption>${mem.label}</caption>
       <tbody>
       <tr><td colspan="2" class="ibpic"><img src="img/players/${MEMBER_PIC[mem.id]}.webp" alt="${mem.label} 초상화" width="512" height="512" decoding="async"></td></tr>
+      ${r('별칭', MEMBER_NICK[mem.id].join(' · '))}
       ${r('소속', wl('주정뱅이팀'))}
       ${r('활동', `${mem.first} ~ ${mem.last}`)}
       ${r('출전', `${mem.g}판 <span class="small">(전체의 ${mem.share}%)</span>`)}
@@ -2565,6 +2569,9 @@ const secH = (id, n, t) => `<h2 class="sec" id="${id}"><span class="num">${n}.</
 const subH = (id, n, t) => `<h3 class="sub" id="${id}"><span class="num">${n}.</span>${t}</h3>`;
 const ibox = (cap, rows) => `<table class="infobox"><caption>${cap}</caption><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
 
+// 카페 프로필 아이콘(fancafe_data.js와 같은 것) · [그림, 테두리 색]
+const CAFE_AV = {"패치읽어줌":["img/cafe/patch_bot.webp","#8b5cf6"],"유리컵":["img/cafe/glass_cup.webp","#56b6e8"],"llIIlIlI":["img/cafe/barcode_cat.webp","#2e9e5b"],"주정변호인":["img/players/jujeong.webp","#ef5148"],"콘센트빼라":["img/cafe/unplug_bear.webp",""],"i1li1il1":["img/cafe/price_tag.webp","#2e9e5b"],"빙산의일각":["img/cafe/iceberg.webp","#2e9e5b"],"용감한고등어77":["img/cafe/brave_mackerel.webp",""],"여니안란단":["img/players/yeoni.webp","#f6cb2e"],"qwdqwd":["img/cafe/sleepy_cat.webp",""],"거북등껍질":["img/players/geobuk.webp","#5ec46c"],"슈퍼고라니":["img/cafe/super_gorani.webp","#2e9e5b"],"쿠헨한조각":["img/players/baum.webp","#f472b6"],"벤쳐땅파는중":["https://d15f34w2p8l1cc.cloudfront.net/overwatch/dcab9123f5f55df22e54d4e797de43c71b917e0149dd059a7fd6136f48464cd0.png","#2e9e5b"],"전문해설팀":["img/cafe/caster_mic.webp","#2e9e5b"],"배달리뷰맨92":["img/cafe/review_bag.webp","#2e9e5b"],"문앞에두세요":["img/cafe/door_chicken.webp",""],"나도한번":["img/cafe/nadohan_vayne.webp","#2e9e5b"],"음탕실력고트":["img/cafe/maple_mushroom.webp","#2e9e5b"],"표본부족입니다":["img/cafe/stats_owl.webp","#2e9e5b"],"위키열람중":["img/cafe/wiki_owl.webp","#2e9e5b"],"부산은안갑니다":["img/cafe/seagull_busan.webp","#2e9e5b"],"은빛칠흑":["img/cafe/dark_moon.webp","#2e9e5b"],"라떼,,,는,,,맛있다^^":["img/cafe/nanjeruji.webp","#2e9e5b"],"Dennis_Ohio":["img/cafe/globe_talk.webp","#2e9e5b"],"귤한박스":["img/cafe/tangerine.webp","#2e9e5b"]};
+const cafeAv = n => { const a = CAFE_AV[n]; return a ? `<img class="cav" src="${a[0]}" alt="" width="24" height="24" loading="lazy" decoding="async"${a[1] ? ` style="box-shadow:0 0 0 2px ${a[1]}"` : ''}>` : ''; };
 function buildCafe(){
   const F = [];
   const fn = t => { F.push(t); return `<sup class="fn" data-n="${F.length}">[${F.length}]</sup>`; };
@@ -2639,7 +2646,7 @@ function buildCafe(){
     ['Dennis_Ohio','남극 여행을 검색하다 들어온 오하이오 사람. 아직 안 나갔다 (번역됨)','초록색은(는) 정상입니다. 당신의 눈이 불량이다. 교환하시오 (번역됨)',14],
     ['귤한박스','여섯 명을 다 좋아한다. 이 표에서 제일 평범해서 제일 특이하다']
   ];
-  const s3 = secH('c3','3','자주 보이는 회원') + table(['닉네임','설명'], who.map(x=>`<tr><td><b>${cafeU(x[0])}</b></td><td class="wrap">${esc(x[1])}${x[2] ? `<br><span class="small">${cafeP(x[3], '"' + esc(x[2]) + '"')}</span>` : ''}</td></tr>`)) +
+  const s3 = secH('c3','3','자주 보이는 회원') + table(['닉네임','설명'], who.map(x=>`<tr><td>${cafeAv(x[0])}<b>${cafeU(x[0])}</b></td><td class="wrap">${esc(x[1])}${x[2] ? `<br><span class="small">${cafeP(x[3], '"' + esc(x[2]) + '"')}</span>` : ''}</td></tr>`)) +
   `<p class="small">닉네임을 누르면 그 사람이 쓴 글과 댓글이 전부 나온다. 파란 따옴표는 실제로 단 댓글이다. 이 기능이 알려진 날 ${cafeP(151,'여러 명이 긴장했다')}.</p>`;
   const s6 = secH('c6','4','회원 관계') + table(['사이','누구','설명'], [
     ['절친인 앙숙','llIIlIlI · 주정변호인',`한쪽이 휴가를 낸다고 하자 다른 쪽이 ${cafeP(150,'그럼 누구랑 싸우냐')}고 물었다`],
@@ -2841,6 +2848,7 @@ const ALIAS = {'주정':'주정뱅이','명상':'여니','주정뱅이 팟':'주
   /* 옛 이름 — 2026-12-16 개명 전 링크·검색어도 이 문서로 */
     '게스트':'용병','용병진':'용병',
     '팬카페':'주정뱅이팀 팬카페','주정뱅이팀 카페':'주정뱅이팀 팬카페','어록':'주정뱅이팀 어록','명대사':'주정뱅이팀 어록'};
+S.members.forEach(m => MEMBER_NICK[m.id].forEach(n => { if (!ALIAS[n] && n !== m.label) ALIAS[n] = m.label; }));
 const VIEWMEM = {};          // 문서별 스크롤 위치·목차 접힘 상태
 let PREVDOC = null;          // 직전에 보던 문서 (뒤로가기 판별용)
 let COMING_FROM = null;      // 넘어온 별칭

@@ -225,9 +225,9 @@ const nickOpts=sel=>{
 const totalC=p=>(p.comments||[]).length;
 const dispView=p=>p.view;
 let editC=null,postEdit=null,delConfirm=null;
-// 만우절 낚시글 전용: 이 글 댓글에서만 지정 회원 아바타를 남극 프사로 강제 표시
-const APRIL_EGG={no:214,src:'img/players/namgeuk.webp',authors:['유리컵','패치읽어줌','llIIlIlI','나도한번','음탕실력고트','배달리뷰맨92','깍두기한알','전문해설팀','은빛칠흑','난저러지말아야지','Dennis_Ohio','빙산의일각','꽃다발','귤한박스','슈퍼고라니','오늘의PS']};
-const aprilAvatar=(p,a)=>p.no===APRIL_EGG.no&&APRIL_EGG.authors.includes(a)?APRIL_EGG.src:'';
+// 만우절 낚시글 전용: 이 글 댓글에서만 글쓴이(i1li1il1)를 뺀 모든 댓글 작성자 아바타를 남극 프사로 강제 표시(테두리는 원래 있던 사람만 유지)
+const APRIL_EGG={no:214,src:'img/players/namgeuk.webp'};
+const aprilAvatar=(p,a)=>p.no===APRIL_EGG.no&&a!==p.author?APRIL_EGG.src:'';
 const threadHtml=p=>{
   const base=p.comments||[];
   if(!base.length)return '<p class="em">첫 댓글을 기다리는 글이에요.</p>';

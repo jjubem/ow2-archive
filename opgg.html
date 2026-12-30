@@ -24,6 +24,30 @@
     --up: #1d7a4f; --down: #c23048; --mc: #5383e8;
     --num: "Barlow Condensed", "Pretendard Variable", Pretendard, sans-serif;
   }
+  /* ── 다크·일반 모드 색 이름표 — 이름의 숫자는 이 페이지의 원래 색(bg 배경, tx 글자, ln 선). 모드 값은 아래에서만 고친다 ── */
+:root {
+  --ln-c5cfdb: #c5cfdb; --bg-e9eef5: #e9eef5; --bg-eef2f7: #eef2f7; --tx-3e5062: #3e5062; --bg-e9edf3: #e9edf3;
+  --tx-7f4c00: #7f4c00; --bg-fff4dd: #fff4dd; --ln-d3e0f8: #d3e0f8; --ln-f5cdd4: #f5cdd4; --ln-b5cbf5: #b5cbf5;
+  --bg-e2e8f0: #e2e8f0; --bg-f4f7fb: #f4f7fb; --bg-dfe6ef: #dfe6ef; --ln-d3dbe5: #d3dbe5; --tx-33475a: #33475a;
+  --ln-c6d8f8: #c6d8f8; --ln-f3c9d1: #f3c9d1; --ln-edf1f5: #edf1f5; --bg-fafbfc: #fafbfc; --bg-ffffff: #ffffff;
+  --tx-83-131-232-08: rgba(83,131,232,0.08); --tx-83-131-232-14: rgba(83,131,232,0.14); --ln-c9d8f8: #c9d8f8; --bg-edf1f5: #edf1f5; --bg-eef1f5: #eef1f5;
+  --ln-9aa5b1: #9aa5b1;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10151c; --surface: #18202b; --surface-2: #1f2833; --border: #2d3846;
+  --text: #e6ebf1; --muted: #a5b2c1; --muted-soft: #8f9eae;
+  --accent: #5c8cf0; --accent-strong: #3b6fd6; --win: #5383e8; --win-bg: #1b2a46; --win-deep: #a3c1fa;
+  --loss: #e84057; --loss-bg: #38202a; --loss-deep: #f8a0ae; --up: #62cc97; --down: #f58fa0;
+  --ln-c5cfdb: #404e63; --bg-e9eef5: #273240; --bg-eef2f7: #252f3d; --tx-3e5062: #bdc9d5; --bg-e9edf3: #283341;
+  --tx-7f4c00: #f0ac47; --bg-fff4dd: #382e19; --ln-d3e0f8: #324c7b; --ln-f5cdd4: #7b323f; --ln-b5cbf5: #324b7b;
+  --bg-e2e8f0: #2b3747; --bg-f4f7fb: #222b37; --bg-dfe6ef: #2d3849; --ln-d3dbe5: #3b495c; --tx-33475a: #cbd7e2;
+  --ln-c6d8f8: #324d7b; --ln-f3c9d1: #7b3240; --ln-edf1f5: #344051; --bg-fafbfc: #202834; --bg-ffffff: #18202b;
+  --tx-83-131-232-08: rgba(107,148,235,.08); --tx-83-131-232-14: rgba(107,148,235,.14); --ln-c9d8f8: #324a7b; --bg-edf1f5: #26303e; --bg-eef1f5: #26303e;
+  --ln-9aa5b1: #4f617a;
+}
+  .themebtn { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; background: var(--surface); border: 1px solid var(--ln-c5cfdb); font-size: 16px; line-height: 1; }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
   body {
@@ -40,12 +64,12 @@
   .topbar-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
   .logo-badge { flex: 0 0 auto; background: var(--accent-strong); color: #ffffff; font-family: var(--num); font-weight: 800; font-size: 17px; letter-spacing: 0.3px; padding: 5px 10px; border-radius: 7px; text-decoration: none; }
   .search { flex: 0 1 300px; min-width: 0; position: relative; display: flex; }
-  .search input { flex: 1; min-width: 0; height: 40px; border-radius: 10px 0 0 10px; border: 1px solid #c5cfdb; border-right: 0; background: var(--surface); color: var(--text); font: 600 16px/1 'Pretendard Variable', Pretendard, sans-serif; padding: 0 12px; }
+  .search input { flex: 1; min-width: 0; height: 40px; border-radius: 10px 0 0 10px; border: 1px solid var(--ln-c5cfdb); border-right: 0; background: var(--surface); color: var(--text); font: 600 16px/1 'Pretendard Variable', Pretendard, sans-serif; padding: 0 12px; }
   .search input::placeholder { color: var(--muted); font-weight: 500; font-size: 14px; }
   .search input:focus { outline: none; border-color: var(--accent); }
   .search > button { flex: 0 0 auto; height: 40px; padding: 0 15px; border-radius: 0 10px 10px 0; background: var(--accent-strong); color: #ffffff; font-size: 13.5px; font-weight: 800; }
-  .mercenbtn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 40px; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid #c5cfdb; font-size: 12.5px; font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: -0.2px; }
-  .mercenbtn:hover { color: var(--text); border-color: #c5cfdb; }
+  .mercenbtn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 40px; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--ln-c5cfdb); font-size: 12.5px; font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: -0.2px; }
+  .mercenbtn:hover { color: var(--text); border-color: var(--ln-c5cfdb); }
   .mercenbtn[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
 details.aff{position:relative;flex:none}
 details.aff summary{list-style:none;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
@@ -56,7 +80,7 @@ details.aff nav{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-wi
 details.aff nav a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px;border-radius:7px;color:var(--text);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 details.aff nav a:hover{background:var(--win-bg)}
 details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
-  .aff summary { display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid #c5cfdb; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .aff summary { display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--ln-c5cfdb); font-size: 12.5px; font-weight: 800; color: var(--muted); }
   .aff summary:hover { color: var(--text); }
   .mercenbtn .rr-short { display: none; }
   @media (max-width: 600px) {
@@ -73,7 +97,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
     .mercenbtn { padding: 0 9px; }
     .mercenbtn .rr-short { display: none; }
   }
-  .sugg { position: absolute; left: 0; right: 0; min-width: 250px; top: 45px; background: var(--surface); border: 1px solid #c5cfdb; border-radius: 10px; overflow: hidden; box-shadow: 0 12px 26px rgba(32,45,55,0.16); z-index: 5; }
+  .sugg { position: absolute; left: 0; right: 0; min-width: 250px; top: 45px; background: var(--surface); border: 1px solid var(--ln-c5cfdb); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 26px rgba(32,45,55,0.16); z-index: 5; }
   .sugg button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px; text-align: left; font-size: 14px; font-weight: 700; }
   .sugg button:active, .sugg button:hover { background: var(--win-bg); }
   .sugg .face { width: 32px; border-radius: 8px; border-width: 1px; font-size: 11px; }
@@ -86,15 +110,15 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .wrap { max-width: 1000px; margin: 0 auto; padding: 10px 12px 0; }
 
   /* 멤버 얼굴 */
-  .face { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #e9eef5; border: 2px solid var(--mc); }
+  .face { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg-e9eef5); border: 2px solid var(--mc); }
   .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .face.chip { display: grid; place-items: center; background: #eef2f7; color: #3e5062; font-weight: 900; }
+  .face.chip { display: grid; place-items: center; background: var(--bg-eef2f7); color: var(--tx-3e5062); font-weight: 900; }
   .mbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .mbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid transparent; }
   .mbar .face { width: 100%; max-width: 50px; font-size: 15px; opacity: 0.58; border-color: transparent; }
   .mbar button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 800; border-color: var(--border); box-shadow: 0 1px 3px rgba(32,45,55,0.07); }
   .mbar button[aria-pressed="true"] .face { opacity: 1; border-color: var(--mc); }
-  .seg { display: inline-flex; background: #e9edf3; border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+  .seg { display: inline-flex; background: var(--bg-e9edf3); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
   .seg button { min-height: 32px; padding: 0 12px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .seg button[aria-pressed="true"] { background: var(--surface); color: var(--win-deep); font-weight: 800; box-shadow: 0 1px 2px rgba(32,45,55,0.12); }
   .seg button:disabled { opacity: 0.45; cursor: default; }
@@ -119,8 +143,8 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .prof .axes { margin-top: 12px; }
   .p-note { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
   .sb { font-size: 11.5px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
-  .p-score .sb.few { color: #7f4c00; background: #fff4dd; border: 1px solid #e8b75d; }
-  .p-score .sb.some { color: #3e5062; background: #eef2f7; border: 1px solid #c5cfdb; }
+  .p-score .sb.few { color: var(--tx-7f4c00); background: var(--bg-fff4dd); border: 1px solid #e8b75d; }
+  .p-score .sb.some { color: var(--tx-3e5062); background: var(--bg-eef2f7); border: 1px solid var(--ln-c5cfdb); }
 
   /* 보조 탭 */
   .tabs { display: flex; border-bottom: 1px solid var(--border); margin: 8px 0 6px; }
@@ -129,12 +153,13 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
 
   /* 최근 전적 */
   .filters { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-  .filters select { flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 9px; border: 1px solid #c5cfdb; background: var(--surface); color: var(--text); font: 700 13px 'Pretendard Variable', Pretendard, sans-serif; padding: 0 8px; }
+  .filters select { flex: 1 1 0; text-overflow: ellipsis; min-width: 0; height: 38px; border-radius: 9px; border: 1px solid var(--ln-c5cfdb); background: var(--surface); color: var(--text); font: 700 13px 'Pretendard Variable', Pretendard, sans-serif; padding: 0 8px; }
+  @media (max-width: 430px) { .filters { gap: 5px; } .filters .seg button { padding: 0 9px; } .filters select { font-size: 12px; padding: 0 3px; } }
   .filters select.on { border-color: var(--accent); color: var(--win-deep); }
   .fsum { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
   .fsum b { color: var(--text); font-weight: 800; }
-  .match { background: var(--win-bg); border: 1px solid #d3e0f8; border-left: 5px solid var(--win); border-radius: 10px; overflow: hidden; }
-  .match.l { background: var(--loss-bg); border-top-color: #f5cdd4; border-right-color: #f5cdd4; border-bottom-color: #f5cdd4; border-left-color: var(--loss); }
+  .match { background: var(--win-bg); border: 1px solid var(--ln-d3e0f8); border-left: 5px solid var(--win); border-radius: 10px; overflow: hidden; }
+  .match.l { background: var(--loss-bg); border-top-color: var(--ln-f5cdd4); border-right-color: var(--ln-f5cdd4); border-bottom-color: var(--ln-f5cdd4); border-left-color: var(--loss); }
   .match + .match { margin-top: 6px; }
   .mrow { width: 100%; display: grid; grid-template-columns: 26px 46px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 9px 11px 9px 6px; text-align: left; min-height: 74px; }
   .mrow .res { text-align: center; font-size: 14px; font-weight: 900; color: var(--win-deep); }
@@ -145,8 +170,8 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .m-2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; margin-top: 1px; }
   .m-2 .num { font-size: 17px; letter-spacing: 0.2px; color: var(--text); }
   .m-2 .num i { font-style: normal; color: var(--muted); margin: 0 2px; font-weight: 600; }
-  .m-2 small { font-size: 12px; font-weight: 600; color: #3e5062; white-space: nowrap; }
-  .m-3 { display: block; font-size: 12px; font-weight: 600; color: #3e5062; margin-top: 1px; line-height: 1.4; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .m-2 small { font-size: 12px; font-weight: 600; color: var(--tx-3e5062); white-space: nowrap; }
+  .m-3 { display: block; font-size: 12px; font-weight: 600; color: var(--tx-3e5062); margin-top: 1px; line-height: 1.4; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   .m-3 .m-maw { display: inline-block; max-width: 100%; }
   .m-3 .aw { margin-left: 4px; font-size: 9.5px; padding: 1px 5px; vertical-align: 1px; }
   .m-s { text-align: center; min-width: 46px; }
@@ -155,7 +180,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .m-s .chev { display: block; margin: 5px auto 0; }
   .match.open .chev { transform: rotate(225deg) translate(-2px, -2px); }
   .empty { padding: 26px 12px; text-align: center; font-size: 13.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; line-height: 1.7; }
-  .linkbtn { display: block; width: 100%; min-height: 42px; margin-top: 12px; border-radius: 10px; background: var(--win-bg); border: 1px solid #b5cbf5; font-size: 13.5px; font-weight: 800; color: var(--win-deep); }
+  .linkbtn { display: block; width: 100%; min-height: 42px; margin-top: 12px; border-radius: 10px; background: var(--win-bg); border: 1px solid var(--ln-b5cbf5); font-size: 13.5px; font-weight: 800; color: var(--win-deep); }
   .empty .linkbtn { width: auto; padding: 0 18px; margin: 10px auto 0; }
   .morebtn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; font-weight: 800; color: var(--win-deep); box-shadow: 0 1px 3px rgba(32,45,55,0.05); }
   .morebtn:hover { background: var(--win-bg); border-color: var(--accent); }
@@ -163,9 +188,9 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .morebtn::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 
   /* 100 기준 좌우 막대 */
-  .ax { display: grid; grid-template-columns: 30px minmax(0, 1fr) 40px; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #3e5062; min-height: 21px; }
+  .ax { display: grid; grid-template-columns: 30px minmax(0, 1fr) 40px; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--tx-3e5062); min-height: 21px; }
   .ax .num { text-align: right; font-size: 15px; color: var(--text); }
-  .ax-t { position: relative; height: 7px; border-radius: 4px; background: #e2e8f0; }
+  .ax-t { position: relative; height: 7px; border-radius: 4px; background: var(--bg-e2e8f0); }
   .ax-t::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #8998a8; }
   .ax-t i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--mc) 82%, #1c2c3c); }
   .ax-t i.lo { opacity: 0.58; }
@@ -173,7 +198,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   /* 영웅·역할 */
   .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .role { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
-  .role b { font-size: 12.5px; font-weight: 800; color: #3e5062; }
+  .role b { font-size: 12.5px; font-weight: 800; color: var(--tx-3e5062); }
   .role .num { font-size: 27px; line-height: 1.15; display: block; color: var(--text); }
   .role small { font-size: 11.5px; font-weight: 600; color: var(--muted); }
   .role.none .num { color: var(--muted); }
@@ -189,17 +214,17 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .row > .num { font-size: 22px; }
   .chev { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); }
   .item.open .chev { transform: rotate(225deg) translate(-2px, -2px); }
-  .hface { width: 42px; height: 42px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 26%, #f4f7fb, #dfe6ef 78%); border: 1px solid #d3dbe5; font-size: 15px; font-weight: 800; color: #3e5062; }
+  .hface { width: 42px; height: 42px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 26%, var(--bg-f4f7fb), var(--bg-dfe6ef) 78%); border: 1px solid var(--ln-d3dbe5); font-size: 15px; font-weight: 800; color: var(--tx-3e5062); }
   .hface img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
   .hface img + span { display: none; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; color: #7f4c00; background: #fff4dd; border: 1px solid #e8b75d; border-radius: 5px; padding: 0 5px; margin-left: 6px; line-height: 1.5; vertical-align: 1px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--tx-7f4c00); background: var(--bg-fff4dd); border: 1px solid #e8b75d; border-radius: 5px; padding: 0 5px; margin-left: 6px; line-height: 1.5; vertical-align: 1px; }
   .fold { padding: 12px; background: var(--surface); border-top: 1px solid var(--border); }
   .fold .axes { max-width: 420px; }
   .cmp { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
   .cmp th { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: right; padding: 4px 0; }
   .cmp td { text-align: right; padding: 5px 0; border-top: 1px solid var(--border); font-size: 16px; color: var(--text); }
   .cmp th:first-child { text-align: left; }
-  .cmp tbody th { font-size: 12.5px; font-weight: 700; color: #33475a; border-top: 1px solid var(--border); }
+  .cmp tbody th { font-size: 12.5px; font-weight: 700; color: var(--tx-33475a); border-top: 1px solid var(--border); }
   .cmp tbody th small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 4px; }
   .cmp tr.off td { color: var(--muted); }
   .cmp .good { color: var(--up); } .cmp .bad { color: var(--down); }
@@ -208,8 +233,8 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   /* ── 10명 점수판 (우리 팀 5명 vs 상대 팀 5명) ── */
   .sb-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .sb-team { min-width: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
-  .sb-team.ally { border-color: #c6d8f8; }
-  .sb-team.enemy { border-color: #f3c9d1; }
+  .sb-team.ally { border-color: var(--ln-c6d8f8); }
+  .sb-team.enemy { border-color: var(--ln-f3c9d1); }
   .sb-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; font-size: 12.5px; border-bottom: 1px solid var(--border); }
   .sb-team.ally .sb-head { background: var(--win-bg); color: var(--win-deep); }
   .sb-team.enemy .sb-head { background: var(--loss-bg); color: var(--loss-deep); }
@@ -221,10 +246,10 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .sb-cols span:nth-child(1) { text-align: center; }
   .sb-cols span:nth-child(2) { text-align: left; }
   .sb-row { padding: 6px 7px; position: relative; font-size: 12px; color: var(--text); }
-  .sb-row + .sb-row { border-top: 1px solid #edf1f5; }
+  .sb-row + .sb-row { border-top: 1px solid var(--ln-edf1f5); }
   .sb-row.me { background: var(--win-bg); box-shadow: inset 3px 0 0 var(--accent); }
   .sb-row.guest .sb-nm b { color: var(--muted); font-weight: 700; }
-  .sb-row.ex { background: #fafbfc; color: var(--muted); }
+  .sb-row.ex { background: var(--bg-fafbfc); color: var(--muted); }
   .sb-row.ex .sb-nm b, .sb-row.ex .sb-nm small, .sb-row.ex .num { color: var(--muted); }
   .sb-hf .hface { width: 30px; height: 30px; border-radius: 7px; font-size: 12px; }
   .sb-nm { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
@@ -239,9 +264,9 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .sb-sc { font-size: 15px; color: var(--text); }
   .sb-sc .num { font-size: 15px; }
   .sb-row.me .sb-sc .num { color: var(--win-deep); }
-  .sb-x { display: inline-block; font-size: 10px; font-weight: 800; color: var(--loss-deep); background: var(--loss-bg); border: 1px solid #f3c9d1; border-radius: 5px; padding: 1px 4px; white-space: nowrap; }
-  .sb-tag { flex: 0 0 auto; font-style: normal; font-size: 9px; font-weight: 800; color: #3e5062; background: #eef2f7; border: 1px solid #d3dbe5; border-radius: 4px; padding: 0 3px; white-space: nowrap; }
-  .sb-rem { flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1.5; border-radius: 999px; padding: 0 5px; background: #ffffff; border: 1px solid var(--accent); color: var(--win-deep); white-space: nowrap; }
+  .sb-x { display: inline-block; font-size: 10px; font-weight: 800; color: var(--loss-deep); background: var(--loss-bg); border: 1px solid var(--ln-f3c9d1); border-radius: 5px; padding: 1px 4px; white-space: nowrap; }
+  .sb-tag { flex: 0 0 auto; font-style: normal; font-size: 9px; font-weight: 800; color: var(--tx-3e5062); background: var(--bg-eef2f7); border: 1px solid var(--ln-d3dbe5); border-radius: 4px; padding: 0 3px; white-space: nowrap; }
+  .sb-rem { flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1.5; border-radius: 999px; padding: 0 5px; background: var(--bg-ffffff); border: 1px solid var(--accent); color: var(--win-deep); white-space: nowrap; }
   /* 2판 이상 만난 사람: 이름 칸 전체가 버튼 (작은 N판 배지만 누르게 하지 않음) */
   .sb-nm.can { position: relative; align-self: stretch; justify-content: center; }
   .sb-go { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 2px; min-width: 0; max-width: 100%; font: inherit; color: inherit; text-align: left; }
@@ -252,7 +277,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .aw { display: inline-block; flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1.55; border-radius: 4px; padding: 0 4px; letter-spacing: 0.1px; white-space: nowrap; }
   .aw.mvp { background: linear-gradient(135deg, #f7c62b, #df9b00); color: #3a2600; }
   .aw.ace { background: linear-gradient(135deg, #8b5cf6, #6d3fd6); color: #ffffff; }
-  .aw.ace-pending { background: #eef2f7; border: 1px solid #c5cfdb; color: #3e5062; }
+  .aw.ace-pending { background: var(--bg-eef2f7); border: 1px solid var(--ln-c5cfdb); color: var(--tx-3e5062); }
   .sb-foot { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 7px; }
   .my-detail { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
   .md-h { font-size: 12.5px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
@@ -290,7 +315,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .vs-card { margin-bottom: 10px; }
   .vs-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
   .vs-side { text-align: center; min-width: 0; }
-  .vs-side b { display: block; font-size: 12.5px; font-weight: 800; color: #3e5062; }
+  .vs-side b { display: block; font-size: 12.5px; font-weight: 800; color: var(--tx-3e5062); }
   .vs-side .num { display: block; font-size: 42px; line-height: 1.05; }
   .vs-side.lo .num { color: var(--loss-deep); }
   .vs-side.hi .num { color: var(--win-deep); }
@@ -312,24 +337,24 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .style-card .ps3-radar { max-width: 330px; margin-top: 4px; }
   .style-card .ps3-sum { font-size: 12px; }
   .ps3-ax { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-  .ps3-ax:hover .ps3-hit { fill: rgba(83,131,232,0.08); }
-  .ps3-ax[aria-expanded="true"] .ps3-hit { fill: rgba(83,131,232,0.14); }
+  .ps3-ax:hover .ps3-hit { fill: var(--tx-83-131-232-08); }
+  .ps3-ax[aria-expanded="true"] .ps3-hit { fill: var(--tx-83-131-232-14); }
   .ps3-ax:focus-visible .ps3-hit { stroke: var(--accent); stroke-width: 1.5; }
-  .ax-help { position: relative; margin: 4px 0 8px; padding: 9px 40px 10px 11px; border: 1px solid #c9d8f8; border-radius: 10px; background: var(--win-bg); font-size: 13px; line-height: 1.6; color: #33475a; word-break: keep-all; }
+  .ax-help { position: relative; margin: 4px 0 8px; padding: 9px 40px 10px 11px; border: 1px solid var(--ln-c9d8f8); border-radius: 10px; background: var(--win-bg); font-size: 13px; line-height: 1.6; color: var(--tx-33475a); word-break: keep-all; }
   .ax-help b { color: var(--text); }
   .ax-help p + p { margin-top: 3px; }
   .ax-help button { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; background: none; font-size: 15px; color: var(--muted); cursor: pointer; }
   .style-card .ps3-sub-title, .style-card .ps3-sub-meta, .style-card .ps3-legend, .style-card .ps3-rep { font-size: 11.5px; }
   .help { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
-  .help b { color: #33475a; font-weight: 700; }
+  .help b { color: var(--tx-33475a); font-weight: 700; }
   .err { padding: 24px 0; color: var(--muted); font-size: 14px; }
 
   /* ── OW2.PS 3안 순수 모양(공격·돌격 4각 · 지원 5각) + 세부역할군 비중 (ps_shape3_v1.js) ── */
   .ps3-mdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 2px rgba(255,255,255,0.92); flex-shrink: 0; }
-  .ps3-rep { display: inline-block; font-size: 10px; font-weight: 800; color: #33475a; background: #eef2f7; border: 1px solid #c5cfdb; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .ps3-rep { display: inline-block; font-size: 10px; font-weight: 800; color: var(--tx-33475a); background: var(--bg-eef2f7); border: 1px solid var(--ln-c5cfdb); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
   .ps3-rep i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
   .ps3-radar { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
-  .ps3-sum { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: center; font-size: 10.5px; font-weight: 700; color: #3e5062; margin: 3px 0 2px; line-height: 1.4; }
+  .ps3-sum { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: center; font-size: 10.5px; font-weight: 700; color: var(--tx-3e5062); margin: 3px 0 2px; line-height: 1.4; }
   .ps3-sum b { font-weight: 800; color: var(--text); }
   .ps3-sum .ps3-hi b { color: var(--up); }
   .ps3-sum .ps3-lo b { color: var(--down); }
@@ -337,9 +362,9 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .ps3-sub-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
   .ps3-sub-title { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.1px; }
   .ps3-sub-meta { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: auto; white-space: nowrap; }
-  .ps3-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #e2e8f0; gap: 2px; }
+  .ps3-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--bg-e2e8f0); gap: 2px; }
   .ps3-bar i { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
-  .ps3-legend { display: flex; flex-wrap: wrap; gap: 3px 9px; margin-top: 5px; font-size: 10px; font-weight: 700; color: #3e5062; }
+  .ps3-legend { display: flex; flex-wrap: wrap; gap: 3px 9px; margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--tx-3e5062); }
   .ps3-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .ps3-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
   .ps3-legend b { font-weight: 800; color: var(--text); }
@@ -459,7 +484,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .ph { display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.5; border-radius: 4px; padding: 0 4px; white-space: nowrap; vertical-align: 1px; }
   .ph.atk { color: #ffffff; background: #d96a1c; }
   .ph.def { color: #ffffff; background: #0e8a7d; }
-  .ph.mode { color: var(--muted); background: #edf1f5; border: 1px solid var(--border); }
+  .ph.mode { color: var(--muted); background: var(--bg-edf1f5); border: 1px solid var(--border); }
   /* ── MVP/ACE 배지 · 프로필 상단 횟수 ── */
   .p-aw { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
   .p-aw .p-aw-scope { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
@@ -483,11 +508,11 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .rm-btns button { flex: 1 1 0; min-height: 42px; border-radius: 10px; font-size: 13.5px; font-weight: 800; }
   .rm-ok { background: var(--accent-strong); color: #ffffff; }
   .rm-no { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
-  .rm-sum { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13px; font-weight: 600; color: #3e5062; }
+  .rm-sum { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13px; font-weight: 600; color: var(--tx-3e5062); }
   .rm-sum b { color: var(--text); font-weight: 800; }
   .rm-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
   .rm-card { display: grid; grid-template-columns: auto 34px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); border-left: 4px solid var(--win); background: var(--win-bg); }
-  .rm-card.l { border-left-color: var(--loss); background: var(--loss-bg); border-top-color: #f5cdd4; border-right-color: #f5cdd4; border-bottom-color: #f5cdd4; }
+  .rm-card.l { border-left-color: var(--loss); background: var(--loss-bg); border-top-color: var(--ln-f5cdd4); border-right-color: var(--ln-f5cdd4); border-bottom-color: var(--ln-f5cdd4); }
   .rm-card .hface { width: 34px; height: 34px; border-radius: 8px; font-size: 12px; }
   .rm-side { display: inline-block; flex: 0 0 auto; font-size: 10px; font-weight: 900; border-radius: 5px; padding: 1px 5px; line-height: 1.5; white-space: nowrap; }
   .rm-side.al { background: var(--win); color: #ffffff; }
@@ -517,14 +542,14 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .sr-r .num { text-align: right; font-size: 16px; }
   .sr-r small { text-align: right; font-size: 11px; font-weight: 600; white-space: nowrap; }
   .sr-r.on, .sr-r.on .num { color: var(--text); }
-  .sr-t { position: relative; height: 11px; border-radius: 4px; background: #eef1f5; }
+  .sr-t { position: relative; height: 11px; border-radius: 4px; background: var(--bg-eef1f5); }
   .sr-t::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #33475a; }
-  .sr-t i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--surface); border: 1.5px solid #9aa5b1; }
+  .sr-t i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--surface); border: 1.5px solid var(--ln-9aa5b1); }
   .sr-r.on .sr-t i { background: var(--mc); border-color: color-mix(in srgb, var(--mc) 70%, #1c2c3c); }
   .sr-pick { display: grid; gap: 5px; margin-bottom: 10px; }
   .sr-pick div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .sr-pick span { width: 30px; font-size: 12px; font-weight: 700; color: var(--muted); }
-  .sr-pick button { min-height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid #c5cfdb; background: var(--surface); font-size: 12.5px; font-weight: 700; color: #3e5062; }
+  .sr-pick button { min-height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--ln-c5cfdb); background: var(--surface); font-size: 12.5px; font-weight: 700; color: var(--tx-3e5062); }
   .sr-pick button[aria-pressed="true"] { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
 </style>
 </head>
@@ -538,6 +563,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
       <div class="sugg" id="sugg" hidden></div>
     </form>
     <button class="mercenbtn" type="button" data-rand aria-pressed="false" aria-label="랜덤·용병 전적 보기"><span aria-hidden="true">🎲</span><span class="rr-long"> 용병전적</span><span class="rr-short"> 용병</span></button>
+    <button class="themebtn" type="button" data-theme-btn aria-label="다크모드 켜고 끄기"></button>
     <details class="aff"><summary>제휴</summary><nav aria-label="제휴사이트"><a href="ps.html">주정PS<small>영웅 통계</small></a><a href="namuwiki.html">나무위키<small>팀 문서</small></a><a href="archive.html">기록보관소<small>경기 기록</small></a><a href="fancafe.html">팬카페<small>수다방</small></a><a href="roles.html">역할군 기준<small>영웅 분류</small></a></nav></details>
   </div>
 </header>
@@ -672,15 +698,15 @@ function pss3RadarSvg(mem, role, mode){
   const fOf = v => Math.max(0.02, Math.min(1, (Number(v) + lim) / (2 * lim)));
   const pts = x.shape.map((v, i) => pt(i, fOf(v)));
   g += `<polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="${x.color}" fill-opacity="0.16" stroke="${x.color}" stroke-width="2" stroke-linejoin="round"/>`;
-  pts.forEach(([px, py]) => { g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${x.color}" stroke="#ffffff" stroke-width="1.1"/>`; });
+  pts.forEach(([px, py]) => { g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="${x.color}" stroke="var(--surface)" stroke-width="1.1"/>`; });
   const lab = N === 4 ? [["middle", cx, 13, 29.5], ["start", 187, 100, 115.5], ["middle", cx, 177, 192.5], ["end", 53, 100, 115.5]]
     : [["middle", cx, 13, 29.5], ["start", 186, 80, 95.5], ["start", 165, 145, 160.5], ["end", 75, 145, 160.5], ["end", 54, 80, 95.5]];
   x.axes.forEach((a, i) => {
     const [anchor, lx, ay, vy] = lab[i], v = x.shape[i], key = role + ":" + a.col;
     const bx = anchor === "middle" ? lx - 27 : anchor === "start" ? lx - 5 : lx - 49;
     g += `<g class="ps3-ax" role="button" tabindex="0" data-ax="${esc(key)}" aria-expanded="${state.ax === key}" aria-label="${esc(a.k)} ${esc(pss3Signed(v))} 설명"><rect class="ps3-hit" x="${bx}" y="${ay - 12}" width="54" height="32" rx="6" fill="transparent"/>`;
-    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="#5c6c7b" text-decoration="underline dotted" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
-    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "#202d37" : "#5c6c7b"}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text></g>`;
+    g += `<text x="${lx}" y="${ay}" text-anchor="${anchor}" font-size="10.5" font-weight="800" fill="var(--muted)" text-decoration="underline dotted" font-family="Pretendard Variable, Pretendard, sans-serif">${esc(a.k)}</text>`;
+    g += `<text x="${lx}" y="${vy}" text-anchor="${anchor}" font-size="11.5" font-weight="800" fill="${v > 0 ? "var(--text)" : "var(--muted)"}" font-family="Barlow Condensed, Pretendard Variable, Pretendard, sans-serif">${esc(pss3Signed(v))}</text></g>`;
   });
   const txt = x.axes.map((a, i) => `${a.k} ${pss3Signed(x.shape[i])}`).join(" · ");
   const modeTxt = x.r20 ? "최근 20판" : `통산 ${x.n}판`;
@@ -805,7 +831,7 @@ const ALIAS = { "주정": ["주정뱅이"], "남극": ["눈이빨감"], "여니"
 const TABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["style", "스타일"]];
 const RTABS = [["recent", "최근 전적"], ["hero", "영웅·역할"], ["merc", "용병 전적"]];
 const PAGE = 30;   // 최근 전적 처음 표시 / 더보기 한 번에 30판
-const state = { mem: "주정", tab: "recent", res: "all", hf: "", game: null, hero: null, sort: "n", mode: "all", ax: null, win: "r", hwin: "r", limit: PAGE, srBy: "p", srBase: "team", srSub: "" };
+const state = { mem: "주정", tab: "recent", res: "all", hf: "", mf: "", game: null, hero: null, sort: "n", mode: "all", ax: null, win: "r", hwin: "r", limit: PAGE, srBy: "p", srBase: "team", srSub: "" };
 
 function faceHtml(m){
   if (m === RANDOM) return `<span class="face chip dice" aria-hidden="true">🎲</span>`;
@@ -835,9 +861,9 @@ function cmpTable(act, exp, role, dig){
 const keyOf = r => r.r + "|" + r.h;
 const memRows = () => ROWS.filter(r => r.p === (state.mem === RANDOM ? GUEST : state.mem));
 const pressed = (attr, v, cur, t) => `<button data-${attr}="${v}" aria-pressed="${v === cur}">${t}</button>`;
-function heroGroups(){
+function heroGroups(src = memRows()){
   const map = new Map();
-  memRows().forEach(r => { const k = keyOf(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
+  src.forEach(r => { const k = keyOf(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
   return [...map].map(([k, rows]) => ({ k, rows, h: rows[0].h, r: rows[0].r, a: agg(rows) })).sort((x, y) => y.a.n - x.a.n || y.a.v - x.a.v);
 }
 
@@ -865,9 +891,16 @@ function profile(){
 }
 
 /* ── 최근 전적 ── */
+// 맵·영웅 목록은 서로의 선택을 반영한다 → 고를 수 있는 건 실제로 판이 있는 것만, 판수도 그 조건의 판수
+function mapOptions(all){
+  const cnt = new Map();
+  all.filter(r => !state.hf || keyOf(r) === state.hf).forEach(r => cnt.set(r.m, (cnt.get(r.m) || 0) + 1));
+  return [...cnt].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "ko"))
+    .map(([m, n]) => `<option value="${esc(m)}"${m === state.mf ? " selected" : ""}>${esc(m)} (${n}판)</option>`).join("");
+}
 function recentView(){
   const all = memRows();
-  const rows = all.filter(r => (state.res === "all" || r.w === (state.res === "w" ? 1 : 0)) && (!state.hf || keyOf(r) === state.hf))
+  const rows = all.filter(r => (state.res === "all" || r.w === (state.res === "w" ? 1 : 0)) && (!state.hf || keyOf(r) === state.hf) && (!state.mf || r.m === state.mf))
     .sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.g - a.g);
   const a = agg(rows);
   const shown = rows.slice(0, state.limit), left = rows.length - shown.length;
@@ -881,7 +914,8 @@ function recentView(){
   });
   if (shown.length && shown.length < 3 && state.mem !== RANDOM) parts.push(`<div class="ggad-host" id="ggadHost">${adSlotHtml()}</div>`);
   return `<div class="filters"><div class="seg" role="group" aria-label="승패 필터">${pressed("res", "all", state.res, "전체")}${pressed("res", "w", state.res, "승")}${pressed("res", "l", state.res, "패")}</div>
-    <select id="hf" aria-label="영웅 선택" class="${state.hf ? "on" : ""}"><option value="">영웅 전체</option>${heroGroups().map(x => `<option value="${esc(x.k)}"${x.k === state.hf ? " selected" : ""}>${esc(heroName(x.h))} (${x.a.n}판)</option>`).join("")}</select></div>
+    <select id="mf" aria-label="맵 선택" class="${state.mf ? "on" : ""}"><option value="">맵 전체</option>${mapOptions(all)}</select>
+    <select id="hf" aria-label="영웅 선택" class="${state.hf ? "on" : ""}"><option value="">영웅 전체</option>${heroGroups(all.filter(r => !state.mf || r.m === state.mf)).map(x => `<option value="${esc(x.k)}"${x.k === state.hf ? " selected" : ""}>${esc(heroName(x.h))} (${x.a.n}판)</option>`).join("")}</select></div>
   ${rows.length ? `<div class="fsum"><span><b>${a.n}판</b> ${a.w}승 ${a.l}패 · 캐리력 <b>${f1(a.v)}</b></span><span>처치 / 도움 / 죽음</span></div>
   <div class="match-list">${parts.join("")}</div>${left > 0 ? `<button class="morebtn" data-more>더보기 (남은 ${left}판)</button>` : ""}` : `<div class="empty">이 조건에 맞는 판이 없어요.<button class="linkbtn" data-reset>필터 지우기</button></div>`}`;
 }
@@ -1263,7 +1297,7 @@ function render(){
 function route(){
   let p = []; try { p = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) {}
   const mem = p[0] === RANDOM ? RANDOM : (MEMBERS.includes(p[0]) ? p[0] : "주정");
-  if (mem !== state.mem) Object.assign(state, { res: "all", hf: "", game: null, hero: null, limit: PAGE });
+  if (mem !== state.mem) Object.assign(state, { res: "all", hf: "", mf: "", game: null, hero: null, limit: PAGE });
   const v = viewsFor(mem);
   if (p[1] && !v[p[1]]) history.replaceState(null, "", "#" + encodeURIComponent(mem));
   state.mem = mem;
@@ -1351,12 +1385,12 @@ document.addEventListener("click", ev => {
   else if (d.res) { state.res = d.res; state.game = null; state.limit = PAGE; redraw("res", d.res); }
   else if (d.game) { state.game = state.game === d.game ? null : d.game; redraw("game", d.game, true); }
   else if ("more" in d) showMore();
-  else if ("reset" in d) { state.res = "all"; state.hf = ""; state.limit = PAGE; renderTab(); }
+  else if ("reset" in d) { state.res = "all"; state.hf = ""; state.mf = ""; state.limit = PAGE; renderTab(); }
   else if (d.win) { state.win = d.win; render(); const w = $(`[data-win="${d.win}"]`); if (w) w.focus({ preventScroll: true }); }
   else if (d.hwin) { state.hwin = d.hwin; redraw("hwin", d.hwin); }
   else if (d.sort) { state.sort = d.sort; redraw("sort", d.sort); }
   else if (d.hero) { state.hero = state.hero === d.hero ? null : d.hero; redraw("hero", d.hero, true); }
-  else if (d.only) { state.hf = d.only; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
+  else if (d.only) { state.hf = d.only; state.mf = ""; state.res = "all"; state.game = null; state.limit = PAGE; go(state.mem, "recent"); scrollTo(0, $(".tabs").getBoundingClientRect().top + scrollY - 66); }
   else if (d.axClose) toggleAx(d.axClose);
   else if (d.srBy) { state.srBy = d.srBy; redraw("srBy", d.srBy); }
   else if (d.srBase) { state.srBase = d.srBase; redraw("srBase", d.srBase); }
@@ -1366,7 +1400,7 @@ document.addEventListener("click", ev => {
   else if ("rmOk" in d) showRematch(rmNick);
   else if ("rmClose" in d) closeRematch();
 });
-document.addEventListener("change", e => { if (e.target.id === "hf") { state.hf = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#hf").focus({ preventScroll: true }); } });
+document.addEventListener("change", e => { const id = e.target.id; if (id === "hf" || id === "mf") { state[id] = e.target.value; state.game = null; state.limit = PAGE; renderTab(); $("#" + id).focus({ preventScroll: true }); } });
 addEventListener("popstate", route);
 addEventListener("hashchange", route);
 // 다른 화면에서 관리자 모드를 열거나 닫고 돌아오면 역할군 탭도 맞춰 바꿈

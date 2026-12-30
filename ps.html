@@ -249,9 +249,9 @@
     from { transform: translateY(-2px); opacity: 0.75; }
     to { transform: translateY(2px); opacity: 1; }
   }
-  /* ── 4페이지 공통 내비 (허브 · OW2.PS · 기록보관소 · 나무위키) ── */
+  /* ── 5페이지 공통 내비 (주정PS · 주정GG · 기록보관소 · 나무위키 · 팬카페) ── */
   .sitenav {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
     margin: 0 0 10px;
   }
   .sitenav a {
@@ -884,11 +884,12 @@
 </header>
 
 <div class="wrap">
-  <nav class="sitenav" aria-label="주정뱅이팀 페이지 4종">
+  <nav class="sitenav" aria-label="주정뱅이팀 페이지 5종">
     <a href="ps.html" class="cur" aria-current="page">주정PS</a>
     <a href="opgg.html">주정GG</a>
     <a href="archive.html">기록보관소</a>
     <a href="namuwiki.html">나무위키</a>
+    <a href="fancafe.html">팬카페</a>
   </nav>
   <div class="mode-tabs" id="modeTabs">
     <button class="mode-tab active" data-m="hero" onclick="setViewTab('hero')">🦸 영웅별 티어</button>

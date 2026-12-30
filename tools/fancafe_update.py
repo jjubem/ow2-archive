@@ -92,7 +92,11 @@ def parse(path, D):
         try:
             if not l: continue
             if l[0] == '%': src.append((cur['title'] if cur else '', l[1:].strip()))
-            elif l.startswith('!회원|'): _, a, d = l.split('|'); mem.append(dict(nick=a, join=d, fav=next((m for m in BOARDS[1:] if m in a), ''), grade='새싹멤버'))
+            elif l.startswith('!회원|'):
+                _, a, d, *x = l.split('|'); mem.append(dict(nick=a, join=d, fav=next((m for m in BOARDS[1:] if m in a), ''), grade='새싹멤버' if d >= '2026-11-01' else '일반멤버'))
+                if x: mem[-1]['bio'] = x[0]
+                if x[1:]: mem[-1]['tags'] = x[1].split()
+                if x[2:]: mem[-1]['avatar'] = x[2]
             elif l.startswith('!이슈|'): _, a, t = l.split('|'); iss.append((a, t))
             elif l.startswith('!하이라이트|'): _, a, b, t = l.split('|'); hl.append((a, b, t))
             elif l.startswith('##'): cur = byno[int(l[2:])]; body = False; adds.append(cur) if cur not in adds else 0

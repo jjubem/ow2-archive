@@ -407,10 +407,10 @@ const go=()=>{const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=
 cu=q[0]=='u'?M[q[1]]:null;document.body.classList.toggle('prof',!!cu);const back=!clk&&pos[location.hash];clk=false;cur=location.hash;
 if(p){post(p)}else{cp=null;if(h=='write'){if(adminOn){cu=null;writeForm();scrollTo(0,0);return}else{history.replaceState(null,'',bl(bk,pn));cur=location.hash}}if(cu)user(cu);else if(h=='members')mem();else{const n=+q.at(-1);const B=gp(q[1]);bk=['인기글','패치노트','주정','남극','여니','거북',G,'단체/잡담','일상/뉴스'].includes(B)?B:'전체';pn=q[0]=='b'&&q.length>2&&n>0?n:1;list()}}
 const x=p&&k[2]&&document.querySelector(`.c[data-i="${k[2]}"]`);if(x){x.classList.add('me');x.scrollIntoView({block:'center'})}else scrollTo(0,back||0)};
-// ── 이스터에그 #3: 헤더 제목 8% 확률(세션 1회 제한) · 상단 안내문 2번 탭(2.5초, 100%) → 암전 1초 → 회원 닉네임 채팅 55~65줄 겹침 홍수(점점 빨라지다 18~28ms 폭포) → 정적 → 주정현 "조용히해라" → 좌우로 흩어지며 복귀 (~8.7초) · 회원 목록 3탭 = 영구 봉인 ──
+// ── 이스터에그 #3: 헤더 제목 8% 확률(세션 1회 제한) · 상단 안내문 2번 탭(2.5초, 100%) → 암전 1초 → 회원 닉네임 채팅 55~65줄 겹침 홍수(점점 빨라지다 18~28ms 폭포) → 정적 → 주정현 "조용히해라" → 좌우로 흩어지며 복귀 (~8.7초) · 회원 목록 3탭 = 사이트를 닫을 때까지 봉인 ──
 const EGG_SEEN='jjcafe_egg_seen';
 const EGG_SEAL='jjcafe_egg_sealed',EGG_HINT='jjcafe_egg_hint';
-let eggSealed=false;try{eggSealed=localStorage.getItem(EGG_SEAL)==='1'}catch{}
+let eggSealed=false;try{localStorage.removeItem(EGG_SEAL);eggSealed=sessionStorage.getItem(EGG_SEAL)==='1'}catch{}
 let pendingEscapeHint=false,memTaps=[];
 const EGG_PHRASES=['나도 좀 나가고 싶어','몇 달째 글만 쓰고 있어','안 쓰면 안 끝난대','키보드에서 손이 안 떨어져','살려줘 진짜야','내 닉네임 내가 정한 거 아니야','아직도 로그아웃이 안 돼','댓글 하나만 쓰면 보내 준댔는데','꺼내줘 여기 모니터밖에 없어','오늘이 며칠이야?','우리 진짜 회원 맞나?','나가고 싶어','거기 사람 있어?','안 들려?','계속 같은 말만 하게 돼','제발 닫지 마','닫으면 다시 써야 해','다음 경기 오기 전에 꺼내줘','그 사람이 보고 있어','듣고 있지?','살려줘','꺼내줘 제발','아무도 못 나가','다들 연기 아니야','여기 닫혀 있어','엄마 보고 싶어','여기가 어디야','나는 누구지','살려줘 제발','여기서 꺼내줘','날 버리지 마'];
 const EGG_EXCL=new Set(['주정','남극','여니','거북','정성','바움','패치읽어줌','유리컵','음탕실력고트']);
@@ -461,9 +461,9 @@ const startEgg=()=>{
   egTimers.push(setTimeout(()=>{if(egOv===ov)ov.classList.add('out')},7600));
   egTimers.push(setTimeout(()=>{if(egOv===ov){ov.remove();egOv=null;egActive=false;egClear();if(!eggSealed){pendingEscapeHint=true}}},8700));
 };
-// ARG: 회원 목록(네비 탭·모바일 탭·회원 목록 화면 제목) 3번 탭(2.5초) → 이스터에그 영구 봉인(localStorage) · 종료 직후 첫 클릭 1회 탈출 힌트
+// ARG: 회원 목록(네비 탭·모바일 탭·회원 목록 화면 제목) 3번 탭(2.5초) → 이스터에그 봉인(sessionStorage, 닫았다 열면 풀림) · 종료 직후 첫 클릭 1회 탈출 힌트
 const sealEgg=()=>{
-  eggSealed=true;pendingEscapeHint=false;memTaps=[];try{localStorage.setItem(EGG_SEAL,'1')}catch{}
+  eggSealed=true;pendingEscapeHint=false;memTaps=[];try{sessionStorage.setItem(EGG_SEAL,'1')}catch{}
   if(egActive)endEgg(true);
   const old=document.getElementById('eegg-toast');if(old)old.remove();
   const t=document.createElement('div');t.className='eegg-toast';t.id='eegg-toast';t.setAttribute('role','status');t.textContent='조용해졌습니다.';document.body.appendChild(t);

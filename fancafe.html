@@ -185,6 +185,10 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 .pds:empty{display:none}
 .wtoast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:75;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:10px;background:#1f4d2c;color:#fff;border-radius:12px;padding:10px 12px 10px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .wtoast button{border:0;background:rgba(255,255,255,.22);color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:6px 10px;flex:none}
+.copen{display:flex;justify-content:flex-end;margin:14px 0 6px}
+.cbtn{border-radius:999px;padding:9px 18px}
+.cf .cfbt{display:flex;gap:6px;align-items:center}
+.cf .cfbt .b{padding:8px 14px}
 </style></head><body>
 <div class="top">가상 팬카페 · 회원과 글은 창작, 방문자 댓글·AI 답글 포함</div>
 <div class="w"><div class="ban"><div><h1><a href="#list">주정뱅이팀 팬카페</a></h1><p>구독자보다 회원이 많은 카페</p></div><div class="f" id="f"></div><div class="au" id="au"></div></div>
@@ -340,7 +344,13 @@ const threadHtml=p=>{
     return `<div class="c${c.reply?' re':''}${c.author==='-'?' d':''}" data-i="${e(String(c.id))}">${c.author==='-'?'':av(c.author)}<div><span class="id">${e(String(c.id))}</span>${c.author==='-'?'':`<b>${nk(c.author)}${vb(c.author)}</b>${c.author===p.author?'<span class="wrt">작성자</span>':''}`}${xhtml}<time>${dt(c.time,1)}</time><div class="ca">${editing?'':rb+ed}${dl}</div></div></div>`;
   }).join('');
 };
-const cformHtml=p=>COMMENT_ENABLED?(sess?`<form class="cf" id="cf" data-p="${p.no}"><label class="cfl" for="cfn">닉네임 고르기 <span class="gr">(기본 ${e(myNick)} · 우리 멤버 6인 ✓ → 활동량 순 네임드 → 나머지 회원)</span></label><select class="cfn" id="cfn" name="nick">${nickOpts(myNick)}</select><p class="chtip">💡 1줄 정도로 짧게 쓰면 더 자연스럽게 반응해요</p><textarea class="cft" id="cft" maxlength="300" placeholder="1줄 정도로 짧게 입력해 주세요 (최대 300자)" aria-label="댓글 내용"></textarea><div class="cfb"><span class="cfh">내 닉네임: <b class="cnn">${e(myNick)}</b> · 남은 글자 <span class="cct">300</span></span><button class="b v" type="submit">등록</button></div><p class="cnote">무료 AI 답글 입력 내용은 제품 개선에 쓰일 수 있어 개인정보는 적지 마세요.</p></form>`:`<div class="cf jg"><p class="jgt">로그인하면 댓글·글을 쓸 수 있어요</p><button type="button" class="b v jlb" data-lg="1">로그인</button></div>`)+'<div class="ain" id="ain" role="status" hidden></div>':'<div class="ain" id="ain" role="status" hidden></div>';
+// v6: 로그인 상태여도 댓글 입력 폼은 '댓글 쓰기'를 누를 때만 펼친다
+const cformHtml=p=>{
+  if(!COMMENT_ENABLED)return '<div class="ain" id="ain" role="status" hidden></div>';
+  if(!sess)return `<div class="cf jg"><p class="jgt">로그인하면 댓글·글을 쓸 수 있어요</p><button type="button" class="b v jlb" data-lg="1">로그인</button></div><div class="ain" id="ain" role="status" hidden></div>`;
+  if(cfOpen!==p.no)return `<div class="copen"><button type="button" class="b v cbtn" id="cfo" data-p="${p.no}">댓글 쓰기</button></div><div class="ain" id="ain" role="status" hidden></div>`;
+  return `<form class="cf" id="cf" data-p="${p.no}"><label class="cfl" for="cfn">닉네임 고르기 <span class="gr">(기본 ${e(myNick)} · 우리 멤버 6인 ✓ → 활동량 순 네임드 → 나머지 회원)</span></label><select class="cfn" id="cfn" name="nick">${nickOpts(myNick)}</select><p class="chtip">💡 1줄 정도로 짧게 쓰면 더 자연스럽게 반응해요</p><textarea class="cft" id="cft" maxlength="300" placeholder="1줄 정도로 짧게 입력해 주세요 (최대 300자)" aria-label="댓글 내용"></textarea><div class="cfb"><span class="cfh">내 닉네임: <b class="cnn">${e(myNick)}</b> · 남은 글자 <span class="cct">300</span></span><span class="cfbt"><button type="button" class="b cfc" id="cfc">취소</button><button class="b v" type="submit">등록</button></span></div><p class="cnote">무료 AI 답글 입력 내용은 제품 개선에 쓰일 수 있어 개인정보는 적지 마세요.</p></form><div class="ain" id="ain" role="status" hidden></div>`;
+};
 const closeReply=()=>{document.querySelectorAll('.crf').forEach(x=>x.remove());replyTo=null};
 const openReply=id=>{
   if(!sess){openLogin('로그인하면 답글을 쓸 수 있어요');return}
@@ -454,6 +464,7 @@ const addComment=async f=>{
         UC.push(loc);jset(CK,UC);
         ta.value='';const ct=f.querySelector('.cct');if(ct)ct.textContent='300';
         if(res.json.aiScheduled===true)PEND.add(String(saved.id));
+        cfOpen=null;
         post(p);notifyAI('');scrollToC(saved.id);
         if(res.json.aiScheduled===true)pollAI(p.no,saved.id);
         return;
@@ -462,7 +473,7 @@ const addComment=async f=>{
     const c={id:uNextId(),post:p.no,parent:null,reply:false,author:nick,text:txt.slice(0,300),time:nowStr()};
     UC.push(c);jset(CK,UC);
     ta.value='';const ct=f.querySelector('.cct');if(ct)ct.textContent='300';
-    post(p);notifyAI(ai?'공유 댓글 저장소(D1) 미연결 · 이 기기에만 저장돼요':'AI 답글 미연결');
+    cfOpen=null;post(p);notifyAI(ai?'공유 댓글 저장소(D1) 미연결 · 이 기기에만 저장돼요':'AI 답글 미연결');
     scrollToC(c.id);
   }finally{delete f.dataset.busy;if(btn)btn.disabled=false}
 };
@@ -502,7 +513,7 @@ const addReply=async f=>{
 // ── v4: 로그인 모달 · 글쓰기 · 관리자 인라인 수정/삭제 ──
 const isAdmin=()=>!!sess&&sess.role==='admin';
 const boardOpts=sel=>[['단체/잡담','자유게시판'],['주정','주정 응원방'],['남극','남극 응원방'],['여니','여니 응원방'],['거북','거북 응원방'],['정성','정성 응원방'],['바움','바움 응원방']].map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join('');
-let postEdit=null,editC=null,afterLogin=null,delConfirm=null;
+let postEdit=null,editC=null,afterLogin=null,delConfirm=null,cfOpen=null;
 const refreshHeader=()=>{const a=$('au');if(!a)return;a.innerHTML=sess?`<span class="rb${sess.role==='admin'?' ad':''}">${sess.role==='admin'?'관리자':'멤버'}</span><button type="button" class="lg" id="lgout">로그아웃</button>`:'<button type="button" class="lg" id="lgin">로그인</button>'};
 const openLogin=(msg,cb)=>{afterLogin=typeof cb==='function'?cb:null;const m=$('lm');$('lmd').textContent=msg||'우리 멤버 6인 PIN 또는 관리자 PIN을 넣으면 로그인돼요.';$('lpe').textContent='';$('lpi').value='';if(m){m.hidden=false;setTimeout(()=>{try{$('lpi').focus()}catch{}},40)}};
 const closeLogin=()=>{const m=$('lm');if(m)m.hidden=true;$('lpi').value='';$('lpe').textContent='';afterLogin=null};
@@ -720,6 +731,8 @@ $('v').addEventListener('click',v=>{
   if(v.target.closest('#pd')){v.preventDefault();if(cp&&isAdmin()){delConfirm=cp.no;rerenderPost();const x=$('pdx');if(x)x.focus()}return}
   if(v.target.closest('#pdx')){v.preventDefault();delConfirm=null;rerenderPost();const x=$('pd');if(x)x.focus();return}
   if(v.target.closest('#pdc')){v.preventDefault();if(cp&&delConfirm===cp.no)deletePost(cp);return}
+  if(v.target.closest('#cfo')){v.preventDefault();if(cp){cfOpen=cp.no;rerenderPost();const ta=$('cft');if(ta){ta.focus();try{ta.scrollIntoView({block:'center'})}catch{}}}return}
+  if(v.target.closest('#cfc')){v.preventDefault();cfOpen=null;rerenderPost();const b=$('cfo');if(b)b.focus();return}
 });
 $('v').addEventListener('submit',v=>{
   const f=v.target;if(f.classList.contains('cf')){v.preventDefault();addComment(f)}else if(f.classList.contains('crf')){v.preventDefault();addReply(f)}
@@ -778,7 +791,7 @@ const find=()=>D.posts.filter(p=>(bk=='전체'||(bk=='인기글'?p.hot:bk=='패�
 const pinRows=()=>{if(kw||pn!=1)return '';const a=[];if(bk=='전체'||bk=='인기글'){const q=pbPin();if(q)a.push(row(q,1))}if(bk=='전체')for(const n of D.notice){const q=D.posts.find(p=>p.no==n);if(q)a.push(row(q,1))}return a.join('')};
 const list=()=>{const L=find(),z=Math.max(1,Math.ceil(L.length/15));pn=Math.min(pn,z);menu(bk);$('v').innerHTML=`<div class="hd"><h2>${kw?`'${e(kw)}' 검색 결과`:nm(bk)}</h2><div class="hdb">${kw?'<button class="b" id="kx">검색 지우기</button>':''}<button class="b v" id="wr" type="button">글쓰기</button></div></div><div class="t"><div class="r h"><span>말머리</span><span>제목</span><span>작성자</span><span>작성일</span><span>조회</span><span>좋아요</span></div>${pinRows()}${L.slice(pn*15-15,pn*15).map(p=>row(p)).join('')||'<p class="em">찾는 글이 없어요.</p>'}</div><div class="pg">${z>1?Array.from({length:z},(_,i)=>`<a href="${bl(bk,i+1)}"${i+1==pn?' class="on" aria-current="page"':''}>${i+1}</a>`).join(''):''}</div><form class="fd" id="sf"><input id="sq" aria-label="검색어" placeholder="검색어를 입력해주세요" value="${e(kw)}"><button class="b v">검색</button></form>`;
 $('sf').onsubmit=v=>{v.preventDefault();kw=$('sq').value.trim();pn=1;list()};if($('kx'))$('kx').onclick=()=>{kw='';list()};if($('wr'))$('wr').onclick=()=>{if(sess)location.hash='#write';else openLogin('글을 쓰려면 로그인이 필요해요.',()=>{location.hash='#write'})}};
-const post=p=>{if(cp&&cp!==p){editC=null;delConfirm=null}closeReply();const i=D.posts.indexOf(p),a=D.posts[i+1],b=D.posts[i-1],w=M[p.author]||{};cp=p;menu(gp(p.board));const total=totalC(p);const adm=isAdmin()&&p.d1;const pe=adm&&postEdit===p.no;const dc=adm&&!pe&&delConfirm===p.no;
+const post=p=>{if(cp&&cp!==p){editC=null;delConfirm=null;cfOpen=null}closeReply();const i=D.posts.indexOf(p),a=D.posts[i+1],b=D.posts[i-1],w=M[p.author]||{};cp=p;menu(gp(p.board));const total=totalC(p);const adm=isAdmin()&&p.d1;const pe=adm&&postEdit===p.no;const dc=adm&&!pe&&delConfirm===p.no;
 $('v').innerHTML=`<div class="nv">${adm&&!pe?`<button class="b" id="pe" type="button">수정</button>${dc?`<span class="dcq" id="dcq">정말 삭제?</span><button class="b ddel" id="pdc" type="button">확인 삭제</button><button class="b" id="pdx" type="button">취소</button>`:`<button class="b" id="pd" type="button">삭제</button>`}`:''}${b?`<a class="b" href="#p${b.no}">이전글</a>`:''}${a?`<a class="b" href="#p${a.no}">다음글</a>`:''}<a class="b" href="${bl(bk,pn)}">목록</a></div><p class="pds" id="pds" role="status"></p><article class="ar"><a class="bn" href="${bl(gp(p.board))}">${nm(gp(p.board))} &gt;</a>${pe?postEditHtml(p):`<h2>${e(p.title)}</h2><div class="wr">${av(p.author)}<div><b>${nk(p.author)}${vb(p.author)}</b><span class="gr">${w.grade||''}</span><div>${dt(p.time,1)} 조회 ${dispView(p)}</div></div><span class="cn">댓글 ${total}</span></div><div class="bd">${body(p)}</div>`}<div class="lk"><button id="lk" aria-pressed="${like.has(p.no)}">${like.has(p.no)?'♥':'♡'} 좋아요 ${p.rec+like.has(p.no)}</button><span>댓글 ${total}</span></div>${slim(p)}<div class="ch">댓글</div>${threadHtml(p)}${cformHtml(p)}</article><div class="nv z"><a class="b" href="${bl(bk,pn)}">목록</a><button class="b" id="tp">맨 위로</button></div>`;
 $('tp').onclick=()=>scrollTo(0,0);$('lk').onclick=()=>{like.has(p.no)?like.delete(p.no):like.add(p.no);const h=like.has(p.no);$('lk').setAttribute('aria-pressed',h);$('lk').textContent=`${h?'♥':'♡'} 좋아요 ${p.rec+h}`;save()}};
 const mem=()=>{menu('members');const n=m=>M[m.nick].p.length+M[m.nick].c.length;$('v').innerHTML=`<div class="hd"><h2>회원 목록</h2><div class="so">${[['join','가입순'],['act','활동순']].map(x=>`<button data-m="${x[0]}" aria-pressed="${ms==x[0]}">${x[1]}</button>`).join('')}</div></div><div class="t mm">`+[...D.members].sort((a,b)=>ms=='act'&&n(a)!=n(b)?n(b)-n(a):a.join<b.join?-1:1).map(m=>`<div>${av(m.nick)}<span>${nk(m.nick)}${vb(m.nick)} <span class="gr">${m.grade}</span></span><small>${ms=='act'?`글 ${M[m.nick].p.length} · 댓글 ${M[m.nick].c.length}`:m.join.replaceAll('-','.')+'.'}</small></div>`).join('')+'</div>'};

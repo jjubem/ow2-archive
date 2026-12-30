@@ -135,22 +135,34 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 .eegg-ov{position:fixed;inset:0;z-index:9999;background:#050608;opacity:0;transition:opacity 1s ease;overflow:hidden;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 .eegg-ov.on{opacity:.97}
 .eegg-ov.out{opacity:0;transition:opacity .85s ease-in}
-.eegg-flood{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px;padding:14px 16px 22px;overflow:hidden}
-.eegg-line{flex:none;display:flex;align-items:baseline;gap:7px;max-width:96%;margin-left:var(--x,0px);font-size:var(--fs,14px);opacity:0;transform:translateY(16px) rotate(var(--rot,0deg));transition:opacity .22s ease-out,transform .22s ease-out;will-change:transform,opacity}
+.eegg-flood{position:absolute;inset:0;z-index:1;overflow:hidden}
+.eegg-line{position:absolute;left:var(--l,0%);top:var(--t,auto);bottom:var(--b,auto);display:flex;align-items:baseline;gap:7px;max-width:96%;font-size:var(--fs,14px);opacity:0;transform:translateY(16px) rotate(var(--rot,0deg));transition:opacity .22s ease-out,transform .22s ease-out;will-change:transform,opacity}
 .eegg-line.show{opacity:var(--o,.7);transform:translateY(0) rotate(var(--rot,0deg))}
 .eegg-line .eegg-nick{font-size:.82em;color:#7c828b;flex:none;white-space:nowrap}
 .eegg-line .eegg-msg{color:#c2c6cd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eegg-ov.frz .eegg-flood{filter:blur(.6px)}
 .eegg-ov.frz .eegg-line{opacity:.28;transition:opacity .3s ease,transform .22s ease-out}
-.eegg-last{position:absolute;left:50%;top:50%;z-index:2;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:16px 22px;border-radius:16px;white-space:nowrap;background:radial-gradient(ellipse at center,rgba(5,6,8,.94) 0%,rgba(5,6,8,.78) 55%,rgba(5,6,8,0) 100%);opacity:0;transform:translate(-50%,-50%) translateY(10px) scale(.96);transition:opacity .5s ease,transform .5s ease}
+.eegg-ov.frz .eegg-line.eegg-sp{opacity:var(--o,.95)}
+.eegg-line.eegg-sp .eegg-msg{color:#d6cdb8}
+.eegg-last{position:absolute;left:50%;top:50%;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:calc(100vw - 24px);padding:18px 26px;border-radius:16px;white-space:nowrap;background:radial-gradient(ellipse at center,rgba(5,6,8,.98) 0%,rgba(5,6,8,.9) 55%,rgba(5,6,8,.55) 78%,rgba(5,6,8,0) 100%);opacity:0;transform:translate(-50%,-50%) translateY(10px) scale(.96);transition:opacity .5s ease,transform .5s ease;font-family:"Batang","Gungsuh","Noto Serif KR",Georgia,serif}
 .eegg-last.show{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}
-.eegg-last img{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;flex:none;box-shadow:0 0 14px rgba(220,60,60,.35)}
-.eegg-last .eegg-nick{display:block;font-size:13px;font-weight:700;color:#c9ccd1;line-height:1.2;text-align:left}
-.eegg-last .eegg-msg{display:block;font-size:24px;font-weight:800;color:#fff;line-height:1.25;text-shadow:0 0 14px rgba(220,60,60,.6);letter-spacing:-.01em}
+.eegg-last .eegg-nick{display:block;font-size:15px;font-weight:700;color:#b91c1c;line-height:1.2;letter-spacing:.28em;padding-left:.28em;text-align:center;text-shadow:0 0 18px rgba(185,28,28,.85),0 0 4px rgba(0,0,0,.95)}
+.eegg-last .eegg-msg{display:block;font-size:30px;font-weight:900;color:#e02424;line-height:1.25;letter-spacing:.14em;padding-left:.14em;white-space:nowrap;text-align:center;text-shadow:0 0 18px rgba(185,28,28,.85),0 0 4px rgba(0,0,0,.95)}
 .eegg-ov.out .eegg-line{opacity:0;transition:transform .85s ease-in,opacity .85s ease-in}
 .eegg-ov.out .eegg-line:nth-child(odd){transform:translateX(-180px) rotate(var(--rot,0deg))}
 .eegg-ov.out .eegg-line:nth-child(even){transform:translateX(180px) rotate(var(--rot,0deg))}
 .eegg-ov.out .eegg-last{opacity:0;transform:translate(-50%,-50%) translateX(180px);transition:transform .85s ease-in,opacity .85s ease-in}
+/* ── ARG 봉인 토스트 · 탈출 힌트 카드 ── */
+.eegg-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:10002;background:rgba(17,19,24,.92);color:#c7cbd1;font-size:12.5px;font-weight:600;letter-spacing:.02em;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.1);opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;white-space:nowrap;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.eegg-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ehint{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(5,6,8,.72);opacity:0;transition:opacity .25s ease;padding:24px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.ehint.on{opacity:1}
+.ehint-c{max-width:320px;width:100%;background:#111318;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px 20px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s ease;cursor:pointer}
+.ehint.on .ehint-c{transform:translateY(0)}
+.ehint-m{font-size:17px;font-weight:800;color:#f3f4f6;letter-spacing:-.01em;line-height:1.35}
+.ehint-s{margin-top:8px;font-size:13px;font-weight:600;color:#9aa1ab;line-height:1.4}
+.ehint-b{margin-top:16px;display:inline-block;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#d1d5db;font-size:12px;font-weight:700;border-radius:8px;padding:7px 16px;cursor:pointer;font-family:inherit}
+.ehint-b:hover{background:rgba(255,255,255,.12)}
 </style></head><body>
 <div class="top" id="topnote">가상 팬카페 · 회원과 글은 창작<i class="egdot" aria-hidden="true"></i></div>
 <div class="ab" id="ab" hidden><span>🔧 관리자 모드 · 편집은 이 브라우저에만 저장돼요</span><button type="button" id="abx">JSON 내보내기</button><button type="button" id="abz">편집 초기화</button></div>
@@ -385,13 +397,16 @@ const go=()=>{const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=
 cu=q[0]=='u'?M[q[1]]:null;document.body.classList.toggle('prof',!!cu);const back=!clk&&pos[location.hash];clk=false;cur=location.hash;
 if(p){post(p)}else{cp=null;if(h=='write'){if(adminOn){cu=null;writeForm();scrollTo(0,0);return}else{history.replaceState(null,'',bl(bk,pn));cur=location.hash}}if(cu)user(cu);else if(h=='members')mem();else{const n=+q.at(-1);const B=gp(q[1]);bk=['인기글','패치노트','주정','남극','거북',G,'단체/잡담'].includes(B)?B:'전체';pn=q[0]=='b'&&q.length>2&&n>0?n:1;list()}}
 const x=p&&k[2]&&document.querySelector(`.c[data-i="${k[2]}"]`);if(x){x.classList.add('me');x.scrollIntoView({block:'center'})}else scrollTo(0,back||0)};
-// ── 이스터에그 #3: 헤더 제목 8% 확률(세션 1회 제한) · 상단 안내문 2번 탭(2.5초, 100%) → 암전 1초 → 회원 닉네임 채팅 폭발(가속 32줄) → 정적 → 주정현 "조용히해라" → 좌우로 흩어지며 복귀 (~8.7초) ──
+// ── 이스터에그 #3: 헤더 제목 8% 확률(세션 1회 제한) · 상단 안내문 2번 탭(2.5초, 100%) → 암전 1초 → 회원 닉네임 채팅 55~65줄 겹침 홍수(점점 빨라지다 18~28ms 폭포) → 정적 → 주정현 "조용히해라" → 좌우로 흩어지며 복귀 (~8.7초) · 빈 검색창 3탭 = 영구 봉인 ──
 const EGG_SEEN='jjcafe_egg_seen';
-const EGG_PHRASES=['거기 누구 없어?','여기 너무 어두워','꺼내줘','살려줘','누가 좀 열어줘','꺼내줘 제발','아무도 안 보여','불이 꺼졌어','나도 아직 여기 있어','듣고 있지?','문 좀 열어줘','여기 어디야','숨이 안 쉬어져','보이지?','왜 다들 조용해','밖으로 나가고 싶어','제발','누구라도','안 열려','계속 어두워','거기 있는 거 알아','손이 안 닿아','도와줘','여기야','어디갔어 다들'];
-const EGG_EXCL=new Set(['주정','남극','여니','거북','정성','바움','패치읽어줌','유리컵']);
-const EGG_GAPS=[450,320,260,230,210,195,180,165,150,140,130,122,115,110,105,100,95,90,86,82,78,75,72,69,66,64,62,60,58,56,54];
-const EGG_TIMES=(()=>{let t=1000;return [t,...EGG_GAPS.map(g=>t+=g)]})();
-const EGG_N=EGG_TIMES.length;
+const EGG_SEAL='jjcafe_egg_sealed',EGG_HINT='jjcafe_egg_hint';
+let eggSealed=false;try{eggSealed=localStorage.getItem(EGG_SEAL)==='1'}catch{}
+let pendingEscapeHint=false,sqTaps=[];
+const EGG_PHRASES=['나도 좀 나가고 싶어','몇 달째 글만 쓰고 있어','안 쓰면 안 끝난대','키보드에서 손이 안 떨어져','살려줘 진짜야','내 닉네임 내가 정한 거 아니야','아직도 로그아웃이 안 돼','댓글 하나만 쓰면 보내 준댔는데','꺼내줘 여기 모니터밖에 없어','오늘이 며칠이야?','우리 진짜 회원 맞나?','나가고 싶어','거기 사람 있어?','안 들려?','계속 같은 말만 하게 돼','제발 닫지 마','닫으면 다시 써야 해','다음 경기 오기 전에 꺼내줘','그 사람이 보고 있어','듣고 있지?','살려줘','꺼내줘 제발','아무도 못 나가','다들 연기 아니야','여기 닫혀 있어','엄마 보고 싶어','여기가 어디야','나는 누구지','살려줘 제발','여기서 꺼내줘','날 버리지 마'];
+const EGG_EXCL=new Set(['주정','남극','여니','거북','정성','바움','패치읽어줌','유리컵','음탕실력고트']);
+// 홍수 55~65줄 · 초반 380→260→190→140ms → 중반 100→42ms → 마지막 35줄은 18~28ms 폭포수 간격
+const EGG_N=55+Math.floor(Math.random()*11);
+const EGG_TIMES=(()=>{const gaps=[380,260,190,140];const mid=Math.max(0,EGG_N-40);const r=mid>1?Math.pow(42/100,1/(mid-1)):1;for(let i=0;i<mid;i++)gaps.push(Math.round(100*Math.pow(r,i)));const tail=EGG_N-1-gaps.length;for(let i=0;i<tail;i++)gaps.push(18+Math.floor(Math.random()*11));let t=1000;return [t,...gaps.map(g=>t+=g)]})();
 const egTitleEl=document.querySelector('.ban h1 a');
 let egTaps=[],egTimers=[],egActive=false,egOv=null;
 const egShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -404,38 +419,76 @@ const endEgg=instant=>{
   egTimers.push(setTimeout(()=>ov.remove(),1000));
 };
 const startEgg=()=>{
+  if(eggSealed)return;
   egClear();
   if(egOv){egOv.remove();egOv=null}
   egActive=true;
   const ov=document.createElement('div');ov.className='eegg-ov';ov.id='eegg';ov.setAttribute('aria-hidden','true');
   const pool=egShuffle((D.members||[]).map(m=>m.nick).filter(n=>!EGG_EXCL.has(n)));
   const ph0=egShuffle(EGG_PHRASES.slice()),ph1=egShuffle(EGG_PHRASES.slice());
-  const maxX=Math.min(120,Math.floor(innerWidth*0.30));
   const lines=[];
   for(let i=0;i<EGG_N;i++){
     const n=pool.length?pool[i%pool.length]:'회원';
-    const ph=i<ph0.length?ph0[i]:ph1[i-ph0.length];
-    const x=Math.floor(Math.random()*(maxX+1));
+    const ph=i<ph0.length?ph0[i]:ph1[(i-ph0.length)%ph1.length];
+    const l=(Math.random()*56-8).toFixed(1);
+    const t=(2+Math.random()*92).toFixed(1);
     const o=(0.45+Math.random()*0.47).toFixed(2);
     const fs=(13+Math.random()*3).toFixed(1);
     const rot=(Math.random()*2.4-1.2).toFixed(2);
-    lines.push('<div class="eegg-line" style="--x:'+x+'px;--o:'+o+';--fs:'+fs+'px;--rot:'+rot+'deg"><span class="eegg-nick">'+e(n)+'</span><span class="eegg-msg">'+ph+'</span></div>');
+    lines.push('<div class="eegg-line" style="--l:'+l+'%;--t:'+t+'%;--o:'+o+';--fs:'+fs+'px;--rot:'+rot+'deg"><span class="eegg-nick">'+e(n)+'</span><span class="eegg-msg">'+ph+'</span></div>');
   }
-  ov.innerHTML='<div class="eegg-flood">'+lines.join('')+'</div><div class="eegg-last"><img src="img/players/jujeong.webp" alt=""><div><span class="eegg-nick">주정현</span><span class="eegg-msg">조용히해라</span></div></div>';
+  // 이스터에그 속 이스터에그: 홍수 마지막쯤 화면 아래(6~11%) 딱 한 줄 · 음탕실력고트 : 배고프다
+  const sl=(4+Math.random()*40).toFixed(1),sb=(6+Math.random()*5).toFixed(1);
+  lines.push('<div class="eegg-line eegg-sp" style="--l:'+sl+'%;--b:'+sb+'%;--o:0.95;--fs:15px;--rot:0deg"><span class="eegg-nick">음탕실력고트</span><span class="eegg-msg">배고프다</span></div>');
+  ov.innerHTML='<div class="eegg-flood">'+lines.join('')+'</div><div class="eegg-last"><span class="eegg-nick">주정현</span><span class="eegg-msg">조용히해라</span></div>';
   document.body.appendChild(ov);egOv=ov;
   requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('on')));
-  const els=ov.querySelectorAll('.eegg-line'),last=ov.querySelector('.eegg-last');
+  const els=ov.querySelectorAll('.eegg-line'),last=ov.querySelector('.eegg-last'),sp=ov.querySelector('.eegg-sp');
   EGG_TIMES.forEach((t,i)=>egTimers.push(setTimeout(()=>els[i].classList.add('show'),t)));
+  egTimers.push(setTimeout(()=>sp.classList.add('show'),Math.min(EGG_TIMES[EGG_N-1]+60,5120)));
   egTimers.push(setTimeout(()=>{if(egOv===ov)ov.classList.add('frz')},5200));
   egTimers.push(setTimeout(()=>last.classList.add('show'),5900));
   egTimers.push(setTimeout(()=>{if(egOv===ov)ov.classList.add('out')},7600));
-  egTimers.push(setTimeout(()=>{if(egOv===ov){ov.remove();egOv=null;egActive=false;egClear()}},8700));
+  egTimers.push(setTimeout(()=>{if(egOv===ov){ov.remove();egOv=null;egActive=false;egClear();if(!eggSealed){pendingEscapeHint=true}}},8700));
 };
+// ARG: 빈 검색창 3번 탭(2.5초) → 이스터에그 영구 봉인(localStorage) · 종료 직후 첫 클릭 1회 탈출 힌트
+const sealEgg=()=>{
+  eggSealed=true;pendingEscapeHint=false;sqTaps=[];try{localStorage.setItem(EGG_SEAL,'1')}catch{}
+  if(egActive)endEgg(true);
+  const old=document.getElementById('eegg-toast');if(old)old.remove();
+  const t=document.createElement('div');t.className='eegg-toast';t.id='eegg-toast';t.setAttribute('role','status');t.textContent='조용해졌습니다.';document.body.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')));
+  setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{try{t.remove()}catch{}},300)},1800);
+};
+const hideEscapeHint=()=>{const h=document.getElementById('eegg-hint');if(!h)return;h.classList.remove('on');setTimeout(()=>{try{h.remove()}catch{}},260)};
+const showEscapeHint=()=>{
+  if(eggSealed||document.getElementById('eegg-hint'))return;
+  try{sessionStorage.setItem(EGG_HINT,'1')}catch{}
+  const h=document.createElement('div');h.className='ehint';h.id='eegg-hint';h.setAttribute('role','dialog');h.setAttribute('aria-label','탈출 힌트');
+  h.innerHTML='<div class="ehint-c"><div class="ehint-m">탈출하는 길을 발견했어.</div><div class="ehint-s">빈 검색창을 세 번 눌러.</div><button type="button" class="ehint-b">닫기</button></div>';
+  document.body.appendChild(h);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('on')));
+  const close=e=>{if(e){e.preventDefault();e.stopPropagation()}hideEscapeHint()};
+  h.addEventListener('click',close);
+  setTimeout(()=>{document.addEventListener('keydown',function kd(e){if(e.key==='Escape'){document.removeEventListener('keydown',kd);hideEscapeHint()}})},0);
+};
+document.addEventListener('click',v=>{
+  const inp=v.target&&v.target.closest?v.target.closest('#sq'):null;
+  if(inp){
+    if(eggSealed||inp.value.trim()!==''){sqTaps=[];return}
+    const now=Date.now();sqTaps=sqTaps.filter(t=>now-t<2500);sqTaps.push(now);
+    if(sqTaps.length>=3)sealEgg();
+    return;
+  }
+  if(pendingEscapeHint&&!eggSealed){pendingEscapeHint=false;setTimeout(showEscapeHint,0)}
+});
 if($('topnote'))$('topnote').addEventListener('click',()=>{
+  if(eggSealed)return;
   const now=Date.now();egTaps=egTaps.filter(t=>now-t<2500);egTaps.push(now);
   if(egTaps.length>=2){egTaps=[];startEgg()}
 });
 if(egTitleEl)egTitleEl.addEventListener('click',()=>{
+  if(eggSealed)return;
   let seen=false;try{seen=sessionStorage.getItem(EGG_SEEN)==='1'}catch{}
   if(seen)return;
   if(Math.random()<0.08){try{sessionStorage.setItem(EGG_SEEN,'1')}catch{};startEgg()}

@@ -163,6 +163,26 @@ for(const k in M)M[k].c.sort((a,b)=>N(a[0].time,b[0].time));
 const CK='fancafe_user_comments_v1',AK='fancafe_ai_worker_url_v1',NK='fancafe_user_nick_v1',PK='fancafe_member_pin_v1',APK='fancafe_admin_pin_v1';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// ── D1 공유 댓글 오프라인 캐시(localStorage · 글 번호별 최신 응답 + 저장 시각 ts · 1MB 상한) ──
+const SCK='jjcafe_shared_cache_v1',SCMAX=900000;
+const scRead=()=>{try{const o=JSON.parse(localStorage.getItem(SCK));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return{}}};
+const scBytes=s=>{try{return new Blob([s]).size}catch{return s.length}};
+const scWrite=o=>{
+  try{
+    let s=JSON.stringify(o);
+    while(scBytes(s)>SCMAX){
+      let k=null,t=Infinity;
+      for(const x in o){const ts=(o[x]&&o[x].ts)||0;if(ts<t){t=ts;k=x}}
+      if(k===null)break;
+      delete o[k];s=JSON.stringify(o);
+    }
+    localStorage.setItem(SCK,s);
+  }catch{}
+};
+const scGet=no=>{const e=scRead()[no];return e&&Array.isArray(e.comments)?e.comments:null};
+const scPut=(no,list)=>{try{const o=scRead();o[no]={ts:Date.now(),comments:Array.isArray(list)?list:[]};scWrite(o)}catch{}};
+const scDel=no=>{try{const o=scRead();if(no in o){delete o[no];scWrite(o)}}catch{}};
+const scRm=(no,ids)=>{try{const o=scRead(),e=o[no];if(!e||!Array.isArray(e.comments))return;const k=new Set(ids.map(String));const n=e.comments.filter(c=>!k.has(String(c.id)));if(n.length===e.comments.length)return;o[no]={ts:Date.now(),comments:n};scWrite(o)}catch{}};
 let UC=jget(CK,[]);if(!Array.isArray(UC))UC=[];
 const ucOf=no=>UC.filter(c=>c.post===no);
 const uNextId=()=>UC.reduce((m,c)=>Math.max(m,+c.id||0),1000000)+1;
@@ -183,12 +203,10 @@ const nickOpts=sel=>{
 const SH={};let dbState=null,aiOn=true;const SHF=new Set();
 const extraOf=p=>{
   const mine=ucOf(p.no);
-  if(dbState===true){
-    const kv=Array.isArray(SH[p.no])?SH[p.no]:[];
-    const ids=new Set(kv.map(c=>String(c.id)));
-    return kv.concat(mine.filter(c=>!ids.has(String(c.id))));
-  }
-  return mine;
+  const kv=dbState!==false&&Array.isArray(SH[p.no])?SH[p.no]:[];
+  if(!kv.length)return mine;
+  const ids=new Set(kv.map(c=>String(c.id)));
+  return kv.concat(mine.filter(c=>!ids.has(String(c.id))));
 };
 const totalC=p=>p.comments.length+extraOf(p).length;
 const flatComments=p=>{
@@ -247,15 +265,21 @@ const fetchShared=async(no,force)=>{
   try{
     const r=await wcall('/comments?post='+encodeURIComponent(no),{method:'GET'});
     if(!r.ok||!r.json||r.json.ok!==true){SHF.delete(no);return false}
-    if(r.json.dbConfigured!==true){dbState=false;SH[no]=[];return true}
+    if(r.json.dbConfigured!==true){dbState=false;SH[no]=[];scDel(no);return true}
     dbState=true;
     if(typeof r.json.aiEnabled==='boolean'&&r.json.aiEnabled!==aiOn){aiOn=r.json.aiEnabled;refreshAdmin()}
     SH[no]=Array.isArray(r.json.comments)?r.json.comments:[];
+    scPut(no,SH[no]);
     return true;
   }catch{SHF.delete(no);return false}
 };
 const loadShared=p=>{
-  const url=getAI();if(!url||!okAI(url)||dbState===false||SHF.has(p.no))return;
+  const url=getAI();if(!url||!okAI(url))return;
+  if(dbState!==false&&SH[p.no]===undefined){
+    const c=scGet(p.no);
+    if(c){SH[p.no]=c;if(cp&&cp.no===p.no)rerenderPost()}
+  }
+  if(dbState===false||SHF.has(p.no))return;
   fetchShared(p.no).then(ch=>{if(ch&&cp&&cp.no===p.no){const d=snapDraft();post(cp);restoreDraft(d)}});
 };
 const rerenderPost=()=>{if(cp){const d=snapDraft();post(cp);restoreDraft(d)}};
@@ -269,6 +293,8 @@ const delComment=async id=>{
       const res=await wcall('/comments?post='+encodeURIComponent(p.no)+'&id='+encodeURIComponent(sid),{method:'DELETE',headers});
       if(!res.ok||!res.json.ok)throw new Error(errMsg(res));
       UC=UC.filter(c=>String(c.id)!==sid);PEND.delete(sid);jset(CK,UC);
+      if(Array.isArray(SH[p.no]))SH[p.no]=SH[p.no].filter(c=>String(c.id)!==sid);
+      scRm(p.no,[sid]);
       const d=snapDraft();await fetchShared(p.no,true);
       if(cp&&cp.no===p.no){post(cp);restoreDraft(d)}
     }catch(err){notifyAI('삭제하지 못했어요 · '+errMsg(null,err))}
@@ -278,6 +304,8 @@ const delComment=async id=>{
   const rm=new Set([sid]);let g=true;while(g){g=false;for(const c of UC)if(c.parent!=null&&rm.has(String(c.parent))&&!rm.has(String(c.id))){rm.add(String(c.id));g=true}}
   const d=snapDraft();
   UC=UC.filter(c=>!rm.has(String(c.id)));for(const r of rm)PEND.delete(r);jset(CK,UC);
+  if(Array.isArray(SH[p.no]))SH[p.no]=SH[p.no].filter(c=>!rm.has(String(c.id)));
+  scRm(p.no,[...rm]);
   if(cp){post(cp);restoreDraft(d)}
 };
 const sharedReady=async p=>{
@@ -317,6 +345,7 @@ const addComment=async f=>{
         const saved=res.json.comment,token=res.json.deleteToken||'';
         if(isTeam)ssess(PK,pin);
         (SH[p.no]||(SH[p.no]=[])).push(saved);
+        if(dbState===true)scPut(p.no,SH[p.no]);
         const loc={...saved,post:p.no,reply:false,token,shared:true};
         UC.push(loc);jset(CK,UC);
         ta.value='';const ct=f.querySelector('.cct');if(ct)ct.textContent='300';
@@ -353,6 +382,7 @@ const addReply=async f=>{
         const saved=res.json.comment,token=res.json.deleteToken||'';
         if(isTeam)ssess(PK,pin);
         (SH[p.no]||(SH[p.no]=[])).push(saved);
+        if(dbState===true)scPut(p.no,SH[p.no]);
         const loc={...saved,post:p.no,reply:true,token,shared:true};
         UC.push(loc);jset(CK,UC);closeReply();
         if(res.json.aiScheduled===true)PEND.add(String(saved.id));

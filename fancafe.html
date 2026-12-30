@@ -128,16 +128,17 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 <nav class="mn" id="mn"></nav></aside><main id="v"></main>
 </div></div>
 <div class="aiw"><details class="ais" id="ais"><summary>AI 답글 연결<em class="aibd" id="aibd">미연결</em></summary><div class="aib">
-<p class="aih">댓글을 달면 아래 Worker 주소로 보내서 캐릭터 1명의 답글이 1~2초 뒤 대댓글로 달려요(20%는 무플). Worker에 D1(COMMENTS_DB)이 연결돼 있으면 댓글이 친구 화면에도 같이 보여요. 제미나이 키는 Cloudflare Worker 안에만 있고 이 페이지에는 저장하지 않아요.</p>
-<label class="ail" for="aiu">Cloudflare Worker 주소</label>
-<div class="air"><input id="aiu" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://fancafe-ai.내이름.workers.dev"><button class="b v" type="button" id="aisb">저장</button></div>
-<div class="aist"><button class="b" type="button" id="aitb">연결 테스트</button><button class="b" type="button" id="aicl" hidden>연결 해제</button><span class="aistt" id="aistt" role="status">미연결</span></div>
+<p class="aih">댓글을 달면 아래 Worker 주소로 보내서 캐릭터 1명의 답글이 1~2초 뒤 대댓글로 달려요(20%는 무플). Worker에 D1(COMMENTS_DB)이 연결돼 있으면 댓글이 친구 화면에도 같이 보여요. 제미나이 키는 Cloudflare Worker 안에만 있고 이 페이지에는 저장하지 않아요. 주소를 따로 저장하지 않으면 기본 Worker(ju.ktcloud-gunsan.workers.dev)로 자동 연결돼요.</p>
+<label class="ail" for="aiu">Cloudflare Worker 주소 (비우고 저장하면 기본 주소 · 다른 주소로 바꿀 때만 입력)</label>
+<div class="air"><input id="aiu" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://ju.ktcloud-gunsan.workers.dev"><button class="b v" type="button" id="aisb">저장</button></div>
+<div class="aist"><button class="b" type="button" id="aitb">연결 테스트</button><button class="b" type="button" id="aicl" hidden>기본 주소로 되돌리기</button><span class="aistt" id="aistt" role="status">미연결</span></div>
 <div class="aiad"><label class="ail" for="aip">관리자 PIN (선택 · 아무 댓글 삭제 / AI 답글 켜기·끄기)</label><div class="air"><input id="aip" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="관리자 PIN"><button class="b" type="button" id="aipb">적용</button></div><div class="aist"><span class="aistt" id="aips">관리자 PIN을 넣고 적용을 누르면 댓글마다 삭제 버튼이 생겨요.</span><button class="b" type="button" id="aitog" hidden>AI 답글 끄기</button></div></div>
 </div></details></div>
 <script src="fancafe_data.js"></script>
 <script>{
 const D=window.FANCAFE_DATA,IMG={"주정": "img/players/jujeong.webp", "남극": "img/players/namgeuk.webp", "여니": "img/players/yeoni.webp", "거북": "img/players/geobuk.webp", "정성": "img/players/jeongseong.webp", "바움": "img/players/baum.webp"};
-const COMMENT_ENABLED=false; // 댓글 쓰기 + 하단 AI 답글 연결 스위치 (true 로 바꾸면 열림)
+const COMMENT_ENABLED=true; // 댓글 쓰기 + 하단 AI 답글 연결 스위치 (true 로 바꾸면 열림)
+const DEFAULT_AI_URL='https://ju.ktcloud-gunsan.workers.dev'; // 방문자 기본 Worker 주소 (직접 저장한 주소가 있으면 그쪽 우선)
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),K='fancafe-v1';
 const col={'주정':'#ef5148','남극':'#58a8f2','여니':'#f6cb2e','거북':'#5ec46c','정성':'#a98bf0','바움':'#f472b6'},T=Object.keys(col);
 const G='여니·정성·바움쿠헨',gp=b=>['여니','정성','바움'].includes(b)?G:b;
@@ -367,12 +368,13 @@ const addReply=async f=>{
   }finally{delete f.dataset.busy;if(btn)btn.disabled=false}
 };
 
-// AI Worker 설정 (키는 이 페이지에 저장하지 않는다 — Worker 주소만 localStorage)
-const getAI=()=>{try{return (localStorage.getItem(AK)||'').trim()}catch{return ''}};
+// AI Worker 설정 (키는 이 페이지에 저장하지 않는다 — Worker 주소만 localStorage, 없으면 기본 주소)
+const getAI=()=>{try{return (localStorage.getItem(AK)||'').trim()||DEFAULT_AI_URL}catch{return DEFAULT_AI_URL}};
+const hasOwnAI=()=>{try{return !!(localStorage.getItem(AK)||'').trim()}catch{return false}};
 const okAI=u=>/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev\/?$/i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(u);
 const aiu=$('aiu'),aibd=$('aibd'),aistt=$('aistt'),aicl=$('aicl'),aip=$('aip'),aips=$('aips'),aitog=$('aitog');
 const setAIText=(t,c='')=>{aistt.textContent=t;aistt.className='aistt '+c};
-const refreshAI=()=>{const u=getAI(),on=!!u&&okAI(u);aiu.value=u;aibd.textContent=on?'연결됨':'미연결';aibd.className='aibd'+(on?' on':'');aicl.hidden=!u;setAIText(on?'Worker 주소가 저장돼 있어요. 연결 테스트를 눌러 확인해 보세요.':'미연결')};
+const refreshAI=()=>{const u=getAI(),on=!!u&&okAI(u),own=hasOwnAI();aiu.value=u;aibd.textContent=on?'연결됨':'미연결';aibd.className='aibd'+(on?' on':'');aicl.hidden=!own;setAIText(on?(own?'내 Worker 주소가 저장돼 있어요. 연결 테스트를 눌러 확인해 보세요.':'기본 Worker 주소로 연결돼 있어요. 연결 테스트를 눌러 확인해 보세요.'):'미연결')};
 const resetShare=()=>{dbState=null;SHF.clear();for(const k in SH)delete SH[k]};
 const refreshAdmin=()=>{
   const on=!!adminPin;
@@ -380,30 +382,31 @@ const refreshAdmin=()=>{
   if(aitog){aitog.hidden=!on;aitog.textContent=aiOn?'AI 답글 끄기':'AI 답글 켜기'}
   if(aips&&!on)aips.textContent='관리자 PIN을 넣고 적용을 누르면 댓글마다 삭제 버튼이 생겨요.';
 };
-const pingAI=async u=>{
-  setAIText('연결 확인 중…');
+const pingAI=async(u,init)=>{
+  if(!init)setAIText('연결 확인 중…');
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
   try{
     const r=await fetch(u.replace(/\/+$/,'')+'/',{method:'GET',cache:'no-store',signal:ctl.signal});
     let j=null;try{j=await r.json()}catch{}
     if(!r.ok||!j||j.ok!==true){setAIText(r.ok?'Worker 응답이 아니에요 · 주소를 확인해 주세요':'연결 실패 ('+r.status+')','bad');return}
     const db=j.dbConfigured===true;
-    if(u===getAI()){dbState=db;SHF.clear();for(const k in SH)delete SH[k]}
+    if(u===getAI()&&init){if(dbState===null)dbState=db}
+    else if(u===getAI()){dbState=db;SHF.clear();for(const k in SH)delete SH[k]}
     if(typeof j.aiEnabled==='boolean'){aiOn=j.aiEnabled;refreshAdmin()}
     if(j.keyConfigured===false){setAIText('Worker는 연결됐지만 GEMINI_API_KEY Secret이 아직 없어요'+(db?' · 공유 댓글 D1 연결됨':''),'warn');return}
     setAIText('연결됨 · 제미나이 키 설정 완료'+(db?' · 공유 댓글 D1 켜짐':' · 공유 댓글은 D1 연결 전'),'ok');
-    if(cp&&u===getAI())loadShared(cp);
+    if(cp&&u===getAI()&&!init)loadShared(cp);
   }catch{setAIText('연결 실패 · 주소를 확인해 주세요','bad')}
   finally{clearTimeout(tm)}
 };
 $('aisb').onclick=()=>{
   const v=aiu.value.trim().replace(/\/+$/,'');
-  if(!v){try{localStorage.removeItem(AK)}catch{};resetShare();refreshAI();setAIText('연결을 해제했어요');rerenderPost();return}
+  if(!v||v===DEFAULT_AI_URL){try{localStorage.removeItem(AK)}catch{};resetShare();refreshAI();pingAI(DEFAULT_AI_URL);rerenderPost();return}
   if(!okAI(v)){setAIText('주소를 다시 확인해 주세요 · https://이름.workers.dev 형식','bad');return}
   try{localStorage.setItem(AK,v)}catch{}
   resetShare();refreshAI();pingAI(v);
 };
-$('aicl').onclick=()=>{try{localStorage.removeItem(AK)}catch{};resetShare();refreshAI();setAIText('연결을 해제했어요');rerenderPost()};
+$('aicl').onclick=()=>{try{localStorage.removeItem(AK)}catch{};resetShare();refreshAI();pingAI(DEFAULT_AI_URL);rerenderPost()};
 $('aitb').onclick=()=>{const u=aiu.value.trim()||getAI();if(!okAI(u)){setAIText('먼저 Worker 주소를 저장해 주세요','warn');return}pingAI(u)};
 $('aipb').onclick=()=>{
   const v=aip.value.trim();
@@ -421,6 +424,7 @@ aitog.onclick=async()=>{
   finally{aitog.disabled=false}
 };
 refreshAI();refreshAdmin();
+if(okAI(getAI()))pingAI(getAI(),1);
 $('v').addEventListener('click',v=>{
   const rb=v.target.closest('.cb.rb');if(rb){v.preventDefault();openReply(rb.dataset.r);return}
   const dl=v.target.closest('.cb.del');if(dl){v.preventDefault();delComment(dl.dataset.d)}

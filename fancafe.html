@@ -225,9 +225,9 @@ const nickOpts=sel=>{
 const totalC=p=>(p.comments||[]).length;
 const dispView=p=>p.view;
 let editC=null,postEdit=null,delConfirm=null;
-// 만우절 낚시글 전용: 이 글 댓글에서만 글쓴이(i1li1il1)를 뺀 모든 댓글 작성자 아바타를 남극 프사로 강제 표시(테두리는 원래 있던 사람만 유지)
-const APRIL_EGG={no:214,src:'img/players/namgeuk.webp'};
-const aprilAvatar=(p,a)=>p.no===APRIL_EGG.no&&a!==p.author?APRIL_EGG.src:'';
+// 만우절 낚시글 전용: #214는 글쓴이(i1li1il1)를 뺀 모든 댓글러, #25는 12/30 정주행맨(문앞에두세요) 댓글 1개만 남극 프사로 강제 표시(테두리는 원래 있던 사람만 유지)
+const APRIL_EGG={no:214,src:'img/players/namgeuk.webp',bingeNo:25,bingeId:1951,bingeAuthor:'문앞에두세요'};
+const aprilAvatar=(p,c)=>(p.no===APRIL_EGG.no&&c.author!==p.author)||(p.no===APRIL_EGG.bingeNo&&c.author===APRIL_EGG.bingeAuthor&&Number(c.id)===APRIL_EGG.bingeId)?APRIL_EGG.src:'';
 const threadHtml=p=>{
   const base=p.comments||[];
   if(!base.length)return '<p class="em">첫 댓글을 기다리는 글이에요.</p>';
@@ -235,7 +235,7 @@ const threadHtml=p=>{
     const ed=adminOn&&c.author!=='-'?`<button type="button" class="cb ed" data-e="${e(String(c.id))}">수정</button>`:'';
     const editing=adminOn&&editC===String(c.id);
     const xhtml=editing?`<form class="cef" data-i="${e(String(c.id))}"><textarea class="cet" maxlength="300" aria-label="댓글 수정">${e(c.text)}</textarea><div class="ceb"><button type="button" class="b cec">취소</button><button type="submit" class="b v">저장</button></div></form>`:`<div class="x">${at(c.text)}</div>`;
-    return `<div class="c${c.reply?' re':''}${c.author==='-'?' d':''}" data-i="${e(String(c.id))}">${c.author==='-'?'':av(c.author,'',aprilAvatar(p,c.author))}<div><span class="id">${e(String(c.id))}</span>${c.author==='-'?'':`<b>${nk(c.author)}${vb(c.author)}</b>${c.author===p.author?'<span class="wrt">작성자</span>':''}`}${xhtml}<time>${dt(c.time,1)}</time>${adminOn?`<div class="ca">${ed}</div>`:''}</div></div>`;
+    return `<div class="c${c.reply?' re':''}${c.author==='-'?' d':''}" data-i="${e(String(c.id))}">${c.author==='-'?'':av(c.author,'',aprilAvatar(p,c))}<div><span class="id">${e(String(c.id))}</span>${c.author==='-'?'':`<b>${nk(c.author)}${vb(c.author)}</b>${c.author===p.author?'<span class="wrt">작성자</span>':''}`}${xhtml}<time>${dt(c.time,1)}</time>${adminOn?`<div class="ca">${ed}</div>`:''}</div></div>`;
   }).join('');
 };
 // ── 관리자 모드(초상화 로고 5번 탭 ON/OFF)에서만: 글쓰기 · 글 수정/삭제 · 댓글 수정 — 서버 없음, 이 브라우저에만 저장 ──

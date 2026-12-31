@@ -562,13 +562,14 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .cx-ov { position: fixed; inset: 0; z-index: 110; background: rgba(10,16,24,.58); display: flex; align-items: center; justify-content: center; padding: 18px; }
   .cx-ov[hidden] { display: none !important; }
   .cx-sheet { position: relative; width: min(1040px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); background: var(--bg); border-radius: 16px; overflow-y: auto; overflow-x: hidden; box-shadow: 0 24px 70px rgba(8,14,22,.45); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  .cx-sheet-head { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .cx-sheet-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; padding: 6px 14px 6px 4px; background: var(--accent-strong); color: #ffffff; border-radius: 16px 16px 0 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.14); }
+  .cxv .cx-back { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #ffffff; background: transparent; -webkit-tap-highlight-color: transparent; }
+  .cxv .cx-back:hover, .cxv .cx-back:active { background: rgba(255,255,255,.18); }
+  .cxv .cx-back:focus-visible { background: rgba(255,255,255,.18); outline: 2px solid #ffffff; outline-offset: -3px; }
+  .cxv .cx-back svg { width: 22px; height: 22px; }
   .cx-sh-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .cx-sheet-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.25; }
-  .cx-sheet-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cx-x { margin-left: auto; flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: grid; place-items: center; color: var(--muted); }
-  .cx-x:hover { color: var(--text); border-color: var(--accent); }
-  .cx-x svg { width: 16px; height: 16px; }
+  .cx-sheet-title { color: #ffffff; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.25; }
+  .cx-sheet-sub { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cx-body { min-height: 120px; }
   .cx-load { padding: 46px 16px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); line-height: 1.7; }
   .cx-err .term { margin: 12px auto 0; }
@@ -580,7 +581,7 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   @media (max-width: 760px) {
     .cx-ov { padding: 0; align-items: stretch; }
     .cx-sheet { width: 100%; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
-    .cx-sheet-head { padding: calc(8px + env(safe-area-inset-top)) 10px 8px; }
+    .cx-sheet-head { padding: calc(6px + env(safe-area-inset-top)) 12px 6px 4px; border-radius: 0; }
   }
 
   .cxv { background: var(--bg); color: var(--text); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.35; font-weight: 400; text-align: left; }
@@ -966,8 +967,8 @@ html[data-theme="dark"] .cxv .pbadge{background:rgba(0,0,0,.22)}
 <div class="cx-ov cxv" id="cxOv" hidden>
   <div class="cx-sheet" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <div class="cx-sheet-head">
+      <button class="cx-back" type="button" data-cx-close aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button>
       <div class="cx-sh-t"><h2 class="cx-sheet-title" id="cxTitle">조합 승률 상세</h2><span class="cx-sheet-sub" id="cxSub"></span></div>
-      <button class="cx-x" type="button" data-cx-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="cx-body" id="cxBody"></div>
   </div>

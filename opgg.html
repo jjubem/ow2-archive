@@ -588,10 +588,13 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .cxv button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   .cxv img { display: block; }
   .cxv .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
-  .cxv .hport-in { position: relative; overflow: hidden; }
+  .cxv .hport { isolation: isolate; }
+  .cxv .hport-in { position: relative; overflow: hidden; z-index: 0; }
   .cxv .cx-fbwrap { position: absolute; inset: 0; }
   .cxv .cx-fb { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--muted); line-height: 1; }
   .cxv .hport-in img, .cxv .syn-pair .phi img, .cxv .kfhi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; z-index: 1; }
+  /* 역할군 배지가 초상화(img z-index:1)에 가리지 않도록 배지 최상단 고정 */
+  .cxv .rolebadge { z-index: 9; transform: translateZ(0); }
   .cxv .syn-pair .phi { position: relative; overflow: hidden; }
   .cxv .syn-pair .phi .cx-fb { font-size: 10px; }
   .cxv .kfhi { position: relative; overflow: hidden; }

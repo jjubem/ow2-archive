@@ -563,13 +563,12 @@ details.aff nav small{color:var(--muted);font-size:11.5px;font-weight:500}
   .cx-ov[hidden] { display: none !important; }
   .cx-sheet { position: relative; width: min(1040px, 100%); max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); background: var(--bg); border-radius: 16px; overflow-y: auto; overflow-x: hidden; box-shadow: 0 24px 70px rgba(8,14,22,.45); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .cx-sheet-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; padding: 6px 14px 6px 4px; background: var(--accent-strong); color: #ffffff; border-radius: 16px 16px 0 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.14); }
-  .cxv .cx-back { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #ffffff; background: transparent; -webkit-tap-highlight-color: transparent; }
+  .cxv .cx-back { flex: 0 0 auto; width: 44px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #ffffff; background: transparent; -webkit-tap-highlight-color: transparent; }
   .cxv .cx-back:hover, .cxv .cx-back:active { background: rgba(255,255,255,.18); }
   .cxv .cx-back:focus-visible { background: rgba(255,255,255,.18); outline: 2px solid #ffffff; outline-offset: -3px; }
   .cxv .cx-back svg { width: 22px; height: 22px; }
-  .cx-sh-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .cx-sh-t { min-width: 0; display: flex; align-items: center; }
   .cx-sheet-title { color: #ffffff; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.25; }
-  .cx-sheet-sub { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cx-body { min-height: 120px; }
   .cx-load { padding: 46px 16px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); line-height: 1.7; }
   .cx-err .term { margin: 12px auto 0; }
@@ -713,11 +712,10 @@ html[data-theme="dark"] .cxv{
 .cxv .team{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:9px 9px 8px;min-width:0;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .cxv .teamhead{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#16202c;color:#fff;border-radius:10px;overflow:hidden;min-height:34px}
 html[data-theme="dark"] .cxv .teamhead{background:#0e151e;border:1px solid var(--border)}
-.cxv .teamhead .th-left{display:flex;align-items:center;gap:8px;min-width:0}
-.cxv .th-count{font-family:var(--num);font-weight:800;font-size:14px;letter-spacing:.3px;padding:8px 9px;line-height:1.1;color:#fff}
-.cxv .teamhead.ally .th-count{background:var(--ally)}
-.cxv .teamhead.enemy .th-count{background:var(--enemy)}
-.cxv .th-name{font-size:13.5px;font-weight:800;letter-spacing:.1px;white-space:nowrap}
+.cxv .teamhead .th-left{display:flex;align-items:stretch;align-self:stretch;gap:8px;min-width:0}
+.cxv .th-chip{display:flex;align-items:center;justify-content:center;padding:8px 12px;font-size:13.5px;font-weight:800;letter-spacing:.1px;line-height:1.1;white-space:nowrap;color:#fff}
+.cxv .teamhead.ally .th-chip{background:var(--ally)}
+.cxv .teamhead.enemy .th-chip{background:var(--enemy)}
 .cxv .th-roles{display:flex;align-items:center;gap:7px;padding-right:9px;font-size:11px;color:#9fb2c6}
 .cxv .th-roles .tr{display:inline-flex;align-items:center;gap:2px}
 .cxv .th-roles svg{width:12px;height:12px}
@@ -955,6 +953,8 @@ html[data-theme="dark"] .cxv{--ref-bg:#1b2430;--ref-bd:#5b6c80;--ref-pos-tx:#7fd
 .cxv .wr-title .hyb.official::before{background:#1d4f91}
 .cxv .wr-title .hyb.self{color:#052a33;background:linear-gradient(135deg,#8ee9ef 0%,#9fd0ff 100%);box-shadow:0 1px 8px rgba(34,211,238,.45)}
 .cxv .wr-title .hyb.self::before{background:#0e7490}
+/* OFF 조용한 안내 — 공식 배지 옆 저대비 작은 글씨 (ON이면 숨김) */
+.cxv .wr-title .hyb-note{font-size:11px;font-weight:700;letter-spacing:-.1px;opacity:.65;color:var(--panel-tx);white-space:nowrap;margin-left:-2px}
 /* [맵빨 반영 OFF/ON] 토글 스위치 */
 .cxv .mptog{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;border-radius:999px;padding:4px 5px 4px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.24);color:var(--panel-tx);line-height:1;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,background .15s ease}
 .cxv .mptog:hover{border-color:rgba(255,255,255,.46);background:rgba(255,255,255,.13)}
@@ -1005,7 +1005,7 @@ html[data-theme="dark"] .cxv{--ref-bg:#1b2430;--ref-bd:#5b6c80;--ref-pos-tx:#7fd
   <div class="cx-sheet" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
     <div class="cx-sheet-head">
       <button class="cx-back" type="button" data-cx-close aria-label="뒤로가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button>
-      <div class="cx-sh-t"><h2 class="cx-sheet-title" id="cxTitle">조합 승률 상세</h2><span class="cx-sheet-sub" id="cxSub"></span></div>
+      <div class="cx-sh-t"><h2 class="cx-sheet-title" id="cxTitle">조합 승률 상세</h2></div>
     </div>
     <div class="cx-body" id="cxBody"></div>
   </div>

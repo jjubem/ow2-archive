@@ -176,7 +176,7 @@
     const cards = T.players.map(p => heroCard(p, ally)).join("\n");
     return `<section class="team ${T.side}" aria-label="${name} 5인">
   <div class="teamhead ${T.side}">
-    <div class="th-left"><span class="th-count">5/5</span><span class="th-name">${name}</span></div>
+    <div class="th-left"><span class="th-chip">${name}</span></div>
     <div class="th-roles" aria-label="역할군 구성">${roleSum}</div>
   </div>
   <div class="lineup">
@@ -305,7 +305,7 @@ ${rows}
       return `<div class="hero"><div class="hport ${heroRoleEn(h)}"><div class="hport-in">${portrait(h, "cx-fbwrap")}</div></div><div class="hname" title="${esc(h)}">${esc(h)}</div><div class="hnick" title="${esc(disp)}">${nickHtml}</div></div>`;
     }).join("\n");
     return `<section class="team ${isAlly ? "ally" : "enemy"}" aria-label="${name}">
-  <div class="teamhead ${isAlly ? "ally" : "enemy"}"><div class="th-left"><span class="th-count">${rows.length}/${rows.length}</span><span class="th-name">${name}</span></div></div>
+  <div class="teamhead ${isAlly ? "ally" : "enemy"}"><div class="th-left"><span class="th-chip">${name}</span></div></div>
   <div class="lineup${rows.length > 5 ? " six" : ""}">
 ${cards}
   </div>
@@ -316,7 +316,7 @@ ${cards}
   function cxRender(key, keepScroll){
     const rows = GAME_MAP.get(key);
     const model = S.model;
-    const body = document.getElementById("cxBody"), sub = document.getElementById("cxSub");
+    const body = document.getElementById("cxBody");
     if (!rows || !rows.length || !model) { cxError(); return; }
     const first = rows[0];
     const d = first.d, g = first.g, w = first.w, map = first.m || "맵", mode = first.md || "";
@@ -347,7 +347,7 @@ ${cards}
       const mapOn = !!S.mapOn;
       html += `<section class="wrpanel${mapOn ? " map-on" : ""}" aria-label="조합 승률 비교" data-map-on="${mapOn ? 1 : 0}">
         <div class="wr-top">
-          <div class="wr-title">조합 승률<span class="hyb ${mapOn ? "self" : "official"}" id="cxHybBadge" title="${mapOn ? "자체산정 — 맵빨 반영(참고용 Hybrid) 보기 · S4.5~S6 OOS 검정에서 개선 미확인 · 기본값은 OFF(공식)" : "공식 — 맵빨 미반영 Base(map=all) 동결 조합 승률"}">${mapOn ? "자체산정" : "공식"}</span></div>
+          <div class="wr-title">조합 승률<span class="hyb ${mapOn ? "self" : "official"}" id="cxHybBadge" title="${mapOn ? "자체산정 — 맵빨 반영(참고용 Hybrid) 보기 · S4.5~S6 OOS 검정에서 개선 미확인 · 기본값은 OFF(공식)" : "공식 — 맵빨 미반영 Base(map=all) 동결 조합 승률"}">${mapOn ? "자체산정" : "공식"}</span>${mapOn ? "" : `<span class="hyb-note" id="cxMapNote" title="맵빨(전장별 보정)을 계산에 넣지 않은 공식 수치">맵 반영 없음</span>`}</div>
           <button class="mptog" id="cxMapTgl" type="button" data-cx-maptog role="switch" aria-checked="${mapOn ? "true" : "false"}" aria-label="맵빨 반영" title="맵빨 반영 OFF(기본 Base 동결) / ON(참고용 Hybrid) 전환"><span class="mpt-l" aria-hidden="true">맵빨 반영</span><span class="mpt-track" aria-hidden="true"><i class="mpt-knob"></i><span class="mpt-o off">OFF</span><span class="mpt-o on">ON</span></span></button>
         </div>
         <div class="wr-main">
@@ -392,7 +392,6 @@ ${cards}
     html += `</div>`;
     S.data = D;
     body.innerHTML = html;
-    sub.textContent = `${map} · ${d} · 그날 ${g}번째 판`;
     const sheet = document.querySelector("#cxOv .cx-sheet"); if (sheet && !keepScroll) sheet.scrollTop = 0;
     cxApplyDelta();
     const kfd = document.getElementById("cxKf");
@@ -567,7 +566,6 @@ ${on
     const ov = document.getElementById("cxOv");
     ov.hidden = false;
     document.body.style.overflow = "hidden";
-    document.getElementById("cxSub").textContent = "";
     document.getElementById("cxBody").innerHTML = '<div class="cx-load">조합 승률을 불러오는 중…</div>';
     const sheet = document.querySelector("#cxOv .cx-sheet"); if (sheet) sheet.scrollTop = 0;
     try { history.pushState({ cxComp: key }, ""); } catch (e) {}

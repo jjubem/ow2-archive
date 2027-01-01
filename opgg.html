@@ -974,6 +974,143 @@ html[data-theme="dark"] .cxv{--ref-bg:#1b2430;--ref-bd:#5b6c80;--ref-pos-tx:#7fd
 @media (min-width:761px){.cxv .metrics{--mlw:48px}}
 @media (min-width:761px) and (max-width:900px){.cxv .teams{grid-template-columns:minmax(0,1fr);gap:8px}.cxv .vs{min-height:0}.cxv .vs span{padding:0 8px;font-size:20px}}
 @media (min-width:901px) and (max-width:1024px){.cxv .metrics{--mlw:40px}.cxv .cxmrow{font-size:8px}.cxv .cxmrow .ml{padding:3px 1px}.cxv .cxmrow .mv{font-size:9.5px;padding:3px 2px 3px 1px}}
+/* ══ 주정GG 다음 묶음(2027-01-01): 주황불 점 · 팀 픽 지수 바 · 영웅 클릭 추천픽 모달 ══ */
+/* 1) 공식 / 자체산정 배지 앞 점 — 따뜻한 주황·앰버 LED 불빛 */
+.cxv .wr-title .hyb.official::before, .cxv .wr-title .hyb.self::before{width:6px;height:6px;background:radial-gradient(circle at 35% 35%,#ffe6b0 0%,#ffb64d 42%,#ff9f1c 72%,#f97316 100%);box-shadow:0 0 6px 1px rgba(255,159,28,.85),0 0 2px .5px rgba(255,206,120,.95)}
+/* 2) 카드 1행 라벨은 '체급?'로 짧아짐 — 폭 규칙은 그대로 두고 잘림 없음 */
+/* 3) 팀 픽 지수 요약 바 (기존 픽 지수 합 자리) — 두툼·선명 */
+.cxv .teamsum{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 12px 6px 11px;border-radius:11px;font-size:13px;font-weight:800;line-height:1.15;letter-spacing:-.1px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.cxv .teamsum .ts-l{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.cxv .teamsum .ts-l::before{content:"";width:4px;height:18px;border-radius:2px;background:currentColor;opacity:.6}
+.cxv .teamsum .ts-v{display:inline-flex;align-items:baseline;font-family:var(--num);font-weight:900;font-size:24px;line-height:1;letter-spacing:.2px;white-space:nowrap}
+.cxv .teamsum .ts-v small{font-size:12.5px;font-weight:800;margin-left:1px;opacity:.82}
+.cxv .teamsum.plus{color:#0a3f72;background:linear-gradient(135deg,#e6f6ff 0%,#cfe9ff 100%);border-color:#93c8f0}
+.cxv .teamsum.plus .ts-v{color:#0b63c4}
+.cxv .teamsum.minus{color:#7a2f0e;background:linear-gradient(135deg,#fff1e5 0%,#ffe0cf 100%);border-color:#f3b18d}
+.cxv .teamsum.minus .ts-v{color:#c2410c}
+.cxv .teamsum.zero{color:var(--neutral-tx);background:var(--neutral-bg);border-color:var(--neutral-bd)}
+.cxv .teamsum.zero .ts-v{color:var(--neutral-tx)}
+html[data-theme="dark"] .cxv .teamsum.plus{color:#bfe4ff;background:linear-gradient(135deg,rgba(14,116,144,.55) 0%,rgba(29,78,216,.44) 100%);border-color:rgba(103,183,255,.52)}
+html[data-theme="dark"] .cxv .teamsum.plus .ts-v{color:#8fe0ff}
+html[data-theme="dark"] .cxv .teamsum.minus{color:#ffd0ad;background:linear-gradient(135deg,rgba(154,52,18,.58) 0%,rgba(159,18,57,.44) 100%);border-color:rgba(251,146,60,.54)}
+html[data-theme="dark"] .cxv .teamsum.minus .ts-v{color:#ffb27e}
+html[data-theme="dark"] .cxv .teamsum.zero{color:var(--neutral-tx);background:var(--neutral-bg);border-color:var(--neutral-bd)}
+/* 4) 10명 팀 구성 옆 조용한 힌트 + 영웅 초상화를 버튼으로 */
+.cxv .rec-hint{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--muted);opacity:.8;letter-spacing:-.1px;white-space:nowrap}
+.cxv .hport-btn{display:block;width:100%;padding:0;cursor:pointer;font:inherit;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.cxv .hport-btn .hport-in{display:block}
+.cxv .hport-btn .hport-in img{transition:transform .18s ease}
+.cxv .hport-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,18,28,.22),0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+.cxv .hport-btn:hover .hport-in img{transform:scale(1.05)}
+.cxv .hport-btn:active{transform:translateY(0)}
+.cxv .hport-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 5) 교체 추천픽 모달 */
+.cxv #cxRec{z-index:132}
+.cxv .recmodal .modal-card{width:min(560px,100%);max-height:min(88vh,700px)}
+.cxv #cxRecBody{padding:12px 14px 14px}
+.cxv .rec-cur{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:9px 12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}
+.cxv .rec-port{position:relative;display:block;width:46px;height:46px;border-radius:11px;overflow:hidden;border:1.5px solid var(--border);background:var(--surface-2);flex:0 0 auto;isolation:isolate}
+.cxv .rec-port.lg{width:64px;height:64px;border-radius:14px}
+.cxv .rec-port.tank{background:linear-gradient(160deg,rgba(63,127,214,.32),rgba(63,127,214,.10));border-color:color-mix(in srgb,var(--role-tank) 55%,transparent)}
+.cxv .rec-port.dmg{background:linear-gradient(160deg,rgba(221,90,68,.30),rgba(221,90,68,.09));border-color:color-mix(in srgb,var(--role-dmg) 55%,transparent)}
+.cxv .rec-port.sup{background:linear-gradient(160deg,rgba(42,154,114,.30),rgba(42,154,114,.09));border-color:color-mix(in srgb,var(--role-sup) 55%,transparent)}
+.cxv .rec-port img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;z-index:1}
+.cxv .rec-port .cx-fb{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);line-height:1}
+.cxv .rec-cur-info{min-width:0}
+.cxv .rec-cur-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.cxv .rec-cur-hero{font-size:19px;font-weight:900;letter-spacing:-.2px;line-height:1.15;white-space:nowrap}
+.cxv .rec-role{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;color:#fff;line-height:1.2;white-space:nowrap}
+.cxv .rec-role.tank{background:var(--role-tank)}
+.cxv .rec-role.dmg{background:var(--role-dmg)}
+.cxv .rec-role.sup{background:var(--role-sup)}
+.cxv .rec-grade{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;line-height:1.2;white-space:nowrap}
+.cxv .rec-grade.great{background:var(--great-bg);color:var(--great-tx)}
+.cxv .rec-grade.good{background:var(--good-bg);color:var(--good-tx)}
+.cxv .rec-grade.neutral{background:var(--neutral-bg);color:var(--neutral-tx)}
+.cxv .rec-grade.bad{background:var(--bad-bg);color:var(--bad-tx)}
+.cxv .rec-grade.worst{background:var(--worst-bg);color:var(--worst-tx)}
+.cxv .rec-cur-who{margin-top:3px;display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cxv .rec-cur-stats{grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px}
+.cxv .rec-stat{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:9px;background:var(--surface);border:1px solid var(--border);min-width:0}
+.cxv .rec-stat small{font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:-.1px}
+.cxv .rec-stat b{font-family:var(--num);font-weight:800;font-size:16px;line-height:1.1;white-space:nowrap;color:var(--text)}
+.cxv .rec-stat b em{font-style:normal;font-size:10px;font-weight:700;opacity:.8;margin-left:1px}
+.cxv .rec-stat.main b{font-size:21px;font-weight:900}
+.cxv .rec-stat.main.great{background:var(--great-bg);border-color:var(--great-bd)}
+.cxv .rec-stat.main.great b{color:var(--great-tx)}
+.cxv .rec-stat.main.good{background:var(--good-bg);border-color:var(--good-bd)}
+.cxv .rec-stat.main.good b{color:var(--good-tx)}
+.cxv .rec-stat.main.neutral{background:var(--neutral-bg);border-color:var(--neutral-bd)}
+.cxv .rec-stat.main.neutral b{color:var(--neutral-tx)}
+.cxv .rec-stat.main.bad{background:var(--bad-bg);border-color:var(--bad-bd)}
+.cxv .rec-stat.main.bad b{color:var(--bad-tx)}
+.cxv .rec-stat.main.worst{background:var(--worst-bg);border-color:var(--worst-bd)}
+.cxv .rec-stat.main.worst b{color:var(--worst-tx)}
+.cxv .rec-sec{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;margin:13px 2px 7px}
+.cxv .rec-sectitle{font-size:13.5px;font-weight:800;letter-spacing:-.1px;color:var(--text);white-space:nowrap}
+.cxv .rec-sectitle b{font-weight:900}
+.cxv .rec-mode{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;line-height:1.2}
+.cxv .rec-mode i{width:5px;height:5px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 35%,#ffe6b0 0%,#ffb64d 45%,#ff9f1c 75%,#f97316 100%);box-shadow:0 0 5px 1px rgba(255,159,28,.8)}
+.cxv .rec-mode.official{background:#e9f3ff;color:#0b2b4a;border-color:#b9d4f2}
+.cxv .rec-mode.self{background:linear-gradient(135deg,#d7f6f8 0%,#d9e8ff 100%);color:#053040;border-color:#8fd0e6}
+html[data-theme="dark"] .cxv .rec-mode.official{background:#1b2a46;color:#cfe2ff;border-color:#33507c}
+html[data-theme="dark"] .cxv .rec-mode.self{background:#12333d;color:#b8f1f7;border-color:#1f6070}
+.cxv .rec-opt{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 7px;padding:7px 10px;border-radius:10px;background:var(--great-bg);border:1px solid var(--great-bd);color:var(--great-tx);font-size:11.5px;font-weight:700;line-height:1.35}
+.cxv .rec-opt b{font-weight:900;font-size:12.5px;white-space:nowrap}
+.cxv .rec-list{display:flex;flex-direction:column;gap:6px}
+.cxv .rec-card{display:grid;grid-template-columns:20px 46px minmax(0,1fr) auto;grid-template-areas:"rk port name delta" "rk port brk delta";align-items:center;column-gap:8px;row-gap:2px;padding:7px 9px 7px 7px;border-radius:12px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);min-width:0}
+.cxv .rec-card.up{border-left-color:var(--great-bd)}
+.cxv .rec-rk{grid-area:rk;display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);font-family:var(--num);font-size:12px;font-weight:800;color:var(--muted);align-self:start;margin-top:2px}
+.cxv .rec-card.up .rec-rk{background:var(--great-bg);border-color:var(--great-bd);color:var(--great-tx)}
+.cxv .rec-card .rec-port{grid-area:port}
+.cxv .rec-name{grid-area:name;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap}
+.cxv .rec-hname{font-size:14px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;line-height:1.2}
+.cxv .rec-most{display:inline-flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:#fff3d6;color:#9a5b00;border:1px solid #f0c36a;white-space:nowrap;line-height:1.2;letter-spacing:-.2px}
+html[data-theme="dark"] .cxv .rec-most{background:#3a2b0c;color:#ffd884;border-color:#8a6416}
+.cxv .rec-brk{grid-area:brk;display:flex;align-items:center;gap:4px;min-width:0;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1.25;letter-spacing:-.1px}
+.cxv .rec-brk i{font-style:normal;opacity:.5}
+.cxv .rec-brk b{font-family:var(--num);font-weight:800;font-size:11.5px;background:none;color:var(--text);letter-spacing:0;margin-left:1px}
+.cxv .rec-brk b.pos{background:none;color:var(--pos-tx)}
+.cxv .rec-brk b.neg{background:none;color:var(--neg-tx)}
+.cxv .rec-brk b.nul{background:none;color:var(--muted)}
+.cxv .rec-brk b.ref.pos{background:none;color:var(--ref-pos-tx)}
+.cxv .rec-brk b.ref.neg{background:none;color:var(--ref-neg-tx)}
+.cxv .rec-brk b.ref.nul{background:none;color:var(--muted)}
+.cxv .rec-delta{grid-area:delta;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:5px 8px 5px 9px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.cxv .rec-delta small{font-size:9px;font-weight:700;opacity:.8;letter-spacing:-.1px;line-height:1.1}
+.cxv .rec-delta b{font-family:var(--num);font-weight:900;font-size:19px;line-height:1;letter-spacing:.1px}
+.cxv .rec-delta b em{font-style:normal;font-size:10.5px;font-weight:800;margin-left:1px;opacity:.85}
+.cxv .rec-delta.up{background:var(--great-bg);border-color:var(--great-bd);color:var(--great-tx)}
+.cxv .rec-delta.dn{background:var(--worst-bg);border-color:var(--worst-bd);color:var(--worst-tx)}
+.cxv .rec-delta.flat{background:var(--neutral-bg);border-color:var(--neutral-bd);color:var(--neutral-tx)}
+.cxv .rec-mapbox{margin-top:12px;padding:9px 10px 10px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--border));background:linear-gradient(160deg,var(--surface-2) 0%,var(--surface) 100%)}
+.cxv .rec-maphead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 1px 7px}
+.cxv .rec-maptitle{font-size:12.5px;font-weight:900;letter-spacing:-.1px;color:var(--text);white-space:nowrap}
+.cxv .rec-overlap{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;line-height:1.25;border:1px solid var(--border)}
+.cxv .rec-overlap.in{background:var(--great-bg);border-color:var(--great-bd);color:var(--great-tx)}
+.cxv .rec-overlap.out{background:var(--neutral-bg);border-color:var(--neutral-bd);color:var(--neutral-tx)}
+.cxv .rec-mapfoot{margin:6px 2px 0;font-size:10.5px;font-weight:700;color:var(--muted)}
+.cxv .rec-onnote{margin-top:12px;padding:9px 12px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--muted);text-align:center}
+.cxv .rec-foot{margin:9px 2px 0;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.45;letter-spacing:-.1px}
+.cxv .rec-foot.rec-note{color:var(--text);font-weight:700;margin-top:7px}
+.cxv .rec-foot.rec-note b{font-weight:900}
+@media (max-width:480px){.cxv #cxRecBody{padding:10px 10px 12px}
+.cxv .rec-card{grid-template-columns:20px 40px minmax(0,1fr) auto;grid-template-areas:"rk port name delta" "brk brk brk brk";column-gap:7px;row-gap:5px}
+.cxv .rec-card .rec-port{width:40px;height:40px;border-radius:10px}
+.cxv .rec-hname{font-size:13.5px}
+.cxv .rec-brk{font-size:10.5px}
+.cxv .rec-delta{padding:4px 7px 4px 8px}
+.cxv .rec-delta b{font-size:17px}
+.cxv .rec-cur{padding:9px 10px;grid-template-columns:56px minmax(0,1fr);gap:8px 10px}
+.cxv .rec-port.lg{width:56px;height:56px;border-radius:12px}
+.cxv .rec-cur-hero{font-size:17.5px}
+.cxv .rec-stat.main b{font-size:19px}}
+@media (max-width:360px){.cxv .rec-card{grid-template-columns:18px 36px minmax(0,1fr) auto;column-gap:6px}
+.cxv .rec-card .rec-port{width:36px;height:36px}
+.cxv .rec-rk{width:18px;height:18px;font-size:11px}
+.cxv .rec-delta b{font-size:16px}
+.cxv .rec-stat b{font-size:14.5px}
+.cxv .rec-stat.main b{font-size:17px}}
 </style>
 </head>
 <body>
@@ -1014,6 +1151,13 @@ html[data-theme="dark"] .cxv{--ref-bg:#1b2430;--ref-bd:#5b6c80;--ref-pos-tx:#7fd
     <div class="modal-card" role="document">
       <div class="modal-head"><h3 id="cxTermTitle"></h3><button class="modal-x" type="button" data-cx-termclose aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="modal-body" id="cxTermBody"></div>
+    </div>
+  </div>
+  <div class="modal recmodal" id="cxRec" role="dialog" aria-modal="true" aria-labelledby="cxRecTitle" hidden>
+    <div class="modal-backdrop" data-cx-recclose></div>
+    <div class="modal-card" role="document">
+      <div class="modal-head"><h3 id="cxRecTitle">교체 추천픽</h3><button class="modal-x" type="button" data-cx-recclose aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="modal-body" id="cxRecBody"></div>
     </div>
   </div>
 </div>

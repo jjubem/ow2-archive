@@ -67,7 +67,7 @@
   }
   .topbar-inner {
     max-width: 1012px; margin: 0 auto; min-height: 34px;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
   }
   .topbar .brand {
     justify-self: start; min-width: 0; max-width: 100%;
@@ -469,11 +469,56 @@
   .six-diff-pos { color: var(--win); font-weight: 800; }
   .six-diff-neg { color: var(--loss); font-weight: 800; }
   .six-subcard { background: var(--surface-2); box-shadow: none; }
+
+  /* ── JJ.GG ▾ 사이트 드롭다운 메뉴 + 패러디 푸터 ──────────────────────────── */
+  :root { --jj1: #7fb3ff; --jj2: #b7a2ff; --jjsoft: rgba(110,168,255,.16); }
+  @media (prefers-color-scheme: light) { :root { --jj1: #2f6bff; --jj2: #6d5efc; --jjsoft: rgba(47,107,255,.13); } }
+  .jjnav { position: relative; display: inline-flex; flex: none; }
+  .jjhome { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 32px; padding: 0 10px 0 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-appearance: none; appearance: none; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+  .jjhome:hover { text-decoration: none; border-color: var(--jj1); box-shadow: 0 0 0 3px var(--jjsoft); }
+  .jjhome .jt { display: inline-block; }
+  .jjhome .jd { color: var(--jj1); }
+  .jjhome .jg { background: linear-gradient(120deg, var(--jj1) 15%, var(--jj2) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .jjhome .jc { width: 11px; height: 11px; flex: none; margin-left: 1px; color: var(--muted); transition: color .16s ease, transform .2s ease; }
+  .jjhome:hover .jc { color: var(--jj1); }
+  .jjhome[aria-expanded="true"] { border-color: var(--jj1); box-shadow: 0 0 0 3px var(--jjsoft); }
+  .jjhome[aria-expanded="true"] .jc { transform: rotate(180deg); color: var(--jj1); }
+  .jjmenu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 80; min-width: 200px; margin: 0; padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 22px 48px -18px rgba(10,15,25,.52), 0 2px 8px rgba(10,15,25,.10); display: flex; flex-direction: column; gap: 1px; }
+  .jjmenu[hidden] { display: none !important; }
+  .jji { display: flex; align-items: center; gap: 9px; margin: 0; padding: 9px 10px; border-radius: 9px; font-size: 13px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--text); text-decoration: none; white-space: nowrap; transition: background .12s ease; }
+  .jji:hover, .jji:focus-visible { text-decoration: none; background: var(--jjsoft); }
+  .jji small { margin-left: auto; padding-left: 16px; font-size: 10.5px; font-weight: 700; letter-spacing: .01em; color: var(--muted); }
+  .jji[aria-current="page"] { background: var(--jjsoft); font-weight: 800; }
+  .jji[aria-current="page"]::after { content: "현재"; margin-left: auto; padding-left: 16px; font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--jj1); }
+  .jjdot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c, var(--jj1)); }
+  .jjdot-home { background: linear-gradient(135deg, var(--jj1), var(--jj2)); }
+  .jjsep { height: 1px; margin: 4px 4px 5px; background: var(--border); opacity: .9; }
+  .jjfoot { max-width: 820px; margin: 30px auto 4px; padding: 15px 10px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px; line-height: 1.9; font-weight: 500; letter-spacing: .01em; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+  .jjfoot p { margin: 0; }
+  .jjfoot b { font-weight: 800; color: var(--text); opacity: .82; letter-spacing: -.005em; }
+  .jjfoot i { font-style: normal; opacity: .4; padding: 0 2px; }
+  .jjfoot .jjc { color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .jjfoot .jjt { display: inline-block; max-width: 100%; vertical-align: top; }
+  @media (max-width: 720px) { .jjfoot { margin-top: 24px; padding: 13px 2px 0; font-size: 11px; line-height: 1.8; } }
+  @media (max-width: 480px) { .topbar-inner { gap: 6px; } }
+  @media (max-width: 400px) { .jjhome { padding: 0 8px; gap: 2px; font-size: 12px; } }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
+    <div class="jjnav">
+      <button type="button" class="jjhome jjdrop" id="jjMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="jjMenu" aria-label="JJ.GG 사이트 메뉴" title="JJ.GG 사이트 메뉴"><span class="jt">JJ<span class="jd">.</span><span class="jg">GG</span></span><svg class="jc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <nav class="jjmenu" id="jjMenu" aria-label="JJ.GG 사이트 메뉴" hidden>
+        <a class="jji jjihome" href="index.html"><i class="jjdot jjdot-home" aria-hidden="true"></i>홈<small>JJ.GG</small></a>
+        <div class="jjsep" role="separator"></div>
+        <a class="jji" href="ps.html" style="--c:#2563eb"><i class="jjdot" aria-hidden="true"></i>주정PS</a>
+        <a class="jji" href="opgg.html" style="--c:#0b9b6c"><i class="jjdot" aria-hidden="true"></i>주정GG</a>
+        <a class="jji" href="archive.html" style="--c:#d97706" aria-current="page"><i class="jjdot" aria-hidden="true"></i>기록보관소</a>
+        <a class="jji" href="namuwiki.html" style="--c:#6958f5"><i class="jjdot" aria-hidden="true"></i>나무위키</a>
+        <a class="jji" href="fancafe.html" style="--c:#e5484d"><i class="jjdot" aria-hidden="true"></i>팬카페</a>
+      </nav>
+    </div>
     <a class="brand" id="brandTap" href="archive.html" title="기록보관소 첫 화면으로 (로고 2초 안에 5번 탭 = 관리자 모드)">
       <div class="badge-ow">OW2</div>
       <div class="txt">
@@ -522,6 +567,12 @@
   </div>
 
   <main id="view"></main>
+
+  <footer class="jjfoot" aria-label="JJ.GG 사업자 정보 (패러디)">
+    <p><b>(주)주정뱅이팀</b> <i>|</i> <span class="jjt">대표: 주정뱅이</span> <i>|</i> <span class="jjt">사업자등록번호: 846-55-00894</span></p>
+    <p><span class="jjt">주소: 왕의 길 A거점 옆 지하 2층</span> <i>|</i> <span class="jjt">고객센터: 큐 돌리는 중에만 운영 (3연승 시 조기 마감)</span></p>
+    <p><span class="jjt">통신판매업신고: 제2026-남극반도-0044호</span> <i>|</i> <span class="jjt"><span class="jjc">© 2026 JJ.GG</span> · 본 사이트는 실제 기업이 아닙니다.</span></p>
+  </footer>
 </div>
 <div class="toast" id="toast">저장됐어요!</div>
 
@@ -4634,5 +4685,14 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("online", () => { if (isPendingSync()) pushSync(); });
 </script>
+<script>/* JJ.GG ▾ 사이트 메뉴 — 누르면 열림, 바깥 클릭·Esc·해시 이동이면 닫힘 */
+(function(){var b=document.getElementById('jjMenuBtn'),m=document.getElementById('jjMenu');if(!b||!m)return;
+function set(o){m.hidden=!o;b.setAttribute('aria-expanded',String(o));}
+b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(m.hidden);});
+document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){set(false);b.focus();}});
+window.addEventListener('hashchange',function(){set(false);});
+window.addEventListener('pageshow',function(){set(false);});
+})();</script>
 </body>
 </html>

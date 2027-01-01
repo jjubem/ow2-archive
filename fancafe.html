@@ -40,7 +40,6 @@ html[data-theme="dark"] {
 .themebtn{position:absolute;top:0;right:4px;z-index:3;width:40px;height:40px;border:0;background:none;padding:0;font-size:16px;line-height:1}
 html[data-theme="dark"],html[data-theme="dark"] body{color-scheme:dark;background:#17191d}
 html[data-theme="dark"] .b.v{background:#2f7d43}
-html[data-theme="dark"] .mn .afb{box-shadow:none}
 html[data-theme="dark"] .av.no{background-color:#3a4048}html[data-theme="dark"] .av.no::before,html[data-theme="dark"] .av.no::after{background:#949ca6}
 
 *{box-sizing:border-box;min-width:0}
@@ -64,8 +63,7 @@ a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button{fo
 aside{font-size:13px}
 .info{border-top:2px solid var(--ln-333);padding:12px 2px}.info .o{display:flex;gap:10px;align-items:center}.info b{display:block;font-size:14px}.info dl{display:grid;grid-template-columns:1fr auto;gap:3px;margin:10px 0 0;color:var(--t)}.info dd{margin:0;color:var(--tx-222)}
 .mn{border-top:1px solid var(--ln-333);border-bottom:1px solid var(--l);padding:6px 0}.mn a{display:block;padding:5px 4px}.mn .bg{font-weight:800;font-size:15px;color:var(--tx-111)}.mn a.on{color:var(--g);font-weight:700}.mn hr{border:0;border-top:1px solid var(--l);margin:6px 0}.mn h3{font-size:13px;padding:5px 4px}.mn .in{padding-left:14px}.mn .in::before{content:"";display:inline-block;width:11px;height:12px;border:1px solid var(--ln-aaa);border-radius:1px;margin-right:7px;vertical-align:-2px;background:linear-gradient(#aaa,#aaa) 2px 3px/5px 1px no-repeat,linear-gradient(#aaa,#aaa) 2px 6px/5px 1px no-repeat}
-.mn a[href="#members"]{display:inline-block}.afb{float:right;border:0;background:none;font:inherit;color:var(--tx-777);padding:5px 4px;cursor:pointer;white-space:nowrap}.afb::after{content:" ▾";font-size:11px}.afb[aria-expanded=true]{color:var(--g);font-weight:700}.afb[aria-expanded=true]::after{content:" ▴"}
-.af{border-bottom:1px solid var(--l);padding:6px 0 8px}.af[hidden]{display:none}.af a{display:flex;justify-content:space-between;align-items:baseline;padding:5px 4px 5px 14px}.af small{color:var(--tx-777);font-size:11.5px}html.jj-app .af,html.jj-app .afb{display:none}
+.mn a[href="#members"]{display:inline-block}
 details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10px 4px;cursor:pointer;list-style:none}.p summary::-webkit-details-marker{display:none}.p summary::after{content:"펼치기";float:right;font-weight:400;font-size:12px;color:var(--tx-777)}.p[open] summary::after{content:"접기"}
 .p a{display:block;padding:5px 4px;line-height:1.4}.p time{color:var(--tx-777);font-size:12px;margin-right:5px}.p>div{padding-bottom:8px}.p table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}.p td{padding:3px 4px}.p td+td{text-align:right}.p .x{font-weight:700}.sm{padding:4px;color:var(--t);font-size:12px}
 .hd{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}.hd h2{font-size:22px;line-height:1.3}
@@ -119,7 +117,7 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 @media(max-width:860px){
 .w{padding:0}.ban{min-height:0;padding:9px 12px;gap:6px}.ban h1{font-size:18px}.ban p{font-size:10.5px}.f{width:auto;justify-content:flex-end;gap:0;flex:none;padding-left:4px}.f span{font-size:0;line-height:0;margin-left:-9px}.f span:first-child{margin-left:0}.f img{width:29px;height:29px;border-width:2px;margin:0}
 .g{display:block;margin-top:0}main{padding:14px 12px}aside{padding:0 12px}.info{display:none}
-.mn{position:sticky;top:0;background:var(--bg-fff);display:flex;overflow-x:auto;padding:0;margin:0 -12px;border-top:0;z-index:2}.mn a,.mn .in{flex:none;padding:12px}.mn .in::before,.mn hr,.mn h3{display:none}.mn a.on{box-shadow:inset 0 -3px var(--g)}.afb span{display:none}.mn .afb{float:none;flex:none;margin-left:auto;position:sticky;right:0;background:var(--bg-fff);padding:12px 12px 12px 10px;box-shadow:-8px 0 8px -4px #fff}.af:not([hidden]){display:flex;margin:0 -12px;padding:0 6px;background:var(--bg-fafbfc)}.af a{flex:1;justify-content:center;padding:12px 2px;font-size:12.5px;white-space:nowrap}.af small{display:none}
+.mn{position:sticky;top:0;background:var(--bg-fff);display:flex;overflow-x:auto;padding:0;margin:0 -12px;border-top:0;z-index:2}.mn a,.mn .in{flex:none;padding:12px}.mn .in::before,.mn hr,.mn h3{display:none}.mn a.on{box-shadow:inset 0 -3px var(--g)}
 .hd h2{font-size:19px}.r.h{display:none}.r{display:grid;grid-template-columns:auto auto auto 1fr 46px;justify-items:start;column-gap:8px;padding:11px 0;font-size:12px}.r .s{grid-column:1/5;grid-row:1;font-size:15px;line-height:1.45}.r .s i,.r .c0{display:none}.r .n{color:var(--t)}.r .li{display:none}.r .n,.r .dt,.r .vw{grid-row:2}.r .vw::before{content:"조회 "}.r .bx{display:block;grid-column:5;grid-row:1/3;align-self:center;justify-self:end;background:var(--bg-f4f5f7);border-radius:6px;padding:7px 0;width:42px;text-align:center;line-height:1.25;font-size:11px}.r .bx b{display:block;font-size:14px;color:var(--tx-222)}.r.no .bx{display:none}.r.no .n,.r.no .dt,.r.no .vw{display:none}
 .ar{border:0;padding:0}.jj>span{gap:14px;padding:18px 16px}.jp{width:58px;height:58px}.jp i{font-size:25px;right:-9px}.je{font-size:42px}.ar h2{font-size:20px}.bd{padding:20px 0 28px;min-height:120px}.c{padding:12px 0}.c.re{padding-left:34px}.p summary{padding:13px 4px}.p a{padding:9px 4px}.mm{grid-template-columns:1fr}.pg a,.pg .pgb{min-width:0;padding:8px 5px;font-size:13px}}
 /* ── 댓글(관리자 모드에서만 수정 버튼) ── */
@@ -213,15 +211,65 @@ details.p{border-bottom:1px solid var(--l)}.p summary{font-weight:700;padding:10
 .ehint-s{margin-top:8px;font-size:13px;font-weight:600;color:#9aa1ab;line-height:1.4}
 .ehint-b{margin-top:16px;display:inline-block;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#d1d5db;font-size:12px;font-weight:700;border-radius:8px;padding:7px 16px;cursor:pointer;font-family:inherit}
 .ehint-b:hover{background:rgba(255,255,255,.12)}
+
+/* ── JJ.GG ▾ 사이트 드롭다운 메뉴 + 패러디 푸터 ─────────────────────────── */
+:root{--jj1:#2f6bff;--jj2:#6d5efc;--jjsoft:rgba(47,107,255,.13)}
+html[data-theme="dark"]{--jj1:#7fb3ff;--jj2:#b7a2ff;--jjsoft:rgba(110,168,255,.18)}
+.jjnav{position:absolute;top:5px;left:6px;z-index:60;display:inline-flex}
+.jjhome{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 8px 0 8px;border-radius:999px;background:var(--bg-fff);border:1px solid var(--ln-e1e5e9);color:var(--tx-222);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:border-color .16s ease,box-shadow .16s ease}
+.jjhome:hover{text-decoration:none;border-color:var(--jj1);box-shadow:0 0 0 3px var(--jjsoft)}
+.jjhome .jt{display:inline-block}
+.jjhome .jd{color:var(--jj1)}
+.jjhome .jg{background:linear-gradient(120deg,var(--jj1) 15%,var(--jj2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.jjhome .jc{width:11px;height:11px;flex:none;margin-left:1px;color:var(--tx-777);transition:color .16s ease,transform .2s ease}
+.jjhome:hover .jc{color:var(--jj1)}
+.jjhome[aria-expanded="true"]{border-color:var(--jj1);box-shadow:0 0 0 3px var(--jjsoft)}
+.jjhome[aria-expanded="true"] .jc{transform:rotate(180deg);color:var(--jj1)}
+.jjmenu{position:absolute;top:calc(100% + 8px);left:0;z-index:80;min-width:200px;margin:0;padding:6px;border-radius:14px;background:var(--bg-fff);border:1px solid var(--ln-e1e5e9);box-shadow:0 22px 44px -18px rgba(10,15,25,.42),0 2px 8px rgba(10,15,25,.10);display:flex;flex-direction:column;gap:1px}
+.jjmenu[hidden]{display:none!important}
+.jji{display:flex;align-items:center;gap:9px;margin:0;padding:9px 10px;border-radius:9px;font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--tx-222);text-decoration:none;white-space:nowrap}
+.jji:hover,.jji:focus-visible{text-decoration:none;background:var(--jjsoft)}
+.jji small{margin-left:auto;padding-left:16px;font-size:10.5px;font-weight:700;letter-spacing:.01em;color:var(--tx-888)}
+.jji[aria-current="page"]{background:var(--jjsoft);font-weight:800}
+.jji[aria-current="page"]::after{content:"현재";margin-left:auto;padding-left:16px;font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--jj1)}
+.jjdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--jj1))}
+.jjdot-home{background:linear-gradient(135deg,var(--jj1),var(--jj2))}
+.jjsep{height:1px;margin:4px 4px 5px;background:var(--ln-e1e5e9)}
+.jjfoot{margin:0;padding:15px 12px 28px;border-top:1px solid var(--ln-e6e6e6);color:var(--tx-888);font-size:11.5px;line-height:1.9;font-weight:500;letter-spacing:.01em;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.jjfoot p{margin:0}
+.jjfoot b{font-weight:800;color:var(--tx-555);letter-spacing:-.005em}
+.jjfoot i{font-style:normal;opacity:.45;padding:0 2px}
+.jjfoot .jjc{color:var(--g);font-weight:700;white-space:nowrap}
+.jjfoot .jjt{display:inline-block;max-width:100%;vertical-align:top}
+@media(max-width:720px){.jjfoot{padding:13px 12px 24px;font-size:11px;line-height:1.8}.jjmenu{min-width:188px}}
+@media(max-width:350px){.jjhome{padding:0 6px;gap:1px;font-size:11.5px}.jjhome .jc{width:10px;height:10px}}
 </style></head><body>
+<div class="jjnav">
+  <button type="button" class="jjhome jjdrop" id="jjMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="jjMenu" aria-label="JJ.GG 사이트 메뉴" title="JJ.GG 사이트 메뉴"><span class="jt">JJ<span class="jd">.</span><span class="jg">GG</span></span><svg class="jc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <nav class="jjmenu" id="jjMenu" aria-label="JJ.GG 사이트 메뉴" hidden>
+    <a class="jji jjihome" href="index.html"><i class="jjdot jjdot-home" aria-hidden="true"></i>홈<small>JJ.GG</small></a>
+    <div class="jjsep" role="separator"></div>
+    <a class="jji" href="ps.html" style="--c:#2563eb"><i class="jjdot" aria-hidden="true"></i>주정PS</a>
+    <a class="jji" href="opgg.html" style="--c:#0b9b6c"><i class="jjdot" aria-hidden="true"></i>주정GG</a>
+    <a class="jji" href="archive.html" style="--c:#d97706"><i class="jjdot" aria-hidden="true"></i>기록보관소</a>
+    <a class="jji" href="namuwiki.html" style="--c:#6958f5"><i class="jjdot" aria-hidden="true"></i>나무위키</a>
+    <a class="jji" href="fancafe.html" style="--c:#e5484d" aria-current="page"><i class="jjdot" aria-hidden="true"></i>팬카페</a>
+  </nav>
+</div>
 <button class="themebtn" type="button" data-theme-btn aria-label="다크모드 켜고 끄기"></button>
 <div class="top" id="topnote">가상 팬카페 · 회원과 글은 창작<i class="egdot" aria-hidden="true"></i></div>
 <div class="ab" id="ab" hidden><span>🔧 관리자 모드 · 편집은 이 브라우저에만 저장돼요</span><button type="button" id="abx">JSON 내보내기</button><button type="button" id="abz">편집 초기화</button></div>
 <div class="w"><div class="ban"><div><h1><a href="#list">주정뱅이팀 팬카페</a></h1><p>구독자보다 회원이 많은 카페</p></div><div class="f" id="f"></div></div>
 <div class="g"><aside><div class="info"><div class="o"><span class="av" id="mg"></span><div><span class="gr">매니저</span><b><a href="#u/%EC%9C%A0%EB%A6%AC%EC%BB%B5">유리컵</a></b></div></div><dl><dt>카페 만든 날</dt><dd>2026.04.05.</dd><dt>회원</dt><dd><a href="#members" id="mc"></a></dd></dl></div>
 <nav class="mn" id="mn"></nav>
-<nav class="af" id="af" aria-label="제휴사이트" hidden><a href="ps.html">주정PS<small>영웅 통계</small></a><a href="opgg.html">주정GG<small>전적 검색</small></a><a href="namuwiki.html">나무위키<small>팀 문서</small></a><a href="archive.html">기록보관소<small>경기 기록</small></a></nav></aside><main id="v"></main>
-</div></div>
+</aside><main id="v"></main>
+</div>
+<footer class="jjfoot" aria-label="JJ.GG 사업자 정보 (패러디)">
+  <p><b>(주)주정뱅이팀</b> <i>|</i> <span class="jjt">대표: 주정뱅이</span> <i>|</i> <span class="jjt">사업자등록번호: 846-55-00894</span></p>
+  <p><span class="jjt">주소: 왕의 길 A거점 옆 지하 2층</span> <i>|</i> <span class="jjt">고객센터: 큐 돌리는 중에만 운영 (3연승 시 조기 마감)</span></p>
+  <p><span class="jjt">통신판매업신고: 제2026-남극반도-0044호</span> <i>|</i> <span class="jjt"><span class="jjc">© 2026 JJ.GG</span> · 본 사이트는 실제 기업이 아닙니다.</span></p>
+</footer>
+</div>
 <script src="fancafe_data.js"></script>
 <script>{
 const D=window.FANCAFE_DATA,IMG={"주정": "img/players/jujeong.webp", "남극": "img/players/namgeuk.webp", "여니": "img/players/yeoni.webp", "거북": "img/players/geobuk.webp", "정성": "img/players/jeongseong.webp", "바움": "img/players/baum.webp"};
@@ -413,7 +461,7 @@ const at=s=>e(s).replace(/^@([^\s&]+)/,(m,n)=>`<a class="tg" href="${ul(n)}">@${
 const jt=k=>{const m=k.match(/^([가-힣]+)(.*)$/u),n=m&&m[1];if(!m||!(T.includes(n)||D.hero[n]))return`<span class="je">${e(k)}</span>`;return`<span class="jp">${T.includes(n)?`<img src="${IMG[n]}" alt="${n}">`:`<b>${n[0]}</b><img src="${e(D.hero[n])}" alt="${n}" onerror="this.remove()">`}${m[2]?`<i>${e(m[2])}</i>`:''}</span>`};
 const jj=l=>{const m=l.match(/^\[짤: (.+?) \| (.+)\]$/);return m?`<span class="jj"><span>${m[1].split(/\s+/).map(jt).join('')}</span><small>${e(m[2])}</small></span>`:`<span class="at">${e(l)}</span>`};
 const isP=l=>/^\[(첨부 이미지|짤): .*\]$/.test(l),lnk=l=>e(l).replace(/(https?:\/\/[^\s()<>]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'),body=p=>p.body.map(l=>isP(l)?jj(l):lnk(l)).join('\n');
-const menu=on=>{const a=(b,c='')=>`<a class="${c}${b==on?' on':''}" href="${bl(b)}"${b==on?' aria-current="page"':''}>${nm(b)}</a>`;$('mn').innerHTML=a('전체','bg')+a('인기글','bg')+a('패치노트','bg')+a('단체/잡담','bg')+a('일상/뉴스','bg')+`<hr><h3>응원방</h3>${['주정','남극','여니','거북',G].map(k=>a(k,'in')).join('')}<hr><a class="${on=='members'?'on':''}" href="#members">회원 목록</a><button type="button" class="afb" id="afb" aria-controls="af" aria-expanded="${!$('af').hidden}">제휴<span>사이트</span></button>`;const x=$('mn').querySelector('.on');if(x&&!matchMedia('(min-width:861px)').matches)$('mn').scrollLeft=x.offsetLeft-60};
+const menu=on=>{const a=(b,c='')=>`<a class="${c}${b==on?' on':''}" href="${bl(b)}"${b==on?' aria-current="page"':''}>${nm(b)}</a>`;$('mn').innerHTML=a('전체','bg')+a('인기글','bg')+a('패치노트','bg')+a('단체/잡담','bg')+a('일상/뉴스','bg')+`<hr><h3>응원방</h3>${['주정','남극','여니','거북',G].map(k=>a(k,'in')).join('')}<hr><a class="${on=='members'?'on':''}" href="#members">회원 목록</a>`;const x=$('mn').querySelector('.on');if(x&&!matchMedia('(min-width:861px)').matches)$('mn').scrollLeft=x.offsetLeft-60};
 const PB='패치읽어줌',pbPin=()=>{let b=null;for(const p of D.posts)if(p.author===PB&&p.title.startsWith('[패치]')&&(!b||p.time>b.time||(p.time===b.time&&p.no>b.no)))b=p;return b},row=(p,no)=>{const pc=!!no&&p.author===PB;return `<div class="r${no?' no':''}" data-p="${p.no}"><span class="c0">${no?'<span class="lb">공지</span>':e(p.board=='단체/잡담'?'자유게시판':gp(p.board)==G&&bk==G?'용병':gp(p.board)).replace('·용병','·<br>용병')}</span><a class="s" href="#p${p.no}">${pc?'<span class="pbc">공지 · 패치</span>':''}${e(p.title)}${p.body.some(isP)?'<span class="pic" title="사진"></span>':''}${totalC(p)?`<i>[${totalC(p)}]</i>`:''}</a><span class="n">${av(p.author,'sm')}${nk(p.author)}${vb(p.author)}</span><span class="dt">${dt(p.time)}</span><span class="vw">${dispView(p)}</span><span class="li">${p.rec+like.has(p.no)}</span><a class="bx" href="#p${p.no}"><b>${totalC(p)}</b>댓글</a></div>`};
 const ADS=[
  {to:'#p47',t:'간장공장 직원 모집',d:'공장장님이 말을 끝까지 못 함 · 간장 냄새 나면 우대',ic:'[짤: 주정🍶 거북🍶 | 간장_공장_채용공고.jpg]',c:'견학 후기 보기 →'},
@@ -451,7 +499,6 @@ const user=m=>{menu('members');const t=tabs[m.nick]||(m.p.length||!m.c.length?'p
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({like:[...like]}))}catch{}};
 $('v').onclick=v=>{const mo=v.target.closest('[data-m]'),tb=v.target.closest('[data-t]');if(mo){ms=mo.dataset.m;return mem()}if(tb){tabs[cu.nick]=tb.dataset.t;return user(cu)}};
 $('v').addEventListener('click',v=>{const r=v.target.closest('.r[data-p]');if(r&&!v.target.closest('a,button'))location.hash='#p'+r.dataset.p});
-document.addEventListener('click',v=>{const b=v.target.closest('#afb');if(b){const n=$('af');n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden)}});
 document.addEventListener('click',v=>{const a=v.target.closest('a[href^="#"]');if(a){pos[cur]=scrollY;clk=true;if(a.closest('#mn,.ban'))kw=''}},true);
 const go=()=>{const h=location.hash.slice(1),k=h.match(/^p(\d+)(?:c(\d+))?$/),p=k&&D.posts.find(p=>p.no==k[1]);let q=[];try{q=h.split('/').map(decodeURIComponent)}catch{}
 cu=q[0]=='u'?M[q[1]]:null;document.body.classList.toggle('prof',!!cu);const back=!clk&&pos[location.hash];clk=false;cur=location.hash;
@@ -641,4 +688,13 @@ if(egTitleEl)egTitleEl.addEventListener('click',()=>{
 document.addEventListener('keydown',v=>{if(v.key==='Escape'&&egActive)endEgg(true)});
 addEventListener('hashchange',go);
 renderAdmin();go();
-}</script></body></html>
+}</script><script>/* JJ.GG ▾ 사이트 메뉴 — 누르면 열림, 바깥 클릭·Esc·해시 이동이면 닫힘 */
+(function(){var b=document.getElementById('jjMenuBtn'),m=document.getElementById('jjMenu');if(!b||!m)return;
+function set(o){m.hidden=!o;b.setAttribute('aria-expanded',String(o));}
+b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();set(m.hidden);});
+document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){set(false);b.focus();}});
+window.addEventListener('hashchange',function(){set(false);});
+window.addEventListener('pageshow',function(){set(false);});
+})();</script>
+</body></html>

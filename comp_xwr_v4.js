@@ -24,7 +24,7 @@
   const CLOSE_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const Q_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg>';
 
-  const S = { model: null, kf: null, mapr: null, loading: null, key: null, open: false, data: null, termOpen: false, termLast: null, mapOn: false };   // mapOn: 맵빨 반영 OFF(false, 기본 Base 동결) / ON(true, 참고용 Hybrid)
+  const S = { model: null, kf: null, mapr: null, loading: null, key: null, open: false, data: null, termOpen: false, termLast: null, mapOn: false, recOpen: false, recSel: null, recLast: null };   // mapOn: 맵 반영 OFF(false, 기본 Base 동결) / ON(true, 참고용 Hybrid)
 
   // ── 작은 도우미 ───────────────────────────────────────────────────────────
   const normHero = h => HERO_ALIAS[h] || h;
@@ -84,7 +84,7 @@
   }
 
   // ── 모델 계산 (build_v4.py와 같은 식) ─────────────────────────────────────
-  function buildTeam(rows, isAlly, model, mapName){
+  function buildTeam(rows, isAlly, model, mapName, mapOnOverride){
     const heroes = model.heroes, pairs = model.pairs, cal = model.calibration;
     if (rows.length !== 5) return null;
     const names = rows.map(r => normHero(r.h));
@@ -99,7 +99,7 @@
     });
     const ind_d = ind.map(round2), syn_d = syn.map(round2);
     // 맵빨 — OFF: 표시용 Δ%p(mp)만 · ON: 합산 기여(mc = 25 × β1 × Δlogit_map)를 픽 지수·z에 실제로 더한다
-    const mapOn = !!S.mapOn;
+    const mapOn = mapOnOverride === undefined ? !!S.mapOn : !!mapOnOverride;   // 교체 추천픽은 OFF/ON 양쪽 기준을 계산해야 해서 덮어쓰기 허용(인자 없으면 기존과 100% 동일)
     const mp = names.map(n => mapDeltaPpOf(mapName, n));
     const dlog = names.map(n => mapDeltaLogitOf(mapName, n));
     const mc = dlog.map(d => d === null ? 0 : 25 * B1 * d);
@@ -133,10 +133,191 @@
              pairMissing, sum_pick_d: round2(pick_d.reduce((s, v) => s + v, 0)), sum_pick: pick.reduce((s, v) => s + v, 0), z, wr, role_count };
   }
 
+  // ── 개인 모스트 딱지 — data.js(OW2_SEED.matches)의 실측 출전 기록을 런타임 집계 ──────────────
+  //   멤버별·역할군별 출전 판수 내림차순 상위 3(동률 포함)을 '개인 모스트'로 본다. 추가 JSON·서버 요청 없음.
+  const MOST_TOP = 3;
+  const mostCache = {};
+  function seedMemberKey(member){
+    const seed = window.OW2_SEED;
+    if (!seed || !Array.isArray(seed.members)) return member;
+    const hit = seed.members.find(x => x && (x.id === member || x.label === member));
+    return hit ? hit.id : member;
+  }
+  function memberHeroStats(member){
+    if (mostCache[member]) return mostCache[member];
+    const out = {}, seed = window.OW2_SEED, key = seedMemberKey(member), model = S.model;
+    if (seed && Array.isArray(seed.matches) && model) {
+      seed.matches.forEach(m => {
+        const h0 = m && m.p && m.p[key]; if (!h0) return;
+        const h = normHero(h0); if (!model.heroes[h]) return;
+        const o = out[h] || (out[h] = { n: 0, w: 0 });
+        o.n++; if (m.w) o.w++;
+      });
+    }
+    const byRole = {};
+    Object.keys(out).forEach(h => {
+      const role = model.heroes[h].role;
+      (byRole[role] = byRole[role] || []).push({ hero: h, n: out[h].n, w: out[h].w });
+    });
+    Object.keys(byRole).forEach(r => byRole[r].sort((a, b) => b.n - a.n || (a.hero < b.hero ? -1 : a.hero > b.hero ? 1 : 0)));
+    const res = { counts: out, byRole };
+    mostCache[member] = res; return res;
+  }
+  function mostOf(stats, role, hero){
+    if (!stats) return null;
+    const arr = stats.byRole[role] || []; if (!arr.length) return null;
+    const hit = arr.find(x => x.hero === hero); if (!hit || !hit.n) return null;
+    const th = arr[Math.min(MOST_TOP - 1, arr.length - 1)].n;      // 3위와 동률이면 함께 모스트
+    return hit.n >= th ? { n: hit.n, w: hit.w } : null;
+  }
+
+  // ── 교체 추천픽 — 같은 역할군 후보(팀 5인·자기 자신 제외)를 실제 모델로 다시 계산 ──────────────
+  function recList(side, idx, on){
+    const D = S.data, model = S.model;
+    if (!D || !model) return null;
+    const T = side === "ally" ? D.A : D.E;
+    if (!T || !T.players || !T.players[idx]) return null;
+    const rows = T.players.map(pl => ({ h: pl.hero }));
+    const base = buildTeam(rows, side === "ally", model, D.map, on);
+    if (!base) return null;
+    const cur = base.names[idx], role = model.heroes[cur].role;
+    const occupied = {}; base.names.forEach(n => { occupied[n] = 1; });
+    const out = [];
+    Object.keys(model.heroes).forEach(h => {
+      const hx = model.heroes[h];
+      if (hx.role !== role || occupied[h]) return;
+      const rr = rows.slice(); rr[idx] = { h };
+      const nb = buildTeam(rr, side === "ally", model, D.map, on);
+      if (!nb) return;
+      const np = nb.players[idx];
+      out.push({ hero: h, role: hx.role, role_en: ROLE_EN[hx.role],
+        delta: round2(nb.sum_pick_d - base.sum_pick_d), sum_d: nb.sum_pick_d,
+        ind_d: np.ind_d, syn_d: np.syn_d, mc_d: np.mc_d, mp: np.mp, pick_d: np.pick_d });
+    });
+    out.sort((a, b) => b.delta - a.delta || (a.hero < b.hero ? -1 : a.hero > b.hero ? 1 : 0));
+    return { side, idx, on: !!on, base: base.sum_pick_d, cur, role, role_en: ROLE_EN[role], curPlayer: base.players[idx], list: out };
+  }
+
+  function recPortrait(hero, roleEn, extra){
+    const img = heroImg(hero);
+    return `<span class="rec-port ${roleEn}${extra ? " " + extra : ""}"><span class="cx-fb">${esc((hero || "?").slice(0, 1))}</span>${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}</span>`;
+  }
+  function recBrk(c, on){
+    const ind = `<span>체급 <b class="num ${c.ind_d >= 0 ? "pos" : "neg"}">${ppTxt(c.ind_d)}</b></span>`;
+    const mapTxt = on ? (c.mc_d === null ? "—" : ppTxt(c.mc_d)) : palTxt(c.mp);
+    const mapCls = on ? (c.mc_d === null || c.mc_d === 0 ? "nul" : (c.mc_d > 0 ? "pos" : "neg")) : ("ref " + palCls(c.mp));
+    const syn = `<span>시너지 <b class="num ${c.syn_d >= 0 ? "pos" : "neg"}">${ppTxt(c.syn_d)}</b></span>`;
+    return `<div class="rec-brk">${ind}<i aria-hidden="true">·</i><span>맵빨 <b class="num ${mapCls}">${mapTxt}</b></span><i aria-hidden="true">·</i>${syn}</div>`;
+  }
+  function recCard(c, rank, on, member, stats){
+    const mi = member ? mostOf(stats, c.role, c.hero) : null;
+    const dcls = c.delta > 0 ? "up" : c.delta < 0 ? "dn" : "flat";
+    const most = mi ? `<span class="rec-most" title="${esc(member)} · ${esc(c.hero)} ${mi.n}판${mi.w ? " · " + mi.w + "승" : ""}">★ 모스트 · ${mi.n}판</span>` : "";
+    return `<div class="rec-card ${dcls}">
+      <span class="rec-rk" aria-hidden="true">${rank}</span>
+      ${recPortrait(c.hero, c.role_en)}
+      <div class="rec-name"><b class="rec-hname">${esc(c.hero)}</b>${most}</div>
+      <div class="rec-delta ${dcls}"><small>현재 대비</small><b class="num">${c.delta === 0 ? "0.00" : ppTxt(c.delta)}<em>%p</em></b></div>
+      ${recBrk(c, on)}
+    </div>`;
+  }
+
+  function recHtml(){
+    const sel = S.recSel, D = S.data, model = S.model;
+    if (!sel || !D || !model) return "";
+    const on = !!S.mapOn;
+    const T = sel.side === "ally" ? D.A : D.E;
+    if (!T || !T.players || !T.players[sel.idx]) return "";
+    const p = T.players[sel.idx];
+    const res = recList(sel.side, sel.idx, on);
+    if (!res) return "";
+    const isAlly = T.side === "ally";
+    const member = isAlly ? p.member : null;               // 우리 팀 고정 멤버일 때만 개인 모스트 딱지
+    const stats = member ? memberHeroStats(member) : null;
+    const bd = badgeOf(p.pick_d);
+    const who = isAlly
+      ? (p.member ? `<span class="mdot" style="background:${COLORS[p.member]}"></span>${esc(p.member)} · 우리 팀` : `게스트${p.nick ? " · " + esc(p.nick) : ""} · 우리 팀`)
+      : `${esc(p.nick)} · 상대 팀`;
+    const mapNow = on ? (p.mc_d === null ? "—" : ppTxt(p.mc_d)) : palTxt(p.mp);
+    let h = `<div class="rec-cur">
+      ${recPortrait(p.hero, p.role_en, "lg")}
+      <div class="rec-cur-info">
+        <div class="rec-cur-title"><b class="rec-cur-hero">${esc(p.hero)}</b><span class="rec-role ${p.role_en}">${esc(p.role)}</span><span class="rec-grade ${bd[0]}">${esc(bd[1])}</span></div>
+        <div class="rec-cur-who">${who}</div>
+      </div>
+      <div class="rec-cur-stats">
+        <div class="rec-stat main"><small>현재 픽 지수</small><b class="num ${p.pick_d >= 0 ? "pos" : "neg"}">${ppTxt(p.pick_d)}<em>%p</em></b></div>
+        <div class="rec-stat"><small>체급</small><b class="num">${ppTxt(p.ind_d)}</b></div>
+        <div class="rec-stat"><small>맵빨</small><b class="num">${mapNow}</b></div>
+        <div class="rec-stat"><small>시너지</small><b class="num">${ppTxt(p.syn_d)}</b></div>
+      </div>
+    </div>`;
+    h += `<div class="rec-sec"><span class="rec-sectitle">같은 역할군 <b>${esc(p.role)}</b> 교체 추천 <b>TOP 3</b></span><span class="rec-mode ${on ? "self" : "official"}"><i aria-hidden="true"></i>${on ? "자체산정 기준 · 체급+맵빨+시너지" : "공식 기준 · 체급+시너지"}</span></div>`;
+    const isOpt = res.list.length ? res.list[0].delta <= 0 : false;
+    if (isOpt) h += `<div class="rec-opt"><b>이미 최적픽 1위!</b><span>지금 ${esc(p.hero)}가 이 팀에서 가장 좋은 픽이에요 · 아래는 차순위 TOP 3</span></div>`;
+    const shown = res.list.slice(0, 3);
+    h += `<div class="rec-list">${shown.map((c, i) => recCard(c, i + 1, on, member, stats)).join("")}</div>`;
+    let mapTop = null;
+    if (!on) {
+      const onRes = recList(sel.side, sel.idx, true);
+      mapTop = onRes && onRes.list.length ? onRes.list[0] : null;
+      if (mapTop) {
+        const inTop = shown.some(c => c.hero === mapTop.hero);
+        const mTxt = mapTop.mc_d === null ? "—" : ppTxt(mapTop.mc_d);
+        h += `<div class="rec-mapbox">
+          <div class="rec-maphead"><span class="rec-maptitle">🗺️ 맵 반영 기준 추천 1위</span><span class="rec-overlap ${inTop ? "in" : "out"}">${inTop ? "공식 TOP 3에도 포함" : "공식 TOP 3엔 없음"} · 맵빨 ${mTxt}</span></div>
+          ${recCard(mapTop, 1, true, member, stats)}
+          ${mapTop.delta <= 0 ? `<div class="rec-mapfoot">맵 반영 ON에서도 현재 픽이 1위예요.</div>` : ""}
+        </div>`;
+      }
+    } else {
+      h += `<div class="rec-onnote">현재 자체산정(맵 반영 ON) 기준 TOP 3입니다</div>`;
+    }
+    if (member && stats) {
+      const anyMost = shown.some(c => mostOf(stats, c.role, c.hero)) || (!on && mapTop && mostOf(stats, mapTop.role, mapTop.hero));
+      const arr = stats.byRole[res.role] || [];
+      if (!anyMost && arr.length) h += `<div class="rec-foot rec-note">※ 참고: ${esc(member)}의 같은 역할군 최다 픽 <b>${esc(arr[0].hero)}</b> (${arr[0].n}판)</div>`;
+    }
+    h += `<div class="rec-foot">상대 팀 1:1 카운터 미반영 · 우리 팀 멤버는 모스트 딱지 표시</div>`;
+    return h;
+  }
+
+  function renderRec(){
+    const sel = S.recSel; if (!sel || !S.data) return;
+    const T = sel.side === "ally" ? S.data.A : S.data.E;
+    const p = T && T.players ? T.players[sel.idx] : null;
+    const t = document.getElementById("cxRecTitle");
+    if (t && p) t.textContent = `${p.hero} 교체 추천픽`;
+    const b = document.getElementById("cxRecBody");
+    if (b) { b.innerHTML = recHtml(); b.scrollTop = 0; }
+  }
+  function openRec(spec, opener){
+    if (!S.open || !S.data || !S.model) return;
+    if (S.termOpen) closeTerm(true);
+    const parts = String(spec || "").split(":");
+    const side = parts[0] === "enemy" ? "enemy" : "ally";
+    const idx = parseInt(parts[1], 10);
+    const T = side === "ally" ? S.data.A : S.data.E;
+    if (!T || !T.players || !T.players[idx]) return;
+    S.recSel = { side, idx }; S.recOpen = true; S.recLast = opener || null;
+    const m = document.getElementById("cxRec"); if (!m) return;
+    m.hidden = false;
+    renderRec();
+    const x = document.querySelector("#cxRec .modal-x"); if (x) x.focus({ preventScroll: true });
+  }
+  function closeRec(silent){
+    const m = document.getElementById("cxRec");
+    const was = !!(m && !m.hidden);
+    if (m) m.hidden = true;
+    S.recOpen = false; S.recSel = null;
+    if (was && !silent && S.recLast && typeof S.recLast.focus === "function") { try { S.recLast.focus({ preventScroll: true }); } catch (e) {} }
+    S.recLast = null;
+  }
+
   // ── 조각: 역할 배지·영웅 카드·팀 패널·시너지 카드 ───────────────────────────
   function roleBadge(p){ return `<span class="rolebadge ${p.role_en}" title="${esc(p.role)}" aria-label="${esc(p.role)}">${ROLE_ICON[p.role_en]}</span>`; }
 
-  function heroCard(p, isAlly){
+  function heroCard(p, isAlly, idx){
     const bd = badgeOf(p.pick_d);
     // 맵빨 행 — ON: 실선 활성(체급·시너지와 같은 톤) · 합산 기여 %p 소수 2자리 / OFF: 점선 참고 · Δ%p 소수 1자리
     const mapRow = S.mapOn
@@ -151,15 +332,17 @@
       nickHtml = esc(p.nick);
       title = p.nick;
     }
+    const recWho = isAlly ? (p.member || (p.guest ? "게스트 " + p.nick : "")) : p.nick;
+    const recLabel = `${p.hero}${recWho ? " · " + recWho : ""} — 교체 추천픽 보기`;
     return `<div class="hero">
-  <div class="hport ${p.role_en}">
-    <div class="hport-in">${portrait(p.hero, "cx-fbwrap")}</div>
+  <button class="hport hport-btn ${p.role_en}" type="button" data-cx-rec="${isAlly ? "ally" : "enemy"}:${idx}" aria-label="${esc(recLabel)}" title="눌러서 교체 추천픽 보기">
+    <span class="hport-in">${portrait(p.hero, "cx-fbwrap")}</span>
     ${roleBadge(p)}
-  </div>
+  </button>
   <div class="hname" title="${esc(p.hero)}">${esc(p.hero)}</div>
   <div class="hnick" title="${esc(title)}">${nickHtml}</div>
   <div class="metrics">
-    <div class="cxmrow"><button class="ml mhelp" type="button" data-cx-term="pick" data-cx-k="ind" aria-label="기본체급 설명 보기" title="기본체급 = 맵 무관, 한국섭 5:5 빠대 전체 영웅 기본 승률 밸류">기본체급<span class="qm" aria-hidden="true">?</span></button><b class="mv ${p.ind_d >= 0 ? "pos" : "neg"}">${ppTxt(p.ind_d)}</b></div>
+    <div class="cxmrow"><button class="ml mhelp" type="button" data-cx-term="pick" data-cx-k="ind" aria-label="체급 설명 보기" title="체급 = 맵 무관, 한국섭 5:5 빠대 전체 영웅 기본 승률 밸류">체급<span class="qm" aria-hidden="true">?</span></button><b class="mv ${p.ind_d >= 0 ? "pos" : "neg"}">${ppTxt(p.ind_d)}</b></div>
     ${mapRow}
     <div class="cxmrow"><button class="ml mhelp" type="button" data-cx-term="pick" data-cx-k="syn" aria-label="시너지 설명 보기" title="시너지 = 같은 팀(아군 4명)과의 2인 시너지 합">시너지<span class="qm" aria-hidden="true">?</span></button><b class="mv ${p.syn_d >= 0 ? "pos" : "neg"}">${ppTxt(p.syn_d)}</b></div>
   </div>
@@ -173,7 +356,7 @@
   function teamPanel(T){
     const ally = T.side === "ally", name = ally ? "우리 팀" : "상대 팀";
     const roleSum = ["돌격", "공격", "지원"].filter(r => T.role_count[r]).map(r => `<span class="tr ${ROLE_EN[r]}">${ROLE_ICON[ROLE_EN[r]]}<b>${T.role_count[r]}</b></span>`).join("");
-    const cards = T.players.map(p => heroCard(p, ally)).join("\n");
+    const cards = T.players.map((p, i) => heroCard(p, ally, i)).join("\n");
     return `<section class="team ${T.side}" aria-label="${name} 5인">
   <div class="teamhead ${T.side}">
     <div class="th-left"><span class="th-chip">${name}</span></div>
@@ -182,8 +365,8 @@
   <div class="lineup">
 ${cards}
   </div>
-  <div class="teamsum ${T.side}">
-    <span class="ts-l">픽 지수 합</span><b class="ts-v">${ppTxt(T.sum_pick_d)}%p</b>
+  <div class="teamsum ${T.side} ${T.sum_pick_d > 0 ? "plus" : T.sum_pick_d < 0 ? "minus" : "zero"}" aria-label="${name} 팀 픽 지수 ${ppTxt(T.sum_pick_d)}%p">
+    <span class="ts-l">팀 픽 지수</span><b class="ts-v">${ppTxt(T.sum_pick_d)}<small>%p</small></b>
   </div>
 </section>`;
   }
@@ -348,7 +531,7 @@ ${cards}
       html += `<section class="wrpanel${mapOn ? " map-on" : ""}" aria-label="조합 승률 비교" data-map-on="${mapOn ? 1 : 0}">
         <div class="wr-top">
           <div class="wr-title">조합 승률<span class="hyb ${mapOn ? "self" : "official"}" id="cxHybBadge" title="${mapOn ? "자체산정 — 맵빨 반영(참고용 Hybrid) 보기 · S4.5~S6 OOS 검정에서 개선 미확인 · 기본값은 OFF(공식)" : "공식 — 맵빨 미반영 Base(map=all) 동결 조합 승률"}">${mapOn ? "자체산정" : "공식"}</span>${mapOn ? "" : `<span class="hyb-note" id="cxMapNote" title="맵빨(전장별 보정)을 계산에 넣지 않은 공식 수치">맵 반영 없음</span>`}</div>
-          <button class="mptog" id="cxMapTgl" type="button" data-cx-maptog role="switch" aria-checked="${mapOn ? "true" : "false"}" aria-label="맵빨 반영" title="맵빨 반영 OFF(기본 Base 동결) / ON(참고용 Hybrid) 전환"><span class="mpt-l" aria-hidden="true">맵빨 반영</span><span class="mpt-track" aria-hidden="true"><i class="mpt-knob"></i><span class="mpt-o off">OFF</span><span class="mpt-o on">ON</span></span></button>
+          <button class="mptog" id="cxMapTgl" type="button" data-cx-maptog role="switch" aria-checked="${mapOn ? "true" : "false"}" aria-label="맵 반영" title="맵 반영 OFF(기본 Base 동결) / ON(참고용 Hybrid) 전환"><span class="mpt-l" aria-hidden="true">맵 반영</span><span class="mpt-track" aria-hidden="true"><i class="mpt-knob"></i><span class="mpt-o off">OFF</span><span class="mpt-o on">ON</span></span></button>
         </div>
         <div class="wr-main">
           ${wrBlock("ally", "우리 팀", A.wr)}
@@ -356,7 +539,7 @@ ${cards}
           ${wrBlock("enemy", "상대 팀", E.wr)}
         </div>
       </section>
-      <div class="sec-head"><h2>10명 팀 구성</h2></div>
+      <div class="sec-head"><h2>10명 팀 구성</h2><span class="rec-hint">영웅 눌러 추천픽 보기</span></div>
       <section class="teams" aria-label="양 팀 5인 구성">
         ${teamPanel(A)}
         <div class="vs" aria-hidden="true"><span>VS</span></div>
@@ -424,9 +607,10 @@ ${cards}
     chip.style.background = ds.background; chip.style.borderColor = ds.borderColor; chip.style.color = ds.color;
   }
 
-  // ── 맵빨 반영 OFF/ON 토글 — 같은 판을 다시 그린다(스크롤·포커스 유지) ─────────
+  // ── 맵 반영 OFF/ON 토글 — 같은 판을 다시 그린다(스크롤·포커스 유지) ─────────
   function toggleMapOn(){
     if (!S.open || !S.data) return;
+    if (S.recOpen) closeRec(true);
     S.mapOn = !S.mapOn;
     const k = S.key;
     const sheet = document.querySelector("#cxOv .cx-sheet"); const top0 = sheet ? sheet.scrollTop : 0;
@@ -471,7 +655,7 @@ ${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵
 <li><b>이 판 계산 예(${esc(D.map)})</b> — ${exTxt}</li>
 <li><b>출처</b> — ${esc(mm.source || "넥슨 오버워치 랩스 rates")} · ${nMap}개 전장 × ${nHero}영웅 · 데이터 기준 2026-12-31${fetched ? ` (수집 ${esc(fetched)} KST)` : ""}</li>
 <li><b>이 판(${esc(D.map)})</b> — 우리 팀: ${palList(D.A)}<br>상대 팀: ${palList(D.E)}<br>ON 합산 기여 — 우리 팀: ${contribList(D.A)}<br>상대 팀: ${contribList(D.E)}</li>
-<li><b>토글</b> — 조합 승률 헤더 오른쪽 <b>[맵빨 반영 OFF/ON]</b> 스위치. OFF(기본)면 위 조합 승률·픽 지수는 Base(map=all) 동결 그대로이고 맵빨 줄은 점선 참고(Δ%p 1자리). ON이면 맵빨을 더해 픽 지수와 조합 승률을 다시 계산하고, 조합 승률 옆에 작은 <b>참고용 Hybrid</b> 배지가 붙습니다.</li>
+<li><b>토글</b> — 조합 승률 헤더 오른쪽 <b>[맵 반영 OFF/ON]</b> 스위치. OFF(기본)면 위 조합 승률·픽 지수는 Base(map=all) 동결 그대로이고 맵빨 줄은 점선 참고(Δ%p 1자리). ON이면 맵빨을 더해 픽 지수와 조합 승률을 다시 계산하고, 조합 승률 옆에 작은 <b>참고용 Hybrid</b> 배지가 붙습니다.</li>
 <li><b>정직한 안내</b> — S4.5~S6 220판·S6 50판 OOS 검정에서 개선이 확인되지 않아 기본값은 Base(OFF) 동결이며, ON은 참고용 Hybrid 보기입니다. (체급·시너지 12-30 / 맵빨 12-31 스냅샷)</li>
 <li><b>표시</b> — +는 청록·파랑 계열, −는 주황 계열, 0.0·미등록(—)은 회색. 모델에 없는 영웅(딜브라 등)이나 목록에 없는 맵은 ON에서도 기여 0·—로 안전 처리합니다.</li>
 </ul>` };
@@ -483,13 +667,13 @@ ${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵
       return { title: "픽 지수", html: `<p class="mt-lead">그 영웅이 팀 조합 승률에 기여한 몫(%p). ${on ? "체급 + 맵빨 + 시너지 = 픽 지수 <b>(맵빨 반영 ON · 참고용 Hybrid)</b>." : "체급 + 시너지 = 픽 지수."}</p>
 <ul>
 <li data-k="ind"><b>체급</b> — 맵 무관, 한국섭 5:5 빠대 전체에서 영웅 자체 기본 승률 밸류 (25 × β1 × logit_i)</li>
-${on ? `<li data-k="pal"><b>맵빨 (ON 합산)</b> — 그 맵에서 영웅 승률이 전체 평균보다 얼마나 나은지를 logit으로 재서 체급과 같은 계수로 환산 (25 × β1 × Δlogit_map · Δlogit_map = logit(map_wr) − logit(all_wr)). 조합 승률 옆 [맵빨 반영 OFF/ON] 토글이 ON일 때만 더합니다.</li>
+${on ? `<li data-k="pal"><b>맵빨 (ON 합산)</b> — 그 맵에서 영웅 승률이 전체 평균보다 얼마나 나은지를 logit으로 재서 체급과 같은 계수로 환산 (25 × β1 × Δlogit_map · Δlogit_map = logit(map_wr) − logit(all_wr)). 조합 승률 옆 [맵 반영 OFF/ON] 토글이 ON일 때만 더합니다.</li>
 ` : ""}<li data-k="syn"><b>시너지</b> — 아군 4명과의 2인 시너지 합 (25 × ½ × β2 × Σ_j net_lift_logit_ij · 각 2인 시너지를 두 영웅에 ½씩 · 상대 팀은 그 팀 4명 기준)</li>
 <li data-k="pick"><b>픽 지수</b> = ${on ? "체급 + 맵빨 + 시너지" : "체급 + 시너지"} · 50% 기준 1 logit = 25%p</li>
 ${on
         ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 체급·시너지에 맵빨(25 × β1 × Δlogit_map)을 더해 픽 지수와 조합 승률을 다시 계산한 보기입니다. S4.5~S6 220판·S6 50판 OOS 검정에서 개선이 확인되지 않아 기본값은 Base(OFF) 동결이며, ON은 참고용 Hybrid 보기입니다. (체급·시너지 12-30 / 맵빨 12-31 스냅샷)</li>
 `
-        : `<li><b>맵 보정 없음</b> — 이 모델에는 맵(전장)별 보정이 없습니다. 체급·시너지·픽 지수는 그 맵에서 얼마나 좋은지를 뜻하는 수치가 아닙니다. 카드의 점선 <b>맵빨</b> 줄은 참고 지표이며 계산에 넣지 않습니다. 맵빨을 더한 참고용 Hybrid 보기는 조합 승률 옆 <b>[맵빨 반영 OFF/ON]</b> 토글을 ON으로 켜면 보입니다.</li>
+        : `<li><b>맵 보정 없음</b> — 이 모델에는 맵(전장)별 보정이 없습니다. 체급·시너지·픽 지수는 그 맵에서 얼마나 좋은지를 뜻하는 수치가 아닙니다. 카드의 점선 <b>맵빨</b> 줄은 참고 지표이며 계산에 넣지 않습니다. 맵빨을 더한 참고용 Hybrid 보기는 조합 승률 옆 <b>[맵 반영 OFF/ON]</b> 토글을 ON으로 켜면 보입니다.</li>
 `}<li><b>배지</b> — 픽 지수 5단계 단색(그라데이션 없음): <b>≥ +2.0%p</b> 핵심 좋았던 픽(연한 시안·틸 + 진한 청록 숫자 + 1.5px 테두리) · <b>+1.0~+1.99%p</b> 좋았던 픽(연초록 + 초록 숫자) · <b>−0.49~+0.99%p</b> 무난(연회색 + 짙은 회색 숫자) · <b>−1.99~−0.5%p</b> 아쉬웠던 픽(연주황 + 진한 주황 숫자) · <b>≤ −2.0%p</b> 많이 아쉬웠던 픽(연빨강 + 빨간 숫자 + 1.5px 테두리) (그 팀 기준)</li>
 <li><b>합계</b> — Σ픽 지수 + 기준선(β0×25 = ${ppTxt(basePP)}%p) + 50% = 선형 환산 승률: 우리 팀 ${ppTxt(D.A.sum_pick_d)}%p → ${linA.toFixed(2)}%(모델값 ${D.A.wr.toFixed(2)}%) · 상대 팀 ${ppTxt(D.E.sum_pick_d)}%p → ${linE.toFixed(2)}%(모델값 ${D.E.wr.toFixed(2)}%)</li>
 <li><b>표시</b> — ${on ? "체급·맵빨·시너지는 소수 둘째 자리 반올림, 표시 픽 지수는 반올림한 체급+맵빨+시너지의 합(원값 기준 최대 0.01%p 차이)" : "체급·시너지는 소수 둘째 자리 반올림, 표시 픽 지수는 반올림한 체급+시너지의 합(원값 기준 최대 0.01%p 차이)"}</li>
@@ -515,7 +699,7 @@ ${on
     const kf = D.kf;
     const phaseTxt = D.ph ? `공격/수비: ${D.ph}` : "공수 구분 없음(ph 빈칸)";
     const li = [];
-    li.push(`<li><b>모델 한계</b> — 1:1 적군 카운터 상성은 모델에 없음. 영웅 체급 + 아군 2인 시너지 기준이며 맵(전장) 보정도 없음. ${S.mapOn ? "지금은 <b>맵빨 반영 ON(참고용 Hybrid)</b>이라 맵빨(25 × β1 × Δlogit_map)까지 더해 조합 승률·픽 지수를 계산한 보기입니다." : "카드의 점선 <b>맵빨</b> 줄은 참고 지표(예측 미반영)이고, 맵빨을 더해 본 보기는 조합 승률 옆 [맵빨 반영 OFF/ON] 토글의 ON입니다."}</li>`);
+    li.push(`<li><b>모델 한계</b> — 1:1 적군 카운터 상성은 모델에 없음. 영웅 체급 + 아군 2인 시너지 기준이며 맵(전장) 보정도 없음. ${S.mapOn ? "지금은 <b>맵빨 반영 ON(참고용 Hybrid)</b>이라 맵빨(25 × β1 × Δlogit_map)까지 더해 조합 승률·픽 지수를 계산한 보기입니다." : "카드의 점선 <b>맵빨</b> 줄은 참고 지표(예측 미반영)이고, 맵빨을 더해 본 보기는 조합 승률 옆 [맵 반영 OFF/ON] 토글의 ON입니다."}</li>`);
     li.push(`<li><b>맵빨 반영 안내</b> — S4.5~S6 220판·S6 50판 OOS 검정에서 개선이 확인되지 않아 기본값은 Base(OFF) 동결이며, ON은 참고용 Hybrid 보기입니다. (체급·시너지 12-30 / 맵빨 12-31 스냅샷)</li>`);
     li.push(`<li><b>조합 표본</b> — ${esc(comboTxt)}</li>`);
     li.push(`<li><b>경기</b> — data.js ${esc(D.mid || "-")} · carry_v1.js v2 · ${D.d} 그날 ${D.g}번째 판 · ${esc(D.map)}(${esc(D.mode || "모드")}) · 5:5 · 실제 결과 ${D.w ? "승" : "패"} · 기준 영웅 = 최종 영웅(스왑 반영) · ${esc(phaseTxt)} · 6:6 판은 미적용</li>`);
@@ -575,6 +759,7 @@ ${on
   }
   function cxHide(){
     if (!S.open) return;
+    closeRec(true);
     closeTerm(true);
     document.getElementById("cxOv").hidden = true;
     document.body.style.overflow = "";
@@ -588,6 +773,7 @@ ${on
   }
   function cxClose(){
     if (!S.open) return;
+    if (S.recOpen) { closeRec(); return; }
     if (S.termOpen) { closeTerm(); return; }
     if (history.state && history.state.cxComp) { history.back(); return; }
     cxHide();
@@ -599,6 +785,9 @@ ${on
     if (!ov || ov.hidden) return;
     const t = ev.target;
     if (t === ov) { cxClose(); return; }
+    const recBtn = t.closest ? t.closest("[data-cx-rec]") : null;
+    if (recBtn) { openRec(recBtn.getAttribute("data-cx-rec"), recBtn); return; }
+    if (t.closest && t.closest("[data-cx-recclose]")) { closeRec(); return; }
     const termBtn = t.closest ? t.closest("[data-cx-term]") : null;
     if (termBtn) { openTerm(termBtn.getAttribute("data-cx-term"), termBtn.getAttribute("data-cx-k"), termBtn); return; }
     if (t.closest && t.closest("[data-cx-maptog]")) { toggleMapOn(); return; }
@@ -613,6 +802,7 @@ ${on
   }
   document.addEventListener("keydown", ev => {
     if (ev.key !== "Escape" || !S.open) return;
+    if (S.recOpen) { closeRec(); return; }
     if (S.termOpen) { closeTerm(); return; }
     cxClose();
   });
@@ -620,4 +810,5 @@ ${on
 
   window.cxOpen = cxOpen;
   window.__cx = S;
+  window.__cxRec = { open: openRec, close: closeRec, list: recList, html: recHtml, most: memberHeroStats };   // 검증용 훅(계산 결과 확인 전용)
 })();

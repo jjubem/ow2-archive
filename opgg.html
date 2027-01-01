@@ -937,6 +937,43 @@ html[data-theme="dark"] .cxv .pbadge{background:rgba(0,0,0,.22)}
 .cxv .kf-hero{font-size:9.5px}
 .cxv .kf-id{font-size:7.5px}
 .cxv .kf-t{font-size:11px}}
+
+/* ── 주정GG 3줄(체급·맵빨·시너지) + [맵빨 반영 OFF/ON] 토글 — 맵빨 OFF = 참고 지표(예측 미반영) 점선 행 ── */
+.cxv{--ref-bg:#f4f6f9;--ref-bd:#b9c4d2;--ref-pos-tx:#0e7490;--ref-neg-tx:#b45309}
+html[data-theme="dark"] .cxv{--ref-bg:#1b2430;--ref-bd:#5b6c80;--ref-pos-tx:#7fd3e6;--ref-neg-tx:#f3b27a}
+.cxv .cxmrow.refrow{background:var(--ref-bg);outline:1px dashed var(--ref-bd);outline-offset:-1px}
+.cxv .cxmrow.refrow .ml{background:transparent}
+.cxv .cxmrow.refrow .mv{background:transparent;color:var(--muted)}
+.cxv .cxmrow.refrow .mv.pos{background:transparent;color:var(--ref-pos-tx)}
+.cxv .cxmrow.refrow .mv.neg{background:transparent;color:var(--ref-neg-tx)}
+.cxv .cxmrow.refrow .mv.nul{background:transparent;color:var(--muted)}
+/* ON 상태의 맵빨 행 = 실선 활성 — 라벨·값 모두 체급·시너지 줄과 같은 톤(별도 규칙 없이 기본 .cxmrow 스타일) */
+/* 상태 배지 — 조합 승률 옆: OFF=공식(Base 동결) · ON=자체산정(맵빨 반영) — 두 글자/네 글자만 */
+.cxv .wr-title .hyb{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px 3px;font-size:10.5px;font-weight:800;letter-spacing:.1px;line-height:1.15;white-space:nowrap;border:1px solid rgba(255,255,255,.6)}
+.cxv .wr-title .hyb::before{content:"";width:5px;height:5px;border-radius:50%;flex:0 0 auto}
+.cxv .wr-title .hyb.official{color:#0b2b4a;background:linear-gradient(135deg,#e9f3ff 0%,#c7dcf6 100%);box-shadow:0 1px 8px rgba(125,170,235,.38)}
+.cxv .wr-title .hyb.official::before{background:#1d4f91}
+.cxv .wr-title .hyb.self{color:#052a33;background:linear-gradient(135deg,#8ee9ef 0%,#9fd0ff 100%);box-shadow:0 1px 8px rgba(34,211,238,.45)}
+.cxv .wr-title .hyb.self::before{background:#0e7490}
+/* [맵빨 반영 OFF/ON] 토글 스위치 */
+.cxv .mptog{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;border-radius:999px;padding:4px 5px 4px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.24);color:var(--panel-tx);line-height:1;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,background .15s ease}
+.cxv .mptog:hover{border-color:rgba(255,255,255,.46);background:rgba(255,255,255,.13)}
+.cxv .mptog:focus-visible{outline:2px solid #8fd0ff;outline-offset:2px}
+.cxv .mptog .mpt-l{font-size:12.5px;font-weight:800;letter-spacing:-.1px;white-space:nowrap}
+.cxv .mpt-track{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;width:82px;height:28px;border-radius:999px;background:rgba(6,12,20,.66);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 4px rgba(0,0,0,.4);overflow:hidden}
+.cxv .mpt-knob{position:absolute;top:2px;left:2px;width:37px;height:22px;border-radius:999px;background:linear-gradient(135deg,#64768c 0%,#43536a 100%);box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .22s cubic-bezier(.3,1.45,.5,1),background .2s ease,box-shadow .2s ease}
+.cxv .mptog[aria-checked="true"] .mpt-knob{transform:translateX(39px);background:linear-gradient(135deg,#0b93b5 0%,#2563eb 100%);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 2px 12px rgba(34,211,238,.6)}
+.cxv .mpt-o{position:relative;z-index:1;flex:1 1 50%;text-align:center;font-family:var(--num);font-size:12px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.5);transition:color .2s ease}
+.cxv .mptog[aria-checked="false"] .mpt-o.off{color:#ffffff}
+.cxv .mptog[aria-checked="true"] .mpt-o.on{color:#ffffff}
+@media (max-width:420px){.cxv .wr-top{gap:6px}.cxv .mptog{gap:6px;padding:3px 4px 3px 10px}.cxv .mptog .mpt-l{font-size:11.5px}.cxv .mpt-track{width:76px;height:26px}.cxv .mpt-knob{width:34px;height:20px}.cxv .mptog[aria-checked="true"] .mpt-knob{transform:translateX(36px)}.cxv .mpt-o{font-size:11px}.cxv .wr-title .hyb{font-size:10px;padding:2.5px 8px 2.5px}}
+/* 영웅 카드 1행 라벨 '기본체급?' — 늘어난 두 글자를 라벨 칸·자간으로 흡수해 360·390 폭에서도 잘림·줄바꿈 0 (dx 정렬은 그대로) */
+.cxv .metrics{--mlw:35px}
+.cxv .cxmrow .ml{letter-spacing:-.3px}
+@media (max-width:360px){.cxv .metrics{--mlw:31px}.cxv .cxmrow .ml{letter-spacing:-.35px}}
+@media (min-width:761px){.cxv .metrics{--mlw:48px}}
+@media (min-width:761px) and (max-width:900px){.cxv .teams{grid-template-columns:minmax(0,1fr);gap:8px}.cxv .vs{min-height:0}.cxv .vs span{padding:0 8px;font-size:20px}}
+@media (min-width:901px) and (max-width:1024px){.cxv .metrics{--mlw:40px}.cxv .cxmrow{font-size:8px}.cxv .cxmrow .ml{padding:3px 1px}.cxv .cxmrow .mv{font-size:9.5px;padding:3px 2px 3px 1px}}
 </style>
 </head>
 <body>

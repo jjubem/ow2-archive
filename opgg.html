@@ -2052,6 +2052,17 @@ document.addEventListener("click", ev => {
   else if (ev.target.closest("[data-ggad-x]")) showNote("정말 닫으시겠어요? “안 돼요, 포기할 수 없어.”", [["그래도 닫기", () => { const key = ad.dataset.adKey; if (key) adClosed.add(key); ad.remove(); }], ["계속 보기", hideNote]]);
 });
 route();
+/* ── 대문 '자세히 보기' 딥링크 — opgg.html?match=m894 → 주정 최근 전적에서 그 판을 펼쳐 보여줌 ── */
+(function(){
+  const id = new URLSearchParams(location.search).get("match"); if (!id || !SEED || !SEED.matches) return;
+  const hit = SEED.matches.find(m => m.id === id); if (!hit) return;
+  const key = hit.d + "|" + (SEED.matches.filter(m => m.d === hit.d).indexOf(hit) + 1); if (!GAME_MAP.has(key)) return;
+  Object.assign(state, { mem: "주정", tab: "recent", res: "all", hf: "", mf: "", game: key, limit: PAGE });
+  history.replaceState(null, "", location.pathname + "#" + encodeURIComponent("주정"));
+  render();
+  const el = document.querySelector(`#tab [data-game="${key}"]`); if (!el) return;
+  el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true });
+})();
 </script>
 <script src="comp_xwr_v4.js"></script>
 <script>/* 제휴 메뉴: 바깥을 누르거나 Esc면 닫기 */

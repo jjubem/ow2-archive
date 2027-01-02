@@ -1478,7 +1478,7 @@ window.JJN=(window.OW2_SEED&&window.JJNEWS)?JJNEWS.gen(window.OW2_SEED,window.OW
 (function(){var S=window.OW2_SEED,N=window.JJN,el=document.getElementById('hnews');if(!S||!S.matches||!S.matches.length||!N||!el)return;
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var last=S.matches[S.matches.length-1],d=last.d,L=S.matches.filter(function(m){return m.d===d}).map(function(m){return N[m.id]}).filter(function(n){return n&&n.score});
-var top=L.slice().sort(function(a,b){return b.score-a.score}).slice(0,2);if(!top.length)return;var ln=N[last.id];
+var top=L.slice().sort(function(a,b){return b.score-a.score||(b.id>a.id?1:-1)}).slice(0,2).sort(function(a,b){return +a.id.slice(1)-b.id.slice(1)});if(!top.length)return;var ln=N[last.id];
 el.innerHTML='<div class="hn-h"><b>경기 뉴스</b><span>'+(+d.slice(5,7))+'월 '+(+d.slice(8))+'일'+(ln&&ln.day?' · '+esc(ln.day.replace(/^.*일 /,'')):'')+'</span><a href="opgg.html">주정GG에서 전체 ↗</a></div>'+top.map(function(n){return '<a class="hn-i'+(n.w?'':' l')+'" href="opgg.html?match='+encodeURIComponent(n.id)+'"><i>'+(n.w?'승':'패')+'</i><span>'+esc(n.h)+'</span></a>'}).join('');el.hidden=false;})();
 </script>
 <script src="jjnav.js"></script>

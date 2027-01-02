@@ -44,7 +44,7 @@
     const i = mapIndex(hero); if (i < 0) return null;
     const v = r.all[i]; return (typeof v === "number" && isFinite(v)) ? v / 10 : null;
   };
-  const mapDeltaPpOf = (mapName, hero) => {         // OFF 표시: 그 맵 승률 − 전체 평균 승률 (%p, 1자리)
+  const mapDeltaPpOf = (mapName, hero) => {         // OFF 표시: 그 맵 승률 − 모든 전장 합산 승률 (%p, 1자리)
     const m = mapRateAt(mapName, hero), a = allRateAt(hero);
     if (m === null || a === null) return null;
     return (Math.round(m * 10) - Math.round(a * 10)) / 10;
@@ -322,7 +322,7 @@
     // 맵빨 행 — ON: 실선 활성(체급·시너지와 같은 톤) · 합산 기여 %p 소수 2자리 / OFF: 점선 참고 · Δ%p 소수 1자리
     const mapRow = S.mapOn
       ? `<div class="cxmrow onrow"><button class="ml mhelp" type="button" data-cx-term="mappal" data-cx-k="on" aria-label="맵빨 설명 보기 (맵빨 반영 ON · 합산 기여)" title="맵빨(반영 ON) = 25 × β1 × Δlogit_map · 픽 지수 = 체급 + 맵빨 + 시너지">맵빨<span class="qm" aria-hidden="true">?</span></button><b class="mv ${p.mc_d === null ? "nul" : (p.mc_d >= 0 ? "pos" : "neg")}">${p.mc_d === null ? "—" : ppTxt(p.mc_d)}</b></div>`
-      : `<div class="cxmrow refrow"><button class="ml mhelp" type="button" data-cx-term="mappal" data-cx-k="pal" aria-label="맵빨 설명 보기 (참고 지표 · 예측 미반영)" title="맵빨 = 한국섭 5:5 빠대 전장별 승률 − 전체 평균 승률(2026-12-31 기준) · 참고 지표(조합 승률·픽 지수 미반영)">맵빨<span class="qm" aria-hidden="true">?</span></button><b class="mv ${palCls(p.mp)}">${palTxt(p.mp)}</b></div>`;
+      : `<div class="cxmrow refrow"><button class="ml mhelp" type="button" data-cx-term="mappal" data-cx-k="pal" aria-label="맵빨 설명 보기 (참고 지표 · 예측 미반영)" title="맵빨 = 한국섭 5:5 빠대 전장별 승률 − 모든 전장 합산 승률(2026-12-31 기준) · 참고 지표(조합 승률·픽 지수 미반영)">맵빨<span class="qm" aria-hidden="true">?</span></button><b class="mv ${palCls(p.mp)}">${palTxt(p.mp)}</b></div>`;
     let nickHtml, title;
     if (isAlly) {
       const color = p.member ? COLORS[p.member] : "#14a8a0";
@@ -631,7 +631,7 @@ ${cards}
 <ul>
 <li><b>모델</b> — 넥슨 오버워치 5:5 빠른 대전 역할 고정 ${esc(seasonTxt)}시즌 스냅샷(${esc(snap)} KST) · ${nH}영웅 · ${nP.toLocaleString("ko-KR")}쌍 · 5인 조합 ${nC}개 · weighted R² ${cal.weighted_r2.toFixed(3)} · MAE ${cal.mae_pp.toFixed(2)}%p</li>
 <li><b>산식</b> — z = β0 + β1·Σlogit_i + β2·Σnet_lift_logit_ij → 조합 승률 = sigmoid(z) · β0 ${minusNum(cal.beta0, 5)} · β1 ${cal.beta1_ind.toFixed(6)} · β2 ${cal.beta2_syn.toFixed(6)}</li>
-${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵빨 Δlogit_map(그 맵 승률 − 전체 평균 승률, logit 기준)을 더해 z = β0 + β1·Σ(logit_i + Δlogit_map_i) + β2·Σnet_lift_logit_ij로 계산했습니다. S4.5~S6 220판·S6 50판 OOS 검정에서 개선이 확인되지 않아 기본값은 Base(OFF) 동결이며, ON은 참고용 Hybrid 보기입니다. (체급·시너지 12-30 / 맵빨 12-31 스냅샷)</li>
+${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵빨 Δlogit_map(그 맵 승률 − 모든 전장 합산 승률, logit 기준)을 더해 z = β0 + β1·Σ(logit_i + Δlogit_map_i) + β2·Σnet_lift_logit_ij로 계산했습니다. S4.5~S6 220판·S6 50판 OOS 검정에서 개선이 확인되지 않아 기본값은 Base(OFF) 동결이며, ON은 참고용 Hybrid 보기입니다. (체급·시너지 12-30 / 맵빨 12-31 스냅샷)</li>
 ` : ""}<li><b>읽기</b> — 우리 팀 <span class="num">${D.A.wr.toFixed(2)}%</span> · 상대 팀 <span class="num">${D.E.wr.toFixed(2)}%</span>는 각 팀 조합의 자체 예상 승률이라 합이 100%가 아닙니다. 막대 눈금은 30% · 50% · 70%.</li>
 <li><b>막대 축</b> — 바 축은 30~70%(범위 밖은 끝으로 표시)로 넓혀 두 팀 차이가 크게 보이게 했고, 가운데 50% 기준선을 강조했습니다.</li>
 <li><b>이 판</b> — 조합은 ${D.delta >= 0 ? "유리" : "불리"}(차이 ${dtxt}%p)했고, 실제 결과는 ${w ? "승" : "패"}.</li>
@@ -648,7 +648,7 @@ ${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵
       const contribList = T => T.players.map(p => `${esc(p.hero)} <span class="num">${mcTxt(p)}</span>`).join(" · ");
       const exh = D.A.players.concat(D.E.players).filter(p => p.dlog !== null && p.mwr !== null).sort((a, b) => Math.abs(b.dlog) - Math.abs(a.dlog))[0];
       const exTxt = exh ? `${esc(exh.hero)} <span class="num">${sgn(exh.mp)}${Math.abs(exh.mp).toFixed(1)}</span>%p (${exh.mwr.toFixed(1)}% − ${exh.awr.toFixed(1)}%) → Δlogit <span class="num">${sgn(exh.dlog)}${Math.abs(exh.dlog).toFixed(4)}</span> → 25 × ${B1.toFixed(6)} × ${Math.abs(exh.dlog).toFixed(4)} = <span class="num">${mcTxt(exh)}</span>%p` : "이 판은 계산할 맵빨 값이 없습니다(—).";
-      return { title: "맵빨", html: `<p class="mt-lead">한국섭 5:5 빠른 대전 전장별 승률 − 전체 평균 승률(2026-12-31 기준). ${on ? "<b>지금은 ON — 맵빨을 합산한 참고용 Hybrid 보기입니다.</b>" : "<b>지금은 OFF — 참고 지표이며 조합 승률·픽 지수 계산에는 미반영!</b>"}</p>
+      return { title: "맵빨", html: `<p class="mt-lead">한국섭 5:5 빠른 대전 전장별 승률 − 모든 전장 합산 승률(2026-12-31 기준). ${on ? "<b>지금은 ON — 맵빨을 합산한 참고용 Hybrid 보기입니다.</b>" : "<b>지금은 OFF — 참고 지표이며 조합 승률·픽 지수 계산에는 미반영!</b>"}</p>
 <ul>
 <li data-k="pal"><b>맵빨 (OFF 표시)</b> — 그 맵에서의 영웅 승률(%) − 전체 맵 평균 영웅 승률(%) · %p 소수 1자리(예: 지브롤터 윈스턴 <span class="num">+4.4</span> = 57.6% − 53.2%). +면 그 맵에서 평균보다 높음, −면 평균보다 낮음, 0.0은 평균과 같음. 카드에서 <b>점선 테두리 + 톤 다운 색</b>이면 이 참고 표시(계산 미반영)입니다.</li>
 <li data-k="on"><b>맵빨 (ON 합산 기여)</b> — Δlogit_map = logit(map_wr) − logit(all_wr) (logit p = ln(p/(1−p)), p는 0.001~0.999로 자름) → 기여 = 25 × β1 × Δlogit_map (β1 ${B1.toFixed(6)} — 체급·시너지와 같은 계수). 이 값을 픽 지수(체급 + 맵빨 + 시너지)와 조합 승률 z에 실제로 더합니다. 카드에서 <b>실선 활성·체급·시너지와 같은 톤</b>, 값은 소수 2자리.</li>
@@ -667,7 +667,7 @@ ${S.mapOn ? `<li><b>맵빨 반영 ON (참고용 Hybrid)</b> — 영웅마다 맵
       return { title: "픽 지수", html: `<p class="mt-lead">그 영웅이 팀 조합 승률에 기여한 몫(%p). ${on ? "체급 + 맵빨 + 시너지 = 픽 지수 <b>(맵빨 반영 ON · 참고용 Hybrid)</b>." : "체급 + 시너지 = 픽 지수."}</p>
 <ul>
 <li data-k="ind"><b>체급</b> — 맵 무관, 한국섭 5:5 빠대 전체에서 영웅 자체 기본 승률 밸류 (25 × β1 × logit_i)</li>
-${on ? `<li data-k="pal"><b>맵빨 (ON 합산)</b> — 그 맵에서 영웅 승률이 전체 평균보다 얼마나 나은지를 logit으로 재서 체급과 같은 계수로 환산 (25 × β1 × Δlogit_map · Δlogit_map = logit(map_wr) − logit(all_wr)). 조합 승률 옆 [맵 반영 OFF/ON] 토글이 ON일 때만 더합니다.</li>
+${on ? `<li data-k="pal"><b>맵빨 (ON 합산)</b> — 그 맵에서 영웅 승률이 모든 전장 합산보다 얼마나 나은지를 logit으로 재서 체급과 같은 계수로 환산 (25 × β1 × Δlogit_map · Δlogit_map = logit(map_wr) − logit(all_wr)). 조합 승률 옆 [맵 반영 OFF/ON] 토글이 ON일 때만 더합니다.</li>
 ` : ""}<li data-k="syn"><b>시너지</b> — 아군 4명과의 2인 시너지 합 (25 × ½ × β2 × Σ_j net_lift_logit_ij · 각 2인 시너지를 두 영웅에 ½씩 · 상대 팀은 그 팀 4명 기준)</li>
 <li data-k="pick"><b>픽 지수</b> = ${on ? "체급 + 맵빨 + 시너지" : "체급 + 시너지"} · 50% 기준 1 logit = 25%p</li>
 ${on

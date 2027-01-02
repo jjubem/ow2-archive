@@ -1030,6 +1030,23 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
   .jjfoot { margin-top: 24px; padding: 13px 2px 0; font-size: 11px; line-height: 1.8; }
 }
 
+
+  /* 런처 칸 · 7개 타일 · 경기 뉴스 */
+  .hl{display:flex;align-items:center;gap:10px;min-width:0}
+  .hl .jjnav-slot{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}
+  .hl .jjnav-slot .jn{font-weight:900;font-size:13px;color:inherit;text-decoration:none}
+  .sites{grid-template-columns:repeat(7,minmax(0,1fr))}
+  @media (max-width:1080px){.sites{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:720px){.sites{grid-template-columns:1fr 1fr}}
+  .hnews{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+  .hnews[hidden]{display:none}
+  .hn-h{display:flex;align-items:baseline;gap:8px;font-size:13px}.hn-h b{font-size:14px;font-weight:800}.hn-h span{font-weight:700;opacity:.75}
+  .hn-h a{margin-left:auto;font-size:12px;font-weight:700;color:inherit;opacity:.7;text-decoration:none}.hn-h a:hover{opacity:1;text-decoration:underline}
+  .hn-i{display:flex;align-items:center;gap:9px;min-height:42px;padding:7px 11px;border-radius:11px;background:rgba(128,128,128,.1);color:inherit;text-decoration:none;font-size:14.5px;font-weight:700;line-height:1.35;word-break:keep-all}
+  .hn-i:hover{background:rgba(128,128,128,.18)}
+  .hn-i i{flex:none;font-style:normal;font-size:11px;font-weight:800;color:#fff;border-radius:5px;padding:2px 7px;background:#2f7d43}.hn-i.l i{background:#c8362b}
+  .nline{grid-column:1/-1;margin-top:7px;font-size:13px;font-weight:700;line-height:1.4;word-break:keep-all;opacity:.92}
+  .nline b{display:inline-block;font-size:10px;font-weight:800;padding:0 5px;margin-right:6px;border-radius:4px;background:#0b9b6c;color:#fff;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -1037,9 +1054,9 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
 
   <!-- 상단 브랜드 헤더 — JJ.GG 워드마크 + 해/달 스위치 -->
   <header class="top">
-    <a class="brand" href="index.html" aria-label="JJ.GG 홈">
+    <div class="hl"><div id="jjnav" class="jjnav-slot"><a class="jn" href="index.html" aria-label="JJ.GG 사이트 모음">JJ</a></div><a class="brand" href="index.html" aria-label="JJ.GG 홈">
       <span class="wordmark">JJ<span class="dot">.</span><span class="gg">GG</span></span>
-    </a>
+    </a></div>
     <div class="switch" role="group" aria-label="화면 테마 전환">
       <span class="thumb" aria-hidden="true"></span>
       <button type="button" data-theme="light" aria-pressed="false" aria-label="라이트 모드로 보기" title="라이트 모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg></button>
@@ -1048,7 +1065,7 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
   </header>
 
   <!-- 덩어리 1 · 바로 각 페이지 가는 단추 (5개 사이트) -->
-  <nav class="sites" aria-label="5개 사이트 바로가기">
+  <nav class="sites" aria-label="7개 사이트 바로가기">
       <a class="tile" href="ps.html" style="--c:#2563eb;--tint:#eaf1ff;--tile-line:rgba(37,99,235,.45);--cd:#74a9ff;--dtint:rgba(110,168,255,.16);--cd-line:rgba(110,168,255,.45);--cd-glow:rgba(110,168,255,.42);--glow:rgba(110,168,255,.20)" title="주정PS">
         <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M12 2.6v3.1M12 18.3v3.1M2.6 12h3.1M18.3 12h3.1"/></svg></span>
         <span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -1074,9 +1091,20 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
         <span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         <span class="tile-body"><span class="tile-name">팬카페</span></span>
       </a>
+      <a class="tile" href="jjstock.html" style="--c:#0891b2;--tint:#e6f7fb;--tile-line:rgba(8,145,178,.42);--cd:#5fd3ee;--dtint:rgba(95,211,238,.14);--cd-line:rgba(95,211,238,.45);--cd-glow:rgba(95,211,238,.38);--glow:rgba(95,211,238,.17)" title="주정증권">
+        <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M14 7h4v4"/></svg></span>
+        <span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="tile-body"><span class="tile-name">주정증권</span></span>
+      </a>
+      <a class="tile" href="jjgi.html" style="--c:#64748b;--tint:#eef2f6;--tile-line:rgba(100,116,139,.42);--cd:#a5b4c8;--dtint:rgba(165,180,200,.14);--cd-line:rgba(165,180,200,.45);--cd-glow:rgba(165,180,200,.36);--glow:rgba(165,180,200,.16)" title="주정기사">
+        <span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h11v14H7a2 2 0 0 1-2-2z"/><path d="M16 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 12h5M8 15h3"/></svg></span>
+        <span class="tile-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="tile-body"><span class="tile-name">주정기사</span></span>
+      </a>
   </nav>
 
   <!-- 덩어리 2 · 경기 장부 (최근 10판) + 팬카페 연결 -->
+  <section class="hnews" id="hnews" aria-label="최근 경기 뉴스" hidden></section>
   <main class="ledger">
     <div class="lhead">
       <div class="ltitle">
@@ -1130,6 +1158,10 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
 
 <script src="data.js"></script>
 <script src="carry_v1.js"></script>
+<script src="jjnews.js"></script>
+<script>/* 경기 뉴스 헤드라인: 원장(data.js)+점수판(carry_v1.js)으로 판마다 자동 생성 */
+window.JJN=(window.OW2_SEED&&window.JJNEWS)?JJNEWS.gen(window.OW2_SEED,window.OW2_CARRY_V1):{};
+</script>
 <script src="fancafe_data.js"></script>
 <script>
 (function () {
@@ -1276,6 +1308,7 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
       '<div class="roster" aria-label="우리 팀 5영웅">' + roster + "</div>" +
       '<div class="cafe">' + cafe + "</div>" + delta +
       '<a class="more" href="opgg.html?match=' + id + '" aria-label="' + esc(id + " " + g.mapName) + ' 주정GG에서 자세히 보기">자세히 보기' + ICON.arrow + "</a>" +
+      ((window.JJN && JJN[id] && JJN[id].score) ? '<div class="nline"><b>뉴스</b>' + esc(JJN[id].h) + '</div>' : "") +
       "</article>";
   }
 
@@ -1441,5 +1474,13 @@ html[data-theme="dark"] .jjfoot b { opacity: .94; }
   });
 })();
 </script>
+<script>/* 대문 경기 뉴스 띠: 마지막 경기일 판 중 점수 높은 헤드라인 2개 */
+(function(){var S=window.OW2_SEED,N=window.JJN,el=document.getElementById('hnews');if(!S||!S.matches||!S.matches.length||!N||!el)return;
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var last=S.matches[S.matches.length-1],d=last.d,L=S.matches.filter(function(m){return m.d===d}).map(function(m){return N[m.id]}).filter(function(n){return n&&n.score});
+var top=L.slice().sort(function(a,b){return b.score-a.score}).slice(0,2);if(!top.length)return;var ln=N[last.id];
+el.innerHTML='<div class="hn-h"><b>경기 뉴스</b><span>'+(+d.slice(5,7))+'월 '+(+d.slice(8))+'일'+(ln&&ln.day?' · '+esc(ln.day.replace(/^.*일 /,'')):'')+'</span><a href="opgg.html">주정GG에서 전체 ↗</a></div>'+top.map(function(n){return '<a class="hn-i'+(n.w?'':' l')+'" href="opgg.html?match='+encodeURIComponent(n.id)+'"><i>'+(n.w?'승':'패')+'</i><span>'+esc(n.h)+'</span></a>'}).join('');el.hidden=false;})();
+</script>
+<script src="jjnav.js"></script>
 </body>
 </html>

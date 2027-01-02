@@ -1,4 +1,4 @@
-/* JJ.GG 경기 뉴스 자동 생성기 v0 — data.js(OW2_SEED) 만으로, 선택적으로 carry_v1.js(점수판)까지 */
+/* JJ.GG 경기 뉴스 자동 생성기 v0.1 (연승 주어 표시: 팀 / 맵 / 멤버 영웅) — data.js(OW2_SEED) 만으로, 선택적으로 carry_v1.js(점수판)까지 */
 (function(root){
 const NAME = n => n === '명상' ? '여니' : n;
 const ORDER = ['주정','남극','여니','거북','정성','바움'];
@@ -23,22 +23,22 @@ function gen(SEED, CARRY){
     // 1) 팀 연승·연패
     const pws = ws, pls = ls;
     if (win){ ws++; ls = 0; } else { ls++; ws = 0; }
-    if (win && ws >= 3) H.push({t:'연승', s: 50 + ws*5, h:`${ws}연승`});
-    if (!win && pws >= 4) H.push({t:'연승 마감', s: 45 + pws*4, h:`${pws}연승에서 멈춤`});
-    if (win && pls >= 3) H.push({t:'연패 탈출', s: 55 + pls*4, h:`${pls}연패 끊음`});
-    if (!win && ls >= 4) H.push({t:'연패', s: 30 + ls*3, h:`${ls}연패`});
+    if (win && ws >= 3) H.push({t:'연승', s: 50 + ws*5, h:`팀 ${ws}연승`});
+    if (!win && pws >= 4) H.push({t:'연승 마감', s: 45 + pws*4, h:`팀 ${pws}연승에서 멈춤`});
+    if (win && pls >= 3) H.push({t:'연패 탈출', s: 55 + pls*4, h:`팀 ${pls}연패 끊음`});
+    if (!win && ls >= 4) H.push({t:'연패', s: 30 + ls*3, h:`팀 ${ls}연패`});
     // 2) 맵
     const mr = mapRec[m.m] ||= {w:0,l:0,ws:0};
     if (win && mr.w === 0 && mr.l >= 2) H.push({t:'맵 첫 승', s: 60 + mr.l*2, h:`${m.m} ${mr.l}패 끝에 첫 승`});
     win ? (mr.w++, mr.ws++) : (mr.l++, mr.ws = 0);
-    if (win && mr.ws >= 4) H.push({t:'맵 연승', s: 40 + mr.ws*5, h:`${m.m} ${mr.ws}연승`});
+    if (win && mr.ws >= 4) H.push({t:'맵 연승', s: 40 + mr.ws*5, h:`${m.m} 맵 ${mr.ws}연승`});
     // 3) 멤버 × 영웅
     for (const [mem0, hero] of Object.entries(m.p || {})){
       const mem = NAME(mem0), k = mem + '|' + hero;
       const hr = heroRec[k] ||= {w:0,g:0,ws:0};
       if (!firstPick[k]){ firstPick[k] = m.id; if (i > 30) H.push({t:'첫 픽', s: win ? 42 : 20, h:`${mem} ${hero} 첫 출격${win ? ' 승리' : ''}`}); }
       hr.g++; win ? (hr.w++, hr.ws++) : (hr.ws = 0);
-      if (win && hr.ws >= 5) H.push({t:'영웅 연승', s: 38 + hr.ws*3, h:`${mem} ${hero} ${hr.ws}연승`});
+      if (win && hr.ws >= 5) H.push({t:'영웅 연승', s: 38 + hr.ws*3, h:`${mem} ${hero} ${hr.ws}연승째`});
       if ([50,100,150,200].includes(hr.g)) H.push({t:'영웅 판수', s: 35 + hr.g/10, h:`${mem} ${hero} ${hr.g}번째 판 (${(hr.w/hr.g*100).toFixed(1)}%)`});
     }
     // 4) 판수 기념
@@ -63,7 +63,7 @@ function gen(SEED, CARRY){
     for (const x of H){
       const key = x.h.split(' ').slice(0,2).join(' ');
       const same = pick.find(p => p.h.startsWith(key) && key.split(' ').length === 2 && !/^\d/.test(key));
-      if (same){ const extra = x.h.slice(key.length).trim(); if (!same.h.includes(extra)) same.h += ' ' + extra.replace(/^\d+처치\s*/, ''); continue; }
+      if (same){ const extra = x.h.slice(key.length).trim(); const dz = extra.match(/^\d+처치\s*(.+)$/); if (dz && /\d+처치/.test(same.h)) { if (!same.h.includes(dz[1])) same.h = same.h.replace(/(\d+처치)/, '$1 ' + dz[1]); } else if (!same.h.includes(extra)) same.h += '·' + extra; continue; }
       if (pick.length < 2) pick.push({...x});
     }
     const lead = pick.map(p => p.h).join(', ');

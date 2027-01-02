@@ -1,12 +1,12 @@
 // 주정뱅이팀 웹앱 서비스 워커
 // 원칙: 항상 서버 최신본이 먼저. 저장본은 연결이 안 될 때만 쓰고, 썼다는 사실을 페이지에 알린다.
 // 그래서 data.js가 바뀌어도 이 파일의 버전을 올릴 필요가 없다.
-const CACHE = "jj-app-v1";
+const CACHE = "jj-app-v2";
 const SLOW_MS = 8000;        // 이만큼 기다려도 답이 없으면 저장본
 const SLOW_AGAIN_MS = 1000;  // 이미 저장본을 쓴 화면은 나머지 파일도 오래 기다리지 않음
 const CORE = [
   "opgg.html", "ps.html", "archive.html", "namuwiki.html", "roles.html", "app.js", "manifest.webmanifest",
-  "fancafe.html", "fancafe_data.js", "jjstock.html", "jjgi.html", "jjnav.js", "jjnews.js",
+  "fancafe.html", "fancafe_data.js", "jjgi.html", "jjnav.js", "jjnews.js",
   "data.js", "carry_v1.js", "deep_v3.js", "ps_cards_v4.js", "ps_shape3_v1.js", "subroles.js", "saber.js", "stats20.js",
   "img/players/jujeong.webp", "img/players/namgeuk.webp", "img/players/yeoni.webp",
   "img/players/geobuk.webp", "img/players/jeongseong.webp", "img/players/baum.webp"

@@ -7,12 +7,12 @@ a{color:inherit;text-decoration:none}
 .jn{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.08)}
 .logo{font-weight:900;font-size:20px;letter-spacing:-.5px}.logo span{color:#ff5a4e}
 .hd-d{margin-left:auto;font-size:12px;opacity:.7}
-.nav{position:sticky;top:56px;z-index:4;display:flex;gap:4px;overflow-x:auto;padding:0 10px;background:#fff;border-bottom:1px solid #e3e5e8}
+.nav{position:sticky;top:56px;z-index:4;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 10px;background:#fff;border-bottom:1px solid #e3e5e8}
 .nav a{padding:11px 10px;font-size:14px;font-weight:600;color:#5b6270;white-space:nowrap;border-bottom:3px solid transparent}
 .nav a.on{color:#0f1a2c;border-color:#ff5a4e}
 main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
-.tick{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;overflow:hidden;white-space:nowrap}
-.tick b{background:#ff5a4e;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}.tick span{overflow:hidden;text-overflow:ellipsis}
+.tick{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px;overflow:hidden}
+.tick b{background:#ff5a4e;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}.tick span{line-height:1.45}
 .nw{display:block;background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid #eceef1}
 .nw b{display:block;font-size:16px;margin:4px 0 2px;line-height:1.35}.nw p{margin:0;color:#5b6270;font-size:13px}
 .nw.big{background:#0f1a2c;color:#fff;border:0;padding:18px}.nw.big b{font-size:22px}.nw.big p{color:#c9d2e0}
@@ -24,7 +24,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 .dt{font-size:12px;color:#8a909b;margin-left:6px}.nw.big .dt{color:#9fb0c8}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .stat div{background:#fff;border-radius:10px;padding:10px 4px;text-align:center}.stat b{display:block;font-size:18px}.stat small{font-size:11px;color:#8a909b}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 10px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:1px solid #dfe2e6;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .tabs button.on{background:#0f1a2c;color:#fff;border-color:#0f1a2c}
 .art{background:#fff;border-radius:14px;padding:16px 16px 20px}
@@ -58,57 +58,57 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <a class="logo" href="#home">주정<span>기사</span></a><span class="hd-d">12.28 기록 기준</span></header>
 <nav class="nav"><a href="#home">홈</a><a href="#week">주간 브리핑</a><a href="#merc">용병·이적</a><a href="#rules">편집 규칙</a></nav>
 <main><section id="home" class="pg">
-<div class="tick"><b>속보</b><span>12.28 · 4판째 3연승 중 · 5판째 4연승 중 · 6판째 4연승에서 멈춤 · 7판째 미드타운 6연승</span></div>
-<a class="nw big" href="#a57" data-tag="오피셜">
-<span class="tg t-win_streak">오피셜</span><span class="dt">11.15~12.20</span>
-<b>「주정뱅이팀」 8연승 질주</b><p>미드타운에서 시작해 뉴퀸즈스트리트까지 8판 무패.</p></a>
+<div class="tick"><b>속보</b><span>12.28 · 3판째 주정 윈스턴 5연승 · 6판째 4연승에서 멈춤 · 7판째 미드타운 6연승</span></div>
+<a class="nw big" href="#a57" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">12.20</span>
+<b>타락, 51일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a>
 <div class="stat"><div><b>894</b><small>판</small></div><div><b>54.9%</b><small>팀 승률</small></div><div><b>57</b><small>기사</small></div><div><b>16</b><small>최장 연승</small></div></div>
 <div class="tabs"><button data-f="전체">전체</button><button data-f="오피셜">오피셜</button><button data-f="부상 소식">부상 소식</button><button data-f="속보">속보</button><button data-f="기록">기록</button><button data-f="마일스톤">마일스톤</button><button data-f="단독">단독</button><button data-f="충격">충격</button><button data-f="결산">결산</button><button data-f="계약">계약</button></div>
-<div id="list"><a class="nw" href="#a56" data-tag="결산">
+<div id="list"><a class="nw" href="#a56" data-tag="오피셜">
+<span class="tg t-win_streak">오피셜</span><span class="dt">11.15~12.20</span>
+<b>「주정뱅이팀」 8연승 질주</b><p>미드타운에서 시작해 뉴퀸즈스트리트까지 8판 무패.</p></a><a class="nw" href="#a55" data-tag="결산">
 <span class="tg t-season_end">결산</span><span class="dt">10.10~11.15</span>
-<b>시즌 5 마감, 103판 52승 (50.5%)</b><p>8일 동안 103판. 가장 많이 간 맵은 왕의길.</p></a><a class="nw" href="#a55" data-tag="마일스톤">
+<b>시즌 5 마감, 103판 52승 (50.5%)</b><p>8일 동안 103판. 가장 많이 간 맵은 왕의길.</p></a><a class="nw" href="#a54" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">11.15</span>
-<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a><a class="nw" href="#a54" data-tag="충격">
+<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a><a class="nw" href="#a53" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">11.15</span>
+<b>갓, 46일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a52" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.14</span>
-<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a53" data-tag="충격">
+<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a51" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.13</span>
-<b>하루 14판 4승, 최악의 하루</b><p>승률 28.6%. 그날 큐는 리장타워에서 끝.</p></a><a class="nw" href="#a52" data-tag="속보">
+<b>하루 14판 4승, 최악의 하루</b><p>승률 28.6%. 그날 큐는 리장타워에서 끝.</p></a><a class="nw" href="#a50" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.13</span>
-<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a51" data-tag="부상 소식">
+<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a49" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
-<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
+<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a48" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
-<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a49" data-tag="부상 소식">
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a><a class="nw" href="#a48" data-tag="마일스톤">
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a46" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.31</span>
-<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a46" data-tag="마일스톤">
+<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a45" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.30</span>
-<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a45" data-tag="결산">
+<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a44" data-tag="결산">
 <span class="tg t-season_end">결산</span><span class="dt">8.14~10.4</span>
-<b>시즌 4 마감, 105판 55승 (52.4%)</b><p>9일 동안 105판. 가장 많이 간 맵은 리장타워.</p></a><a class="nw" href="#a44" data-tag="마일스톤">
+<b>시즌 4 마감, 105판 55승 (52.4%)</b><p>9일 동안 105판. 가장 많이 간 맵은 리장타워.</p></a><a class="nw" href="#a43" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.3</span>
-<b>남극, 통산 400승 돌파</b><p>왕의길에서 딜브라로 400번째 승리.</p></a><a class="nw" href="#a43" data-tag="마일스톤">
+<b>남극, 통산 400승 돌파</b><p>왕의길에서 딜브라로 400번째 승리.</p></a><a class="nw" href="#a42" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.3</span>
-<b>주정, 통산 400승 돌파</b><p>리장타워에서 루시우로 400번째 승리.</p></a><a class="nw" href="#a42" data-tag="오피셜">
+<b>주정, 통산 400승 돌파</b><p>리장타워에서 루시우로 400번째 승리.</p></a><a class="nw" href="#a41" data-tag="오피셜">
 <span class="tg t-merc_debut">오피셜</span><span class="dt">10.3</span>
-<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a41" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">9.30</span>
-<b>갓, 89일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a40" data-tag="속보">
+<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a40" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
 <b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a><a class="nw" href="#a39" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
 <b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a38" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
-<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a37" data-tag="단독">
+<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a36" data-tag="단독">
 <span class="tg t-big_day">단독</span><span class="dt">9.12</span>
-<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a36" data-tag="결산">
+<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a35" data-tag="결산">
 <span class="tg t-season_end">결산</span><span class="dt">6.17~8.1</span>
-<b>시즌 3 마감, 152판 91승 (59.9%)</b><p>14일 동안 152판. 가장 많이 간 맵은 일리오스.</p></a><a class="nw" href="#a35" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">7.31</span>
-<b>루미큐브, 150일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a34" data-tag="충격">
+<b>시즌 3 마감, 152판 91승 (59.9%)</b><p>14일 동안 152판. 가장 많이 간 맵은 일리오스.</p></a><a class="nw" href="#a34" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">7.31</span>
 <b>하루 12판 4승, 최악의 하루</b><p>승률 33.3%. 그날 큐는 미드타운에서 끝.</p></a><a class="nw" href="#a33" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">7.11</span>
@@ -183,31 +183,31 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <ul class="days"><li><span>12.27</span>18판 8승 · 마지막 왕의길</li><li><span>12.28</span>12판 8승 · 마지막 수라바사</li></ul>
 <table class="t"><tr><th>멤버</th><th>기록</th><th>승률</th><th>가장 많이 한 영웅</th></tr><tr><td><b style="color:#ef5148">주정</b></td><td>30판 16승</td><td>53.3%</td><td>우양 4판 1승</td></tr><tr><td><b style="color:#58a8f2">남극</b></td><td>30판 16승</td><td>53.3%</td><td>허드슨 10판 4승</td></tr><tr><td><b style="color:#f6cb2e">여니</b></td><td>23판 11승</td><td>47.8%</td><td>안란 4판 4승</td></tr><tr><td><b style="color:#5ec46c">거북</b></td><td>30판 16승</td><td>53.3%</td><td>우양 7판 3승</td></tr><tr><td><b style="color:#a98bf0">정성</b></td><td>12판 8승</td><td>66.7%</td><td>디바 3판 1승</td></tr><tr><td><b style="color:#f472b6">바움</b></td><td>18판 8승</td><td>44.4%</td><td>키리코 3판 1승</td></tr></table>
 <p class="note">5번 자리 랜덤매칭 7판 5승. <em class="sb">7판 · 소표본</em> 같이 한 판 기록이고 그 사람 실력 지표는 아님.</p>
-<h4>이번 주 한 줄 뉴스</h4><ul class="ln"><li><span>12.27 7판째</span>3연패 끊는 승리 <a class="gg" href="opgg.html?match=m871">기록 ↗</a></li><li><span>12.27 12판째</span>3연패 끊는 승리 <a class="gg" href="opgg.html?match=m876">기록 ↗</a></li><li><span>12.27 18판째</span>4연패 끊는 승리 <a class="gg" href="opgg.html?match=m882">기록 ↗</a></li><li><span>12.27 4판째</span>6연승에서 멈춤 <a class="gg" href="opgg.html?match=m868">기록 ↗</a></li></ul>
+<h4>이번 주 한 줄 뉴스</h4><ul class="ln"><li><span>12.27 4판째</span>6연승에서 멈춤 <a class="gg" href="opgg.html?match=m868">기록 ↗</a></li><li><span>12.27 7판째</span>3연패 끊는 승리 <a class="gg" href="opgg.html?match=m871">기록 ↗</a></li><li><span>12.27 12판째</span>3연패 끊는 승리 <a class="gg" href="opgg.html?match=m876">기록 ↗</a></li><li><span>12.27 18판째</span>4연패 끊는 승리 <a class="gg" href="opgg.html?match=m882">기록 ↗</a></li><li><span>12.28 6판째</span>4연승에서 멈춤 <a class="gg" href="opgg.html?match=m888">기록 ↗</a></li><li><span>12.28 7판째</span>미드타운 6연승 <a class="gg" href="opgg.html?match=m889">기록 ↗</a></li></ul>
 </section><section id="merc" class="pg" hidden>
 <h2>용병 · 이적시장</h2>
-<p class="note">45일 넘게 출전이 없으면 FA. 용병 영웅은 용병 혼자 5번 자리였던 판만 셌어.</p>
-<div class="tw"><table class="t"><tr><th>용병</th><th>출전</th><th>승률</th><th>주 영웅</th><th>마지막</th><th>상태</th></tr><tr><td><b>루미큐브</b></td><td>47판 21승</td><td>44.7%<small>거품 뺀 50.0%</small></td><td>오리사 13판</td><td>7.31<small>150일 전</small></td><td><span class="st fa">FA</span></td></tr><tr><td><b>갓</b></td><td>54판 31승</td><td>57.4%<small>거품 뺀 56.2%</small></td><td>솔져 23판</td><td>9.30<small>89일 전</small></td><td><span class="st fa">FA</span></td></tr><tr><td><b>타락</b></td><td>34판 19승</td><td>55.9%<small>거품 뺀 55.3%</small></td><td>아나 7판</td><td>10.30<small>59일 전</small></td><td><span class="st fa">FA</span></td></tr></table></div>
+<p class="note">45일 넘게 출전이 없으면 FA. 용병 영웅은 용병 혼자 5번 자리였던 판만 셌어. 보정 승률은 판수가 적으면 승률이 튀니까 팀 통산 승률(54.9%) 쪽으로 50판만큼 당겨 본 값.</p>
+<div class="tw"><table class="t"><tr><th>용병</th><th>출전</th><th>승률</th><th>주 영웅</th><th>마지막</th><th>상태</th></tr><tr><td><b>루미큐브</b></td><td>47판 21승</td><td>44.7%<small>보정 50.0%</small></td><td>오리사 13판</td><td>7.31<small>150일 전</small></td><td><span class="st fa">FA</span></td></tr><tr><td><b>갓</b></td><td>54판 31승</td><td>57.4%<small>보정 56.2%</small></td><td>솔져 23판</td><td>9.30<small>89일 전</small></td><td><span class="st fa">FA</span></td></tr><tr><td><b>타락</b></td><td>34판 19승</td><td>55.9%<small>보정 55.3%</small></td><td>아나 7판</td><td>10.30<small>59일 전</small></td><td><span class="st fa">FA</span></td></tr></table></div>
 <p class="note">비교: 빅4 넷 + 랜덤매칭 5번 자리 254판 146승 (57.5%).</p>
-<h4>용병 기사</h4><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a42" data-tag="오피셜">
+<h4>용병 기사</h4><a class="nw" href="#a57" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">12.20</span>
+<b>타락, 51일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a53" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">11.15</span>
+<b>갓, 46일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a41" data-tag="오피셜">
 <span class="tg t-merc_debut">오피셜</span><span class="dt">10.3</span>
-<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a41" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">9.30</span>
-<b>갓, 89일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a35" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">7.31</span>
-<b>루미큐브, 150일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a16" data-tag="오피셜">
+<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a16" data-tag="오피셜">
 <span class="tg t-merc_debut">오피셜</span><span class="dt">5.28</span>
 <b>용병 갓, 첫 임대 출전</b><p>도라도에서 토르비욘으로 데뷔.</p></a><a class="nw" href="#a7" data-tag="오피셜">
 <span class="tg t-merc_debut">오피셜</span><span class="dt">4.13</span>
 <b>용병 루미큐브, 첫 임대 출전</b><p>리장타워에서 솔져로 데뷔.</p></a>
 </section><section id="rules" class="pg" hidden>
 <h2>편집 규칙</h2>
-<p>기사는 사람이 안 쓴다. 원장 판 기록이 아래 조건에 걸리면 자동으로 뜬다. 규칙은 공용 파일 하나(jjgi_rules.json)에 있고 주정GG 판마다 한 줄도 같은 파일을 읽는다.</p>
+<p>기사는 사람이 안 쓴다. 판 기록이 아래 조건에 걸리면 자동으로 뜬다. 주정GG 판마다 붙는 한 줄도 같은 규칙을 쓴다.</p>
 <h4>기사 (57건)</h4><table class="t"><tr><th>꼬리표</th><th>제목 틀</th><th>건수</th></tr><tr><td><span class="tg t-win_streak">오피셜</span></td><td>「주정뱅이팀」 {n}연승 질주</td><td>4</td></tr><tr><td><span class="tg t-loss_streak">부상 소식</span></td><td>{n}연패 늪, {끝맵}에서도 못 끊었다</td><td>7</td></tr><tr><td><span class="tg t-loss_break">속보</span></td><td>{맵}에서 {n}연패 끊었다</td><td>7</td></tr><tr><td><span class="tg t-map_first_win">기록</span></td><td>{맵} {n}전 만에 첫 승</td><td>3</td></tr><tr><td><span class="tg t-member_wins">마일스톤</span></td><td>{멤버}, 통산 {n}승 돌파</td><td>18</td></tr><tr><td><span class="tg t-big_day">단독</span></td><td>하루 {n}판 {w}승, 승률 {승률}%</td><td>2</td></tr><tr><td><span class="tg t-bad_day">충격</span></td><td>하루 {n}판 {w}승, 최악의 하루</td><td>4</td></tr><tr><td><span class="tg t-season_end">결산</span></td><td>{시즌} 마감, {n}판 {w}승 ({승률}%)</td><td>6</td></tr><tr><td><span class="tg t-merc_debut">오피셜</span></td><td>용병 {용병}, 첫 임대 출전</td><td>3</td></tr><tr><td><span class="tg t-merc_fa">계약</span></td><td>{용병}, {공백}일째 소식 없음… FA 전환</td><td>3</td></tr></table>
 <h4>판마다 한 줄 (점수 높은 것 하나만 표시)</h4><table class="t"><tr><th>문구 틀</th><th>점수</th><th>걸린 판</th></tr><tr><td>팀 통산 {n}번째 판</td><td>90</td><td>8</td></tr><tr><td>{n}연패 끊는 승리</td><td>85</td><td>50</td></tr><tr><td>{n}연승에서 멈춤</td><td>80</td><td>35</td></tr><tr><td>{n}연승 중</td><td>70</td><td>154</td></tr><tr><td>{n}연패 중</td><td>65</td><td>45</td></tr><tr><td>{맵} 첫 승 ({n}전째)</td><td>75</td><td>31</td></tr><tr><td>{맵} {n}연승</td><td>60</td><td>87</td></tr><tr><td>{멤버} {영웅} 첫 출격</td><td>40</td><td>252</td></tr><tr><td>{멤버} {영웅} {n}연승</td><td>55</td><td>170</td></tr><tr><td>{멤버} {영웅} {n}번째 판</td><td>50</td><td>19</td></tr><tr><td>오늘 {n}판 {w}승 마감</td><td>10</td><td>70</td></tr></table>
-<p class="note">점수 50 이상 한 줄이 붙은 판 425 / 894. 못 쓰는 틀: 20처치 이상 / 10처치 이상 1죽음 이하: 끝 점수판(carry_v1.js)이 있는 판만 가능. 이 빌드는 원장만 읽어서 건너뜀. / 역전승: 라운드 점수가 원장에 없어서 판정 불가.</p>
+<p class="note">점수 50 이상 한 줄이 붙은 판 425 / 894.</p>
 <p class="note">판 영웅 = 그 판에서 가장 오래 한 영웅. 추정 가격·음성·기타 내부 지표는 안 씀.</p>
 </section><article class="art" id="a1" hidden>
 <a class="back" href="#home">← 주정기사</a>
@@ -306,7 +306,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="by">주정기사 자동 판정 데스크 · 4.13 기록 기준</div>
 <p class="lead">리장타워에서 솔져로 데뷔.</p>
 
-<p>통산 47판 21승 (44.7%, 거품 뺀 50.0%). 출전일 5일.</p><p>주 영웅: 오리사 13판, 솔져 6판, 라마트라 5판 (혼자 5번 자리였던 판만 셈).</p>
+<p>통산 47판 21승 (44.7%, 보정 50.0%). 출전일 5일.</p><p>주 영웅: 오리사 13판, 솔져 6판, 라마트라 5판 (혼자 5번 자리였던 판만 셈).</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m165">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_debut · <a href="#rules">규칙 보기</a></span></div>
 <h4>같은 무렵 기사</h4><a class="nw" href="#a6" data-tag="기록">
 <span class="tg t-map_first_win">기록</span><span class="dt">4.5</span>
@@ -450,7 +450,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="by">주정기사 자동 판정 데스크 · 5.28 기록 기준</div>
 <p class="lead">도라도에서 토르비욘으로 데뷔.</p>
 
-<p>통산 54판 31승 (57.4%, 거품 뺀 56.2%). 출전일 6일.</p><p>주 영웅: 솔져 23판, 엠레 14판, 리퍼 7판 (혼자 5번 자리였던 판만 셈).</p>
+<p>통산 54판 31승 (57.4%, 보정 56.2%). 출전일 6일.</p><p>주 영웅: 솔져 23판, 엠레 14판, 리퍼 7판 (혼자 5번 자리였던 판만 셈).</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m312">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_debut · <a href="#rules">규칙 보기</a></span></div>
 
 </article><article class="art" id="a17" hidden>
@@ -726,26 +726,10 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 4승 8패</span><span class="ch" style="--c:#58a8f2">남극 4승 8패</span><span class="ch" style="--c:#f6cb2e">여니 4승 8패</span><span class="ch" style="--c:#5ec46c">거북 4승 8패</span><span class="ch n">팀 통산 승률 56.8% → 56.3%</span></div>
 <p><span class="seq"><i class="l"></i><i class="w"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="w"></i></span> 그날 판 순서 (초록 승 / 빨강 패)</p><p>여러 번 간 맵: 미드타운 2번.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m625">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: bad_day · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a35" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">7.31</span>
-<b>루미큐브, 150일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a36" data-tag="결산">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a35" data-tag="결산">
 <span class="tg t-season_end">결산</span><span class="dt">6.17~8.1</span>
 <b>시즌 3 마감, 152판 91승 (59.9%)</b><p>14일 동안 152판. 가장 많이 간 맵은 일리오스.</p></a>
 </article><article class="art" id="a35" hidden>
-<a class="back" href="#home">← 주정기사</a>
-<span class="tg t-merc_fa">계약</span>
-<h2>루미큐브, 150일째 소식 없음… FA 전환</h2>
-<div class="by">주정기사 자동 판정 데스크 · 7.31 기록 기준</div>
-<p class="lead">통산 47판 21승 (44.7%). 마지막 출전 7.31.</p>
-
-<p>통산 47판 21승 (44.7%, 거품 뺀 50.0%). 출전일 5일.</p><p>주 영웅: 오리사 13판, 솔져 6판, 라마트라 5판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 7.31 미드타운. 45일 넘게 안 나오면 FA로 본다.</p>
-<div class="foot"><a class="gg" href="opgg.html?match=m625">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a34" data-tag="충격">
-<span class="tg t-bad_day">충격</span><span class="dt">7.31</span>
-<b>하루 12판 4승, 최악의 하루</b><p>승률 33.3%. 그날 큐는 미드타운에서 끝.</p></a><a class="nw" href="#a36" data-tag="결산">
-<span class="tg t-season_end">결산</span><span class="dt">6.17~8.1</span>
-<b>시즌 3 마감, 152판 91승 (59.9%)</b><p>14일 동안 152판. 가장 많이 간 맵은 일리오스.</p></a>
-</article><article class="art" id="a36" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-season_end">결산</span>
 <h2>시즌 3 마감, 152판 91승 (59.9%)</h2>
@@ -756,10 +740,8 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="foot"><a class="gg" href="opgg.html?match=m636">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: season_end · <a href="#rules">규칙 보기</a></span></div>
 <h4>같은 무렵 기사</h4><a class="nw" href="#a34" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">7.31</span>
-<b>하루 12판 4승, 최악의 하루</b><p>승률 33.3%. 그날 큐는 미드타운에서 끝.</p></a><a class="nw" href="#a35" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">7.31</span>
-<b>루미큐브, 150일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a>
-</article><article class="art" id="a37" hidden>
+<b>하루 12판 4승, 최악의 하루</b><p>승률 33.3%. 그날 큐는 미드타운에서 끝.</p></a>
+</article><article class="art" id="a36" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-big_day">단독</span>
 <h2>하루 17판 12승, 승률 70.6%</h2>
@@ -768,13 +750,29 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 12승 5패</span><span class="ch" style="--c:#58a8f2">남극 11승 4패</span><span class="ch" style="--c:#f6cb2e">여니 12승 5패</span><span class="ch" style="--c:#5ec46c">거북 12승 5패</span><span class="ch" style="--c:#f472b6">바움 12승 5패</span><span class="ch n">팀 통산 승률 55.8% → 56.1%</span></div>
 <p><span class="seq"><i class="l"></i><i class="w"></i><i class="w"></i><i class="l"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="l"></i><i class="w"></i><i class="w"></i><i class="w"></i></span> 그날 판 순서 (초록 승 / 빨강 패)</p><p>여러 번 간 맵: 도라도 2번.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m684">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: big_day · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a38" data-tag="충격">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a38" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
 <b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
-<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
-<span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
-<b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
+<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a>
+</article><article class="art" id="a37" hidden>
+<a class="back" href="#home">← 주정기사</a>
+<span class="tg t-merc_fa">계약</span>
+<h2>루미큐브, 46일째 소식 없음… FA 전환</h2>
+<div class="by">주정기사 자동 판정 데스크 · 9.15 기록 기준</div>
+<p class="lead">통산 47판 21승 (44.7%). 마지막 출전 7.31.</p>
+
+<p>통산 47판 21승 (44.7%, 보정 50.0%). 출전일 5일.</p><p>주 영웅: 오리사 13판, 솔져 6판, 라마트라 5판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 7.31 미드타운. 45일 넘게 안 나오면 FA로 본다.</p>
+<div class="foot"><a class="gg" href="opgg.html?match=m693">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
+<h4>같은 무렵 기사</h4><a class="nw" href="#a36" data-tag="단독">
+<span class="tg t-big_day">단독</span><span class="dt">9.12</span>
+<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a38" data-tag="충격">
+<span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
+<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
+<span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
+<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a>
 </article><article class="art" id="a38" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-bad_day">충격</span>
@@ -784,13 +782,13 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 2승 10패</span><span class="ch" style="--c:#58a8f2">남극 2승 10패</span><span class="ch" style="--c:#f6cb2e">여니 2승 10패</span><span class="ch" style="--c:#5ec46c">거북 2승 10패</span><span class="ch" style="--c:#f472b6">바움 2승 10패</span><span class="ch n">팀 통산 승률 56.2% → 55.5%</span></div>
 <p><span class="seq"><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i></span> 그날 판 순서 (초록 승 / 빨강 패)</p><p>여러 번 간 맵: 없음.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m704">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: bad_day · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a37" data-tag="단독">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a36" data-tag="단독">
 <span class="tg t-big_day">단독</span><span class="dt">9.12</span>
-<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
+<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
-<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
-<span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
-<b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
+<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a>
 </article><article class="art" id="a39" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_streak">부상 소식</span>
@@ -800,13 +798,13 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 0승 7패</span><span class="ch" style="--c:#58a8f2">남극 0승 7패</span><span class="ch" style="--c:#f6cb2e">여니 0승 7패</span><span class="ch" style="--c:#5ec46c">거북 0승 7패</span><span class="ch" style="--c:#f472b6">바움 0승 6패</span><span class="ch n">팀 통산 승률 56.0% → 55.5%</span></div>
 <p>9.15부터 9.23까지 2일에 걸친 7판. 맵 순서: 뉴정크시티 → 샴발리 → 눔바니 → 지브롤터 → 아이헨발데 → 오아시스 → 블리자드월드.</p><p>빅4 넷 다 한 판도 안 빠졌다. 용병 출전 1판.</p><p><span style="color:#ef5148">●</span> 주정: 겐지 2판, 리퍼 1판</p><p><span style="color:#58a8f2">●</span> 남극: 아나 2판, 해저드 1판</p><p><span style="color:#f6cb2e">●</span> 여니: 안란 2판, 오리사 2판</p><p><span style="color:#5ec46c">●</span> 거북: 독트린 5판, 정크랫 1판</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m705">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_streak · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a37" data-tag="단독">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a36" data-tag="단독">
 <span class="tg t-big_day">단독</span><span class="dt">9.12</span>
-<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a38" data-tag="충격">
+<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a38" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
-<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a40" data-tag="속보">
-<span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
-<b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
+<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a>
 </article><article class="art" id="a40" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_break">속보</span>
@@ -816,46 +814,30 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 1승 0패</span><span class="ch" style="--c:#58a8f2">남극 1승 0패</span><span class="ch" style="--c:#f6cb2e">여니 1승 0패</span><span class="ch" style="--c:#5ec46c">거북 1승 0패</span><span class="ch n">팀 통산 승률 55.5% → 55.5%</span></div>
 <p>직전 7판을 내리 지고 나온 승리. 라인업은 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키.</p><p>이후 5판 1승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m706">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_break · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a37" data-tag="단독">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a36" data-tag="단독">
 <span class="tg t-big_day">단독</span><span class="dt">9.12</span>
-<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a38" data-tag="충격">
+<b>하루 17판 12승, 승률 70.6%</b><p>9.12 하루에만 12번 이겼다. 마지막 판은 이스페란사.</p></a><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a38" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
-<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
-<span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
-<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a>
+<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a>
 </article><article class="art" id="a41" hidden>
-<a class="back" href="#home">← 주정기사</a>
-<span class="tg t-merc_fa">계약</span>
-<h2>갓, 89일째 소식 없음… FA 전환</h2>
-<div class="by">주정기사 자동 판정 데스크 · 9.30 기록 기준</div>
-<p class="lead">통산 54판 31승 (57.4%). 마지막 출전 9.30.</p>
-
-<p>통산 54판 31승 (57.4%, 거품 뺀 56.2%). 출전일 6일.</p><p>주 영웅: 솔져 23판, 엠레 14판, 리퍼 7판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 9.30 블리자드월드. 45일 넘게 안 나오면 FA로 본다.</p>
-<div class="foot"><a class="gg" href="opgg.html?match=m721">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a38" data-tag="충격">
-<span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
-<b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
-<span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
-<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
-<span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
-<b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
-</article><article class="art" id="a42" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-merc_debut">오피셜</span>
 <h2>용병 타락, 첫 임대 출전</h2>
 <div class="by">주정기사 자동 판정 데스크 · 10.3 기록 기준</div>
 <p class="lead">일리오스에서 캐서디로 데뷔.</p>
 
-<p>통산 34판 19승 (55.9%, 거품 뺀 55.3%). 출전일 3일.</p><p>주 영웅: 아나 7판, 캐서디 5판, 소전 5판 (혼자 5번 자리였던 판만 셈).</p>
+<p>통산 34판 19승 (55.9%, 보정 55.3%). 출전일 3일.</p><p>주 영웅: 아나 7판, 캐서디 5판, 소전 5판 (혼자 5번 자리였던 판만 셈).</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m722">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_debut · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a38" data-tag="충격">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a37" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">9.15</span>
+<b>루미큐브, 46일째 소식 없음… FA 전환</b><p>통산 47판 21승 (44.7%). 마지막 출전 7.31.</p></a><a class="nw" href="#a38" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">9.15</span>
 <b>하루 12판 2승, 최악의 하루</b><p>승률 16.7%. 그날 큐는 오아시스에서 끝.</p></a><a class="nw" href="#a39" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">9.15~9.23</span>
-<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
-<span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
-<b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
-</article><article class="art" id="a43" hidden>
+<b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a>
+</article><article class="art" id="a42" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-member_wins">마일스톤</span>
 <h2>주정, 통산 400승 돌파</h2>
@@ -871,7 +853,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
 <b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
-</article><article class="art" id="a44" hidden>
+</article><article class="art" id="a43" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-member_wins">마일스톤</span>
 <h2>남극, 통산 400승 돌파</h2>
@@ -887,7 +869,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <b>7연패 늪, 블리자드월드에서도 못 끊었다</b><p>뉴정크시티 → 블리자드월드, 7판 내리 패배.</p></a><a class="nw" href="#a40" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">9.23</span>
 <b>샴발리에서 7연패 끊었다</b><p>7연패 뒤 첫 승. 라인업: 주정 캐서디 · 남극 윈스턴 · 여니 젠야타 · 거북 미즈키</p></a>
-</article><article class="art" id="a45" hidden>
+</article><article class="art" id="a44" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-season_end">결산</span>
 <h2>시즌 4 마감, 105판 55승 (52.4%)</h2>
@@ -896,14 +878,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 55승 50패</span><span class="ch" style="--c:#58a8f2">남극 53승 49패</span><span class="ch" style="--c:#f6cb2e">여니 41승 43패</span><span class="ch" style="--c:#5ec46c">거북 52승 46패</span><span class="ch" style="--c:#a98bf0">정성 13승 16패</span><span class="ch" style="--c:#f472b6">바움 28승 21패</span></div>
 <p>8.14 ~ 10.4. 팀 승률 52.4% (전체 기간 54.9%).</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m741">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: season_end · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a41" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">9.30</span>
-<b>갓, 89일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a42" data-tag="오피셜">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a41" data-tag="오피셜">
 <span class="tg t-merc_debut">오피셜</span><span class="dt">10.3</span>
-<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a43" data-tag="마일스톤">
+<b>용병 타락, 첫 임대 출전</b><p>일리오스에서 캐서디로 데뷔.</p></a><a class="nw" href="#a42" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.3</span>
-<b>주정, 통산 400승 돌파</b><p>리장타워에서 루시우로 400번째 승리.</p></a>
-</article><article class="art" id="a46" hidden>
+<b>주정, 통산 400승 돌파</b><p>리장타워에서 루시우로 400번째 승리.</p></a><a class="nw" href="#a43" data-tag="마일스톤">
+<span class="tg t-member_wins">마일스톤</span><span class="dt">10.3</span>
+<b>남극, 통산 400승 돌파</b><p>왕의길에서 딜브라로 400번째 승리.</p></a>
+</article><article class="art" id="a45" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-member_wins">마일스톤</span>
 <h2>여니, 통산 400승 돌파</h2>
@@ -912,30 +894,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 
 <p>여니의 719번째 판에서 나온 400승. 그 시점 개인 승률 55.6%.</p><p>승리를 가장 많이 만든 영웅: 아나 54승, 안란 49승, 자리야 26승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m766">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: member_wins · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a48" data-tag="마일스톤">
-<span class="tg t-member_wins">마일스톤</span><span class="dt">10.31</span>
-<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a49" data-tag="부상 소식">
-<span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a>
-</article><article class="art" id="a47" hidden>
-<a class="back" href="#home">← 주정기사</a>
-<span class="tg t-merc_fa">계약</span>
-<h2>타락, 59일째 소식 없음… FA 전환</h2>
-<div class="by">주정기사 자동 판정 데스크 · 10.30 기록 기준</div>
-<p class="lead">통산 34판 19승 (55.9%). 마지막 출전 10.30.</p>
-
-<p>통산 34판 19승 (55.9%, 거품 뺀 55.3%). 출전일 3일.</p><p>주 영웅: 아나 7판, 캐서디 5판, 소전 5판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 10.30 할리우드. 45일 넘게 안 나오면 FA로 본다.</p>
-<div class="foot"><a class="gg" href="opgg.html?match=m768">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
 <h4>같은 무렵 기사</h4><a class="nw" href="#a46" data-tag="마일스톤">
-<span class="tg t-member_wins">마일스톤</span><span class="dt">10.30</span>
-<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a48" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.31</span>
-<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a49" data-tag="부상 소식">
+<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a>
-</article><article class="art" id="a48" hidden>
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a48" data-tag="속보">
+<span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a>
+</article><article class="art" id="a46" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-member_wins">마일스톤</span>
 <h2>거북, 통산 400승 돌파</h2>
@@ -944,30 +910,30 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 
 <p>거북의 715번째 판에서 나온 400승. 그 시점 개인 승률 55.9%.</p><p>승리를 가장 많이 만든 영웅: 주노 57승, 우양 40승, 엠레 39승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m770">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: member_wins · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a46" data-tag="마일스톤">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a45" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.30</span>
-<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a49" data-tag="부상 소식">
+<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a>
-</article><article class="art" id="a49" hidden>
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a48" data-tag="속보">
+<span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a>
+</article><article class="art" id="a47" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_streak">부상 소식</span>
 <h2>6연패 늪, 리알토에서도 못 끊었다</h2>
 <div class="by">주정기사 자동 판정 데스크 · 11.9 기록 기준</div>
-<p class="lead">리알토 → 리알토, 6판 내리 패배.</p>
+<p class="lead">6판 내리 패배. 시작도 끝도 리알토.</p>
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 0승 6패</span><span class="ch" style="--c:#58a8f2">남극 0승 6패</span><span class="ch" style="--c:#f6cb2e">여니 0승 6패</span><span class="ch" style="--c:#5ec46c">거북 0승 6패</span><span class="ch" style="--c:#f472b6">바움 0승 2패</span><span class="ch n">팀 통산 승률 55.9% → 55.4%</span></div>
 <p>10.31부터 11.9까지 2일에 걸친 6판. 맵 순서: 리알토 → 아틀리스 → 쓰레기촌 → 수라바사 → 리장타워 → 리알토.</p><p>빅4 넷 다 한 판도 안 빠졌다.</p><p><span style="color:#ef5148">●</span> 주정: 시에라 1판, 해저드 1판</p><p><span style="color:#58a8f2">●</span> 남극: 솔져 2판, 디몬 1판</p><p><span style="color:#f6cb2e">●</span> 여니: 젠야타 2판, 안란 1판</p><p><span style="color:#5ec46c">●</span> 거북: 정크랫 2판, 우양 2판</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m777">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_streak · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a46" data-tag="마일스톤">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a45" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.30</span>
-<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a48" data-tag="마일스톤">
+<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a46" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.31</span>
-<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a>
-</article><article class="art" id="a50" hidden>
+<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a48" data-tag="속보">
+<span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a>
+</article><article class="art" id="a48" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_break">속보</span>
 <h2>일리오스에서 6연패 끊었다</h2>
@@ -976,14 +942,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 1승 0패</span><span class="ch" style="--c:#58a8f2">남극 1승 0패</span><span class="ch" style="--c:#f6cb2e">여니 1승 0패</span><span class="ch" style="--c:#5ec46c">거북 1승 0패</span><span class="ch" style="--c:#f472b6">바움 1승 0패</span><span class="ch n">팀 통산 승률 55.4% → 55.5%</span></div>
 <p>직전 6판을 내리 지고 나온 승리. 라인업은 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라.</p><p>이후 5판 4승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m778">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_break · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a46" data-tag="마일스톤">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a45" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.30</span>
-<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="계약">
-<span class="tg t-merc_fa">계약</span><span class="dt">10.30</span>
-<b>타락, 59일째 소식 없음… FA 전환</b><p>통산 34판 19승 (55.9%). 마지막 출전 10.30.</p></a><a class="nw" href="#a48" data-tag="마일스톤">
+<b>여니, 통산 400승 돌파</b><p>리장타워에서 라인하르트로 400번째 승리.</p></a><a class="nw" href="#a46" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">10.31</span>
-<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a>
-</article><article class="art" id="a51" hidden>
+<b>거북, 통산 400승 돌파</b><p>샴발리에서 우양으로 400번째 승리.</p></a><a class="nw" href="#a47" data-tag="부상 소식">
+<span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a>
+</article><article class="art" id="a49" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_streak">부상 소식</span>
 <h2>6연패 늪, 파라이수에서도 못 끊었다</h2>
@@ -992,14 +958,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 0승 6패</span><span class="ch" style="--c:#58a8f2">남극 0승 6패</span><span class="ch" style="--c:#f6cb2e">여니 0승 3패</span><span class="ch" style="--c:#5ec46c">거북 0승 6패</span><span class="ch" style="--c:#f472b6">바움 0승 6패</span><span class="ch n">팀 통산 승률 55.5% → 55.1%</span></div>
 <p>11.13부터 11.13까지 1일에 걸친 6판. 맵 순서: 아틀리스 → 왕의길 → 오아시스 → 뉴퀸즈스트리트 → 66번국도 → 파라이수.</p><p>전 판 출전: 주정, 남극, 거북.</p><p><span style="color:#ef5148">●</span> 주정: 독트린 2판, 라인하르트 1판</p><p><span style="color:#58a8f2">●</span> 남극: 안란 1판, 정크랫 1판</p><p><span style="color:#f6cb2e">●</span> 여니: 자리야 1판, 윈스턴 1판</p><p><span style="color:#5ec46c">●</span> 거북: 우양 3판, 젠야타 1판</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m803">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_streak · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a48" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
-<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a52" data-tag="속보">
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a50" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.13</span>
 <b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a>
-</article><article class="art" id="a52" hidden>
+</article><article class="art" id="a50" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-loss_break">속보</span>
 <h2>서킷로얄에서 6연패 끊었다</h2>
@@ -1008,14 +974,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 1승 0패</span><span class="ch" style="--c:#58a8f2">남극 1승 0패</span><span class="ch" style="--c:#f6cb2e">여니 1승 0패</span><span class="ch" style="--c:#5ec46c">거북 1승 0패</span><span class="ch" style="--c:#f472b6">바움 1승 0패</span><span class="ch n">팀 통산 승률 55.1% → 55.2%</span></div>
 <p>직전 6판을 내리 지고 나온 승리. 라인업은 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코.</p><p>이후 5판 2승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m804">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: loss_break · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a48" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
-<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a51" data-tag="부상 소식">
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a49" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
 <b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a>
-</article><article class="art" id="a53" hidden>
+</article><article class="art" id="a51" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-bad_day">충격</span>
 <h2>하루 14판 4승, 최악의 하루</h2>
@@ -1024,14 +990,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 4승 10패</span><span class="ch" style="--c:#58a8f2">남극 4승 10패</span><span class="ch" style="--c:#f6cb2e">여니 2승 3패</span><span class="ch" style="--c:#5ec46c">거북 4승 10패</span><span class="ch" style="--c:#f472b6">바움 4승 10패</span><span class="ch n">팀 통산 승률 55.7% → 55.2%</span></div>
 <p><span class="seq"><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="w"></i></span> 그날 판 순서 (초록 승 / 빨강 패)</p><p>여러 번 간 맵: 없음.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m805">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: bad_day · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a47" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">10.31~11.9</span>
-<b>6연패 늪, 리알토에서도 못 끊었다</b><p>리알토 → 리알토, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
+<b>6연패 늪, 리알토에서도 못 끊었다</b><p>6판 내리 패배. 시작도 끝도 리알토.</p></a><a class="nw" href="#a48" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.9</span>
-<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a51" data-tag="부상 소식">
+<b>일리오스에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 리퍼 · 남극 키리코 · 여니 안란 · 거북 우양 · 바움 라마트라</p></a><a class="nw" href="#a49" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
 <b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a>
-</article><article class="art" id="a54" hidden>
+</article><article class="art" id="a52" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-bad_day">충격</span>
 <h2>하루 16판 5승, 최악의 하루</h2>
@@ -1040,14 +1006,30 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 5승 11패</span><span class="ch" style="--c:#58a8f2">남극 5승 11패</span><span class="ch" style="--c:#f6cb2e">여니 5승 11패</span><span class="ch" style="--c:#5ec46c">거북 5승 11패</span><span class="ch" style="--c:#f472b6">바움 5승 9패</span><span class="ch n">팀 통산 승률 55.2% → 54.8%</span></div>
 <p><span class="seq"><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i><i class="l"></i><i class="w"></i><i class="l"></i></span> 그날 판 순서 (초록 승 / 빨강 패)</p><p>여러 번 간 맵: 없음.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m821">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: bad_day · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a51" data-tag="부상 소식">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
-<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a52" data-tag="속보">
+<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.13</span>
-<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a53" data-tag="충격">
+<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a51" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.13</span>
 <b>하루 14판 4승, 최악의 하루</b><p>승률 28.6%. 그날 큐는 리장타워에서 끝.</p></a>
-</article><article class="art" id="a55" hidden>
+</article><article class="art" id="a53" hidden>
+<a class="back" href="#home">← 주정기사</a>
+<span class="tg t-merc_fa">계약</span>
+<h2>갓, 46일째 소식 없음… FA 전환</h2>
+<div class="by">주정기사 자동 판정 데스크 · 11.15 기록 기준</div>
+<p class="lead">통산 54판 31승 (57.4%). 마지막 출전 9.30.</p>
+
+<p>통산 54판 31승 (57.4%, 보정 56.2%). 출전일 6일.</p><p>주 영웅: 솔져 23판, 엠레 14판, 리퍼 7판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 9.30 블리자드월드. 45일 넘게 안 나오면 FA로 본다.</p>
+<div class="foot"><a class="gg" href="opgg.html?match=m822">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
+<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
+<span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
+<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
+<span class="tg t-loss_break">속보</span><span class="dt">11.13</span>
+<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a51" data-tag="충격">
+<span class="tg t-bad_day">충격</span><span class="dt">11.13</span>
+<b>하루 14판 4승, 최악의 하루</b><p>승률 28.6%. 그날 큐는 리장타워에서 끝.</p></a>
+</article><article class="art" id="a54" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-member_wins">마일스톤</span>
 <h2>바움, 통산 100승 돌파</h2>
@@ -1056,14 +1038,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 
 <p>바움의 193번째 판에서 나온 100승. 그 시점 개인 승률 51.8%.</p><p>승리를 가장 많이 만든 영웅: 아나 10승, 우양 9승, 오리사 8승.</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m827">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: member_wins · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a51" data-tag="부상 소식">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a49" data-tag="부상 소식">
 <span class="tg t-loss_streak">부상 소식</span><span class="dt">11.13</span>
-<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a52" data-tag="속보">
+<b>6연패 늪, 파라이수에서도 못 끊었다</b><p>아틀리스 → 파라이수, 6판 내리 패배.</p></a><a class="nw" href="#a50" data-tag="속보">
 <span class="tg t-loss_break">속보</span><span class="dt">11.13</span>
-<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a53" data-tag="충격">
+<b>서킷로얄에서 6연패 끊었다</b><p>6연패 뒤 첫 승. 라인업: 주정 시그마 · 남극 아나 · 여니 안란 · 거북 한조 · 바움 키리코</p></a><a class="nw" href="#a51" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.13</span>
 <b>하루 14판 4승, 최악의 하루</b><p>승률 28.6%. 그날 큐는 리장타워에서 끝.</p></a>
-</article><article class="art" id="a56" hidden>
+</article><article class="art" id="a55" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-season_end">결산</span>
 <h2>시즌 5 마감, 103판 52승 (50.5%)</h2>
@@ -1072,14 +1054,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 52승 51패</span><span class="ch" style="--c:#58a8f2">남극 48승 49패</span><span class="ch" style="--c:#f6cb2e">여니 36승 33패</span><span class="ch" style="--c:#5ec46c">거북 52승 51패</span><span class="ch" style="--c:#f472b6">바움 43승 40패</span></div>
 <p>10.10 ~ 11.15. 팀 승률 50.5% (전체 기간 54.9%).</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m838">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: season_end · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a54" data-tag="충격">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a52" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.14</span>
-<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a55" data-tag="마일스톤">
+<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a53" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">11.15</span>
+<b>갓, 46일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a54" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">11.15</span>
-<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a><a class="nw" href="#a57" data-tag="오피셜">
-<span class="tg t-win_streak">오피셜</span><span class="dt">11.15~12.20</span>
-<b>「주정뱅이팀」 8연승 질주</b><p>미드타운에서 시작해 뉴퀸즈스트리트까지 8판 무패.</p></a>
-</article><article class="art" id="a57" hidden>
+<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a>
+</article><article class="art" id="a56" hidden>
 <a class="back" href="#home">← 주정기사</a>
 <span class="tg t-win_streak">오피셜</span>
 <h2>「주정뱅이팀」 8연승 질주</h2>
@@ -1088,15 +1070,31 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 <div class="chips"><span class="ch" style="--c:#ef5148">주정 8승 0패</span><span class="ch" style="--c:#58a8f2">남극 8승 0패</span><span class="ch" style="--c:#f6cb2e">여니 7승 0패</span><span class="ch" style="--c:#5ec46c">거북 8승 0패</span><span class="ch" style="--c:#a98bf0">정성 1승 0패</span><span class="ch" style="--c:#f472b6">바움 7승 0패</span><span class="ch n">팀 통산 승률 54.6% → 55.0%</span></div>
 <p>11.15부터 12.20까지 2일에 걸친 8판. 맵 순서: 미드타운 → 지브롤터 → 눔바니 → 리장타워 → 블리자드월드 → 뉴정크시티 → 서킷로얄 → 뉴퀸즈스트리트.</p><p>전 판 출전: 주정, 남극, 거북.</p><p><span style="color:#ef5148">●</span> 주정: 솜브라 3판, 라인하르트 1판</p><p><span style="color:#58a8f2">●</span> 남극: 한조 2판, 아나 2판</p><p><span style="color:#f6cb2e">●</span> 여니: 안란 4판, 시에라 2판</p><p><span style="color:#5ec46c">●</span> 거북: 우양 5판, 키리코 2판</p>
 <div class="foot"><a class="gg" href="opgg.html?match=m839">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: win_streak · <a href="#rules">규칙 보기</a></span></div>
-<h4>같은 무렵 기사</h4><a class="nw" href="#a54" data-tag="충격">
+<h4>같은 무렵 기사</h4><a class="nw" href="#a52" data-tag="충격">
 <span class="tg t-bad_day">충격</span><span class="dt">11.14</span>
-<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a55" data-tag="마일스톤">
+<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a53" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">11.15</span>
+<b>갓, 46일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a54" data-tag="마일스톤">
 <span class="tg t-member_wins">마일스톤</span><span class="dt">11.15</span>
-<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a><a class="nw" href="#a56" data-tag="결산">
-<span class="tg t-season_end">결산</span><span class="dt">10.10~11.15</span>
-<b>시즌 5 마감, 103판 52승 (50.5%)</b><p>8일 동안 103판. 가장 많이 간 맵은 왕의길.</p></a>
+<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a>
+</article><article class="art" id="a57" hidden>
+<a class="back" href="#home">← 주정기사</a>
+<span class="tg t-merc_fa">계약</span>
+<h2>타락, 51일째 소식 없음… FA 전환</h2>
+<div class="by">주정기사 자동 판정 데스크 · 12.20 기록 기준</div>
+<p class="lead">통산 34판 19승 (55.9%). 마지막 출전 10.30.</p>
+
+<p>통산 34판 19승 (55.9%, 보정 55.3%). 출전일 3일.</p><p>주 영웅: 아나 7판, 캐서디 5판, 소전 5판 (혼자 5번 자리였던 판만 셈).</p><p>마지막 출전 10.30 할리우드. 45일 넘게 안 나오면 FA로 본다.</p>
+<div class="foot"><a class="gg" href="opgg.html?match=m839">이 판 기록 · 주정GG ↗</a><span class="rule">판정 규칙: merc_fa · <a href="#rules">규칙 보기</a></span></div>
+<h4>같은 무렵 기사</h4><a class="nw" href="#a52" data-tag="충격">
+<span class="tg t-bad_day">충격</span><span class="dt">11.14</span>
+<b>하루 16판 5승, 최악의 하루</b><p>승률 31.2%. 그날 큐는 사모아에서 끝.</p></a><a class="nw" href="#a53" data-tag="계약">
+<span class="tg t-merc_fa">계약</span><span class="dt">11.15</span>
+<b>갓, 46일째 소식 없음… FA 전환</b><p>통산 54판 31승 (57.4%). 마지막 출전 9.30.</p></a><a class="nw" href="#a54" data-tag="마일스톤">
+<span class="tg t-member_wins">마일스톤</span><span class="dt">11.15</span>
+<b>바움, 통산 100승 돌파</b><p>일리오스에서 모이라로 100번째 승리.</p></a>
 </article></main>
-<footer class="ft">주정기사는 「주정뱅이팀」 판 기록으로 자동 작성되는 패러디 신문입니다 · 기준 ledger894.xlsx 894판 · © 2026 JJ.GG</footer>
+<footer class="ft">주정기사는 「주정뱅이팀」 판 기록으로 자동 작성되는 패러디 신문입니다 · 12.28까지 894판 기록 · © 2026 JJ.GG</footer>
 <script>(function(){var pg=document.querySelectorAll('.pg,.art');function show(){var h=location.hash.slice(1)||'home';var el=document.getElementById(h)||document.getElementById('home');pg.forEach(function(x){x.hidden=x!==el});document.querySelectorAll('.nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+(el.classList.contains('art')?'home':el.id))});window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);show();
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){var f=b.dataset.f;document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('#list .nw').forEach(function(n){n.hidden=!(f==='전체'||n.dataset.tag===f)})}});

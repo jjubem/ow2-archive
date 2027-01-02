@@ -1686,7 +1686,7 @@ function bbKFor(ms) {
   const n = ms.length || 0;
   return Math.min(BB_K, Math.max(BB_K_MIN, Math.round(n * 0.1)));
 }
-const BB_MU_FALLBACK = 0.549217; // 894판 491승 (원장 재계산)
+const BB_MU_FALLBACK = 0.553191; // 5:5 846판 468승 (ps는 5:5만 씀)
 let CUR_MU = BB_MU_FALLBACK; // 배너(k50NoteHtml)와 ? 도움말이 같은 값을 쓰도록 공유
 let CUR_K = BB_K;             // 현재 기간에 적용된 k (k50NoteHtml가 갱신)
 const MASTER_MIN_G = 10;

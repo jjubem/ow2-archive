@@ -1,6 +1,6 @@
-/* JJ.GG 사이트 모음(런처) — 왼쪽 위 JNYG 단추를 누르면 7개 사이트 격자가 열림
+/* JJ.GG 사이트 모음(런처) — 왼쪽 위 JNYG 단추를 누르면 6개 사이트 격자가 열림
    - 기존 5개 페이지: #jjMenuBtn 단추는 그대로 두고, 아래 목록(#jjMenu) 대신 격자 패널을 띄움
-   - 대문·주정증권·주정기사: #jjnav.jjnav-slot 칸에 같은 단추를 만들어 넣음 (스크립트가 없으면 칸 안의 대문 링크가 그대로 동작)
+   - 대문·주정기사: #jjnav.jjnav-slot 칸에 같은 단추를 만들어 넣음 (스크립트가 없으면 칸 안의 대문 링크가 그대로 동작)
    사이트를 늘리거나 줄일 땐 아래 S 목록만 고치면 됨 */
 (function(){
 var S=[
@@ -9,7 +9,6 @@ var S=[
  ['archive.html','기록보관소','#d97706','기','경기 기록 전체'],
  ['namuwiki.html','나무위키','#6958f5','나','팀 문서 (패러디)'],
  ['fancafe.html','팬카페','#e5484d','카','가상 팬카페'],
- ['jjstock.html','주정증권','#0891b2','증','판 기록으로 만든 가상 증권'],
  ['jjgi.html','주정기사','#64748b','뉴','판 기록 자동 패러디 신문']];
 var here=(location.pathname.split('/').pop()||'index.html').toLowerCase();
 var F="font-family=\"Pretendard,Inter,'Segoe UI','Apple SD Gothic Neo',Arial,sans-serif\"";
